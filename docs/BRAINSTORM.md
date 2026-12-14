@@ -69,6 +69,15 @@ Retenus pour le lancement : voir « Idées validées » (GDD v1.3).
 - Même plan de jeu des deux côtés, décor différent : marbre blanc et lapis (bleu), grès et terre cuite (orange).
 - Centre = ancien forum en ruine (colonnes cassées, mosaïque violette). Ponts en planches inchangés.
 - Rendu cel-shading avec contours (style B).
+- v1.15, choisi par l'utilisateur : Bustus jumeaux et statue du père en morceaux au centre ; ciel qui suit les phases.
+
+### Direction artistique : pistes restantes (proposées le 14/12/2026)
+
+- La base a peur avec son Bustus : statues qui transpirent, fontaine qui tousse, bannières qui tremblent selon l'inclinaison.
+- Joueurs en légionnaires : casque à plumet aux couleurs de l'équipe, petite cape.
+- Têtes de statues décapitables par l'adversaire (cosmétique, à clipper).
+- Vie du décor : pigeons sur les statues, cascade de la fontaine par-dessus le bord, racines sous les îles.
+- Constructions dans le thème : mur en blocs de marbre, dalle de forum, cloche de verre en vitrine de musée.
 
 ## Idées validées
 

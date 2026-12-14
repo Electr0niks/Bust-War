@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.14 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.15 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -247,7 +247,17 @@ Règles :
   - entrée du pont : porte surmontée de deux têtes de Bustus ;
   - tremplin : main de pierre géante de l'empereur qui lance vers le centre.
 - Même plan de jeu des deux côtés, décor différent : marbre blanc et lapis pour le bleu, grès et terre cuite pour l'orange. Le décor ne doit jamais gêner la lecture du jeu (buste, joueurs, constructions restent les éléments les plus visibles).
-- Centre : ancien forum en ruine (colonnes cassées, mosaïque violette autour du piédestal des objets rares). Ponts en planches.
+- **Histoire** : les deux Bustus sont des **frères jumeaux** qui se disputent l'empire de leur père. Elle est racontée par le décor seulement (et une phrase sur la page Steam), sans texte en jeu.
+- Centre : ancien forum en ruine où gît la **statue géante du père**, tombée en morceaux : sa tête couchée dans l'herbe (on peut grimper dessus), sa main ouverte qui sert de piédestal aux objets rares, des colonnes cassées. Ponts en planches.
+- **Le ciel suit les phases** (lumière, couleurs, effets ; aucun effet sur le jeu) :
+
+| Phase | Ambiance |
+| --- | --- |
+| Préparation et début de partie | Grand beau temps, ciel bleu |
+| Montée en tension (15 min) | Coucher de soleil orangé, ombres longues |
+| Mort subite (25 min) | Orage : ciel sombre, éclairs, petits morceaux de falaise qui se détachent sous les îles (cosmétique) |
+
+  La lisibilité passe avant l'ambiance : même pendant l'orage, couleurs d'équipe, buste et joueurs restent bien éclairés.
 - Équipes : **bleu contre orange**. Tout ce qui appartient à une équipe (personnages, défenses, projectiles) porte sa couleur.
 - Personnages : silhouettes simples et un peu ridicules.
 - Buste : voir section 11.1.
@@ -438,6 +448,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.15 (14/12/2026)** : histoire des Bustus jumeaux et statue du père au centre ; ciel qui suit les phases de la partie (section 11).
 - **v1.14 (14/12/2026)** : direction artistique : thème « le petit empire de Bustus » en cel-shading avec contours (section 11, maquettes dans `docs/art/`).
 - **v1.13 (14/12/2026)** : langues au lancement : français et anglais, textes dans des tables de traduction testées.
 - **v1.12 (14/12/2026)** : retours visuels et sonores de chaque action (`docs/AUDIO_VFX.md`), interface et maquette de l'écran de jeu (`docs/UI.md`) ; question des langues ajoutée (section 17).

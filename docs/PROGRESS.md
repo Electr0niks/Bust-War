@@ -11,13 +11,20 @@
   inventaire, boutique, phases de partie, générateurs d'or, configuration (M1), et en avance sur M3 à M5 :
   PV, régénération, mort, réapparition, invulnérabilité, résistance des constructions, règles de pose,
   objets rares, titres de fin de partie, traduction, résolution des coups (tête, élan) et modèle de déplacement
-  (`Core/Player/MovementModel`). 93 tests passent (`tests/`).
+  (`Core/Player/MovementModel`). 94 tests passent (`tests/`, sur GitHub).
 - Scripts Unity du M1 écrits (assembly `BustWars.Game`) : `Config/BalanceLoader`, `Player/PlayerInputReader`,
   `PlayerLook`, `PlayerMotor`, `CameraFeel`, et l'outil d'éditeur **Bust Wars > Create Movement Test Scene**.
 - **Projet Unity créé** dans `unity/` : Unity **6000.7.0f1 LTS**, URP (modèle Universal 3D), projet local sans
   Unity Cloud, Input System 6.7.0, package `com.unity.pipeline` (pilotage de l'éditeur par le CLI Unity).
   Scène `Assets/_Project/Scenes/Movement_Test.unity` générée ; console à 0 erreur et 0 avertissement ; en Play,
   `balance.json` se charge et le joueur est posé au sol. **Sensations pas encore testées à la main.**
+- **M1 étape 1** (chargement de la config) : vérifiée, une valeur modifiée dans `balance.json` est lue au lancement.
+- **M1 étape 2** (arène grise) : **Bust Wars > Create Arena Greybox** construit `Arena_Greybox.unity` d'après
+  `docs/MAP.md` (bases bleue et orange, ponts avec rampe, île centrale, repères : socle, réapparition, boutique,
+  générateurs, tremplins). `Player/FallRespawn` : sous `arena.deathHeightY` (−30), sifflement et fondu au noir,
+  retour au départ, « pop » et nuage (sons provisoires générés par `Audio/ProceduralSfx`). Vérifié par le CLI
+  (sol continu sur toute la route, retour au départ dans les deux scènes, 0 erreur / 0 avertissement).
+  **Reste à tester à la main** : sensation du fondu et des sons, temps de course réels (MAP.md).
 - Terrain d'essai des déplacements dans le navigateur : `tools/movement_lab/`.
 - Maquettes de la direction artistique : `tools/style_preview/`, images dans `docs/art/`.
 - `unity/Assets/_Project/Config/balance.json` : fichier d'équilibrage unique.
@@ -29,18 +36,20 @@
 
 ## Jalon en cours
 
-**Pré-production** : brainstorming et clarification du GDD avant le jalon M1 (prototype solo).
-M1 démarrera une fois Unity 6 installé et les points flous du GDD tranchés.
+**M1 : prototype solo** (`docs/M1_PLAN.md`). Étapes 1 et 2 faites (en attente de ton test en jeu), étape 3
+(déplacements) écrite et en attente de réglage à la main.
 
 ## Prochaine tâche
 
-Ouvrir `Movement_Test` dans Unity, appuyer sur Play et vérifier les sensations (liste de l'étape 6 de
-`docs/INSTALL_UNITY.md`), puis régler les déplacements à la main (étape 3 du M1) et dérouler les autres étapes.
+Toi : jouer `Movement_Test` puis `Arena_Greybox` (Play), donner ton avis sur les sensations et la chute.
+Ensuite : étape 3b (tremplins, `Player/LaunchPad`), puis étape 4 (caisses et planches physiques).
 Installer le SDK .NET 8 pour relancer `dotnet test` en local.
 À confirmer en test : les 3 corrections d'équilibrage de la v1.6 (section 17 du GDD).
 En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTORM.md`).
 
 ## Décisions récentes
+
+- 14/12/2026 : chute dans le vide au M1 = retour immédiat au départ avec fondu (pas de mort ni de délai, les PV arrivent au M3) ; section `arena` ajoutée à `balance.json`.
 
 - 14/12/2026 : Unity 6000.7.0f1 LTS retenu ; projet local (pas de lien Unity Cloud, pas de télémétrie) ; Cinemachine non ajouté (`CameraFeel` suffit).
 - 14/12/2026 : `Core` sans champs statiques (règle UAL0010 de Unity 6.7, qui exigerait un attribut Unity).
@@ -115,3 +124,10 @@ Aucun (pas encore de code).
 - Unity 6.7 signalait 6 avertissements UAL0010/UAL0013 (champs statiques) : corrigés, console propre.
 - Vérifié par le CLI : compilation, chargement de `balance.json` en Play, joueur au sol. Non vérifié : les sensations
   à la main, et `dotnet test` (pas de SDK .NET sur ce PC).
+
+### 14/12/2026 (soir, suite) : M1 étapes 1 et 2
+- Étape 1 vérifiée : `walkSpeed` passé à 7,5 dans le JSON est bien lu en Play (valeur remise à 6).
+- Étape 2 : arène grise générée par un outil d'éditeur, retour au départ après une chute (son + fondu + nuage).
+- Défaut trouvé et corrigé : petit trou aux coins du pont, au bord (polygonal) de l'île centrale ; dalle de jonction ajoutée.
+- Outils d'éditeur partagés : `GreyboxKit` (cubes, cylindres, matériaux) et `PlayerRigBuilder` (joueur câblé).
+- 94 tests `Core` au vert sur GitHub. Non vérifié : ressenti en jeu (fondu, sons, temps de course).

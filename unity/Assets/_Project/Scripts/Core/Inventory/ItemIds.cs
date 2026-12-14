@@ -39,5 +39,19 @@ namespace BustWars.Core.Inventory
             }
         }
         public static bool IsStackable(string itemId) => !IsWeapon(itemId);
+
+        /// <summary>Objects that leave the hand as a physical projectile (M1: crate, plank, brick).</summary>
+        public static bool IsThrowable(string itemId)
+        {
+            switch (itemId)
+            {
+                case Crate:
+                case Plank:
+                case Brick:
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 }

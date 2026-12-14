@@ -444,6 +444,26 @@
     {
       "key": "tip.detour",
       "text": "Le centre est bloqué ? Construis ton propre pont dans le vide."
+    },
+    {
+      "key": "debug.fps",
+      "text": "Images/s : {0}"
+    },
+    {
+      "key": "debug.bustAngle",
+      "text": "Buste : {0:0.0}° / {1}°"
+    },
+    {
+      "key": "debug.timer",
+      "text": "Chrono : {0:0.0} s"
+    },
+    {
+      "key": "debug.objects",
+      "text": "Objets physiques : {0} (en veille : {1})"
+    },
+    {
+      "key": "debug.help",
+      "text": "F5 : 50 caisses  F6 : reset du buste  F1 : masquer"
     }
   ]
 }

@@ -21,6 +21,29 @@ namespace BustWars.Core.Config
         public FeelConfig feel = new FeelConfig();
         public MovementConfig movement = new MovementConfig();
         public ArenaConfig arena = new ArenaConfig();
+        public ItemsConfig items = new ItemsConfig();
+        public ThrowingConfig throwing = new ThrowingConfig();
+    }
+
+    /// <summary>Physical objects in the world (M1 steps 4 and 5).</summary>
+    [Serializable]
+    public class ItemsConfig
+    {
+        public float pickupRangeM;   // E picks up the object under the crosshair within this distance
+        public float dropForwardM;   // G drops one in front of the player at this distance
+        public float crateMassKg;
+        public float plankMassKg;
+        public float brickMassKg;
+    }
+
+    /// <summary>Throwing (M1 step 6).</summary>
+    [Serializable]
+    public class ThrowingConfig
+    {
+        public float minSpeed;       // m/s, quick throw (left click)
+        public float maxSpeed;       // m/s, fully charged (right click held)
+        public float chargeSec;      // time to reach a full charge
+        public float spinDegPerSec;  // tumble given to thrown objects, for readability
     }
 
     /// <summary>Map values (docs/MAP.md).</summary>
@@ -76,6 +99,7 @@ namespace BustWars.Core.Config
         public float suddenDeathFactor;
         public float safetyNetResetDeg;
         public float[] moodThresholdsDeg = new float[0];
+        public float minHitSpeed;      // m/s: slower objects touching the bust do not tilt it
     }
 
     [Serializable]
@@ -230,6 +254,7 @@ namespace BustWars.Core.Config
         public float headshotMultiplier;  // damage factor on the head sphere (melee and arrows)
         public float momentumMaxBonus;    // extra melee knockback at full momentum (0.5 = +50 %)
         public float momentumFullSpeed;   // attacker speed (m/s) that gives the full bonus
+        public float ragdollMinHitSpeed;  // a thrown object at least this fast (m/s) knocks a body into ragdoll
     }
 
     /// <summary>Game feel, applied locally on each client (never pauses the host simulation).</summary>

@@ -444,6 +444,26 @@
     {
       "key": "tip.detour",
       "text": "Center blocked? Build your own bridge over the void."
+    },
+    {
+      "key": "debug.fps",
+      "text": "FPS: {0}"
+    },
+    {
+      "key": "debug.bustAngle",
+      "text": "Bust: {0:0.0}° / {1}°"
+    },
+    {
+      "key": "debug.timer",
+      "text": "Timer: {0:0.0} s"
+    },
+    {
+      "key": "debug.objects",
+      "text": "Physics objects: {0} (asleep: {1})"
+    },
+    {
+      "key": "debug.help",
+      "text": "F5: 50 crates  F6: reset bust  F1: hide"
     }
   ]
 }

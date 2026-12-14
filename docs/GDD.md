@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.13 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.14 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -239,13 +239,20 @@ Règles :
 
 ## 11. Direction artistique
 
-- Pas de thème : arène stylisée low poly, formes simples, couleurs franches, peu de textures, îles flottantes dans le ciel.
+- Thème : **le petit empire de Bustus**. Îles flottantes dans le ciel, low poly en **cel-shading avec contours**, formes simples, couleurs franches, peu de textures. Maquettes : `docs/art/` (fichiers `empire_*.png`).
+- Chaque base est le petit empire vaniteux de son Bustus : forum pavé en ruine (herbe entre les dalles), colonnade autour du buste à moitié écroulée, mosaïque d'équipe sous le socle, bannières, cyprès. Ses statues sont partout :
+  - générateur d'or : fontaine où un petit Bustus crache les pièces ;
+  - réapparition : petit temple rond à coupole ;
+  - boutique : étal de marché à auvent rayé, amphores ;
+  - entrée du pont : porte surmontée de deux têtes de Bustus ;
+  - tremplin : main de pierre géante de l'empereur qui lance vers le centre.
+- Même plan de jeu des deux côtés, décor différent : marbre blanc et lapis pour le bleu, grès et terre cuite pour l'orange. Le décor ne doit jamais gêner la lecture du jeu (buste, joueurs, constructions restent les éléments les plus visibles).
+- Centre : ancien forum en ruine (colonnes cassées, mosaïque violette autour du piédestal des objets rares). Ponts en planches.
 - Équipes : **bleu contre orange**. Tout ce qui appartient à une équipe (personnages, défenses, projectiles) porte sa couleur.
 - Personnages : silhouettes simples et un peu ridicules.
 - Buste : voir section 11.1.
 - Assets : packs gratuits (Kenney, Quaternius, KayKit, licence à vérifier) et modèles simples faits dans Blender. Éviter les assets générés par IA (déclaration obligatoire sur Steam).
 - Priorité visuelle aux **effets** : particules et léger tremblement d'écran à l'impact, traînées derrière les projectiles, ralenti sur la chute du buste, sons cartoon et cris exagérés en ragdoll.
-- Cel-shading possible plus tard (shader).
 - Liste de référence des retours visuels et sonores de chaque action : `docs/AUDIO_VFX.md`. Interface et écrans : `docs/UI.md`.
 
 ### 11.1 Le buste : Bustus
@@ -431,6 +438,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.14 (14/12/2026)** : direction artistique : thème « le petit empire de Bustus » en cel-shading avec contours (section 11, maquettes dans `docs/art/`).
 - **v1.13 (14/12/2026)** : langues au lancement : français et anglais, textes dans des tables de traduction testées.
 - **v1.12 (14/12/2026)** : retours visuels et sonores de chaque action (`docs/AUDIO_VFX.md`), interface et maquette de l'écran de jeu (`docs/UI.md`) ; question des langues ajoutée (section 17).
 - **v1.11 (14/12/2026)** : exigence de qualité (section 0 et `docs/QUALITY.md`) ; critères de qualité pour chaque jalon (section 13) ; hôte qui quitte ; réglages des sensations de jeu (`feel`).

@@ -38,7 +38,10 @@ poser la question au lieu d'inventer.
 - `docs/GDD.md` : document de conception (source de vérité).
 - `docs/PROGRESS.md` : état du projet, jalon en cours, journal des sessions.
 - `docs/BRAINSTORM.md` : idées à valider, validées, rejetées (ne jamais reproposer les rejetées).
-- `unity/` : projet Unity (plus tard).
+- `docs/M1_PLAN.md`, `docs/MAP.md`, `docs/TECH.md` : plan du jalon M1, plan de la carte, choix techniques.
+- `unity/` : projet Unity. `Assets/_Project/Scripts/Core/` contient les règles du jeu sans dépendance à Unity
+  (pas de `UnityEngine` dans ce dossier) ; `Assets/_Project/Config/balance.json` est le fichier d'équilibrage.
+- `tests/` : tests .NET des règles de `Core` (`cd tests && dotnet test`), à relancer à chaque modification.
 - `tools/` : scripts et outils annexes. `python3 tools/balance_check.py` recalcule les chiffres clés
   d'équilibrage à partir de la section 15 du GDD : le relancer après chaque changement de valeurs.
 

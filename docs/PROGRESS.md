@@ -3,9 +3,14 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.6), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
-- Arborescence : `docs/`, `unity/` (vide), `tools/` avec `balance_check.py` (calculs d'équilibrage lus dans le GDD).
-- Aucun moteur installé, aucun projet Unity, aucun code de jeu.
+  `docs/GDD.md` (v1.8), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+- Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
+  `docs/TECH.md` (réseau, Steam, assets).
+- Règles du jeu écrites en C# sans Unity dans `unity/Assets/_Project/Scripts/Core/` : inclinaison du buste,
+  inventaire, boutique, phases de partie, générateurs d'or, configuration. 42 tests passent (`tests/`).
+- `unity/Assets/_Project/Config/balance.json` : fichier d'équilibrage unique.
+- Outils : `tools/balance_check.py` (calculs d'équilibrage), `tools/map_svg.py` (schéma de la carte).
+- Unity pas encore installé : le projet Unity lui-même (scènes, paramètres) n'existe pas encore.
 
 ## Jalon en cours
 
@@ -14,11 +19,15 @@ M1 démarrera une fois Unity 6 installé et les points flous du GDD tranchés.
 
 ## Prochaine tâche
 
-Installer Unity 6, puis proposer le plan du jalon M1 (prototype solo).
+Installer Unity 6 et créer le projet dans `unity/` (étapes « Préparation » de `docs/M1_PLAN.md`), vérifier
+que les scripts de `Core` compilent dans Unity, puis dérouler les étapes du M1.
 À confirmer en test : les 3 corrections d'équilibrage de la v1.6 (section 17 du GDD).
 
 ## Décisions récentes
 
+- 14/12/2026 : GDD v1.8. Prédiction côté client des déplacements ; FishNet + FishySteamworks recommandés (à confirmer au M2).
+- 14/12/2026 : GDD v1.7. Déplacements très fluides (marche 6 m/s, sprint 9 m/s, contrôle en l'air) ; chemins reliés et tremplins.
+- 14/12/2026 : `balance.json` devient le fichier de référence des valeurs ; le GDD garde les valeurs de départ.
 - 14/12/2026 : GDD v1.6. Socle renforcé 20 or, générateur central ×1,5, objets rares toutes les 90 s (60 s en tension).
 - 14/12/2026 : GDD v1.5. Bouton Revanche ; Entraînement libre au lieu d'un tutoriel ; astuces de chargement.
 - 14/12/2026 : GDD v1.4. Clips via les marqueurs Steam et les titres de fin de partie ; titre « Bust Wars » gardé.
@@ -47,3 +56,8 @@ Aucun (pas encore de code).
 - Clips et titre du jeu tranchés (GDD v1.4). Le GDD est prêt pour lancer le jalon M1.
 - Revanche et Entraînement tranchés (GDD v1.5) ; ajout de `tools/balance_check.py`, qui relève 3 points à surveiller.
 - Ces 3 points corrigés dans les valeurs de départ (GDD v1.6).
+
+### 14/12/2026 (suite) : préparation du M1 sans Unity
+- Plan du M1, plan de la carte avec schéma, recherches techniques (FishNet recommandé, licences des assets).
+- Règles du jeu en C# pur dans le projet Unity, compilées avec les limites de Unity, 42 tests qui passent.
+- Retours de l'utilisateur intégrés : déplacements fluides (GDD v1.7), chemins reliés et tremplins.

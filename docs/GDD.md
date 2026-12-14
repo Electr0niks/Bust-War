@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.7 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.8 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -308,7 +308,8 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
 ## 12. Architecture technique
 
 - **Moteur** : Unity 6, C#. Utiliser le plugin officiel Unity pour Claude Code et le MCP Unity si disponibles.
-- **Réseau** : modèle hôte/client, **l'hôte fait autorité** sur toute la physique et la logique de jeu. Les clients envoient leurs commandes et reçoivent les états. Solution réseau à choisir au jalon M2 après un court essai (par exemple FishNet ou Netcode for GameObjects), avec un transport Steam.
+- **Réseau** : modèle hôte/client, **l'hôte fait autorité** sur toute la physique et la logique de jeu. Les clients envoient leurs commandes et reçoivent les états. Solution réseau à choisir au jalon M2 après un court essai (par exemple FishNet ou Netcode for GameObjects), avec un transport Steam ; recherches et recommandation (FishNet) dans `docs/TECH.md`.
+- **Prédiction côté client** : chaque client prédit son propre déplacement pour qu'il réagisse sans délai (section 4), et l'hôte le corrige si besoin. L'hôte reste l'autorité ; sans prédiction, la latence rendrait les déplacements lourds.
 - **Steam** : lobbies et relais réseau Steam (pas de serveur à louer), invitations entre amis. Pendant le développement, utiliser l'App ID de test 480.
 - **Physique** : environ 150 objets dynamiques au maximum, mise en veille des objets immobiles. Inventaire et buste gérés comme décrit en sections 4 et 5 pour limiter la synchronisation.
 - **Configuration** : un fichier unique d'équilibrage (section 15).
@@ -418,6 +419,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.8 (14/12/2026)** : prédiction côté client des déplacements (section 12) ; recherches techniques dans `docs/TECH.md`.
 - **v1.7 (14/12/2026)** : sensations de déplacement (section 4) : très fluide, accélération quasi immédiate, contrôle en l'air, saut tolérant ; vitesses relevées (marche 6 m/s, sprint 9 m/s) ; chemins reliés entre eux et tremplins de base vers le centre (section 10).
 - **v1.6 (14/12/2026)** : équilibrage : socle renforcé à 20 or, générateur central à ×1,5 (30 or/min), objets rares toutes les 90 s (60 s en montée en tension).
 - **v1.5 (14/12/2026)** : bouton Revanche (mêmes équipes ou équipes mélangées) ; bac à sable ouvert aux joueurs sous le nom « Entraînement », sans tutoriel ; astuces de chargement ; points d'équilibrage à surveiller (section 17).

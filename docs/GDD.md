@@ -214,7 +214,7 @@ Règles :
 - Une arène symétrique, taille fixe, équilibrée pour le 2v2. Environ 15 s de course d'une base à l'autre.
 - **Deux bases** sur des îles face à face : boutique, générateur d'or, point de réapparition, buste sur son socle au fond, au bord du vide.
 - **Une île centrale légèrement surélevée** : générateur d'or rapide, apparition des objets rares, meilleur poste de tir pour l'arc.
-- **Trois chemins** entre les bases : pont central direct mais étroit et exposé ; passage nord plus long mais protégé ; plateformes sud, les plus rapides, à franchir en sautant. Les joueurs peuvent construire leurs propres chemins.
+- **Trois chemins** entre les bases : pont central direct mais étroit et exposé ; passage nord plus long mais protégé ; plateformes sud, presque aussi rapides que le pont mais à l'écart du centre disputé, à franchir en sautant (cotes dans `docs/MAP.md`). Les joueurs peuvent construire leurs propres chemins.
 - **Du vide tout autour** : poussées et explosions font tomber les joueurs.
 - Une barrière au centre pendant la préparation.
 

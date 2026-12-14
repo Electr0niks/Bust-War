@@ -98,7 +98,7 @@ Comme dans Counter-Strike ou le PvP de Minecraft, c'est le joueur qui fait la di
 
 Priorité : des déplacements **très fluides et légers**, jamais lourds. Le chaos vient des coups et des objets, pas d'un personnage pataud.
 
-- **Naturel, souple, jamais lourd** (réglage « Vivant » choisi dans le terrain d'essai) : départ vif qui s'adoucit en arrivant à pleine vitesse (80 % de la vitesse en 0,1 s, toute la vitesse en 0,18 s) et arrêt amorti en 0,14 s. Une légère inertie qui rend le mouvement naturel, jamais une inertie qui empêche de tourner ou de s'arrêter.
+- **Naturel, souple, jamais lourd** (réglage « Vivant » choisi dans le terrain d'essai) : départ vif qui s'adoucit en arrivant à pleine vitesse (80 % de la vitesse en 0,1 s, 98 % en 0,2 s) et arrêt amorti en 0,14 s. Une légère inertie qui rend le mouvement naturel, jamais une inertie qui empêche de tourner ou de s'arrêter.
 - **Élan conservé** : on garde sa vitesse en sautant et en atterrissant ; changer de direction au sol est immédiat.
 - **Contrôle en l'air** : on garde environ 75 % du contrôle au sol pendant un saut, pour corriger sa trajectoire.
 - **Saut tolérant** : on peut encore sauter 0,12 s après avoir quitté un bord, et un appui sur Espace jusqu'à 0,12 s avant l'atterrissage est pris en compte.

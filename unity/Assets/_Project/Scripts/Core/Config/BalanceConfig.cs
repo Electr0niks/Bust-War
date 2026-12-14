@@ -251,9 +251,13 @@ namespace BustWars.Core.Config
         public float coyoteTimeSec;  // jump still allowed this long after leaving a ledge
         public float jumpBufferSec;  // jump pressed this long before landing still counts
         public float accelSmoothness;  // 0 = linear speed changes, 1 = quick start easing into top speed
+        public bool slideEnabled;      // idea still to validate (BRAINSTORM)
         public float slideSpeedBoost;  // slide (crouch while sprinting): speed factor at the start
         public float slideDurationSec;
         public float slideFriction;    // m/s lost per second while sliding
+        public float slideSteer;       // m/s² of steering while sliding
+        public float slideStartMinSpeed; // m/s needed to start a slide
+        public float slideEndSpeed;    // the slide ends below this speed
         public float crouchSpeed;        // crouched players never walk off a ledge
         public float crouchHeightFactor; // hitbox height while crouched, relative to standing
     }

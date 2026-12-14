@@ -186,9 +186,13 @@
     "coyoteTimeSec": 0.12,
     "jumpBufferSec": 0.12,
     "accelSmoothness": 0.85,
+    "slideEnabled": false,
     "slideSpeedBoost": 1.12,
     "slideDurationSec": 0.8,
     "slideFriction": 6,
+    "slideSteer": 6,
+    "slideStartMinSpeed": 6.5,
+    "slideEndSpeed": 2.8,
     "crouchSpeed": 2.5,
     "crouchHeightFactor": 0.7
   }

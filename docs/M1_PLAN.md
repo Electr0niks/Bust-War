@@ -39,7 +39,7 @@ Chaque étape se termine par un test en jeu et un commit. Les paramètres de sen
 | # | Étape | Scripts Unity | Test en jeu |
 | --- | --- | --- | --- |
 | 1 | Chargement de la config | `Config/BalanceLoader` | La console affiche « Balance loaded », une valeur modifiée dans le JSON est prise en compte au lancement |
-| 2 | Arène grise | (scène `Arena_Greybox`) | Les îles et chemins de `docs/MAP.md` en cubes gris, tomber sous la carte remet le joueur au départ |
+| 2 | Arène grise | (scène `Arena_Greybox`) | Les îles, ponts et tremplins de `docs/MAP.md` en cubes gris, tomber sous la carte remet le joueur au départ |
 | 3 | Contrôleur première personne | `Player/PlayerMotor`, `Player/PlayerLook`, `Player/PlayerInputReader` | Marcher (ZQSD), sprinter, sauter 1,2 m, monter une marche de 0,5 m, ne pas franchir 2,5 m. **Fluidité** (GDD section 4) : départ et arrêt quasi immédiats, contrôle en l'air, saut tolérant au bord et à l'atterrissage, aucun effet lourd. C'est l'étape la plus importante à régler à la main |
 | 3b | Tremplins | `Player/LaunchPad` | Le tremplin envoie au centre en environ 2 s, l'arrivée est lisible |
 | 4 | Objets physiques | `Inventory/WorldItem` (caisse, planche) | 50 caisses posées : 60 images/s, les caisses immobiles se mettent en veille |

@@ -1,0 +1,92 @@
+# ---------------------------------------------------------------
+# Unity (project will live in unity/)
+# ---------------------------------------------------------------
+/unity/[Ll]ibrary/
+/unity/[Tt]emp/
+/unity/[Oo]bj/
+/unity/[Bb]uild/
+/unity/[Bb]uilds/
+/unity/[Ll]ogs/
+/unity/[Uu]ser[Ss]ettings/
+/unity/[Mm]emoryCaptures/
+/unity/[Rr]ecordings/
+
+# Asset meta data should only be ignored when the corresponding asset is also ignored
+!/unity/[Aa]ssets/**/*.meta
+
+# Uncomment if a plugin generates its own documentation
+# /unity/[Aa]ssets/Plugins/Editor/JetBrains*
+
+# IDE / tooling caches
+.vs/
+.vscode/
+.idea/
+.gradle/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity3D generated meta files
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Crash reports
+sysinfo.txt
+
+# Builds
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+
+# Crashlytics / Burst / addressables generated
+crashlytics-build.properties
+/unity/[Aa]ssets/[Ss]treamingAssets/aa/*
+/unity/[Aa]ssets/[Ss]treamingAssets/aa.meta
+*_BurstDebugInformation_DoNotShip/
+
+# Steamworks local test file
+steam_appid.txt
+
+# ---------------------------------------------------------------
+# Blender backups
+# ---------------------------------------------------------------
+*.blend1
+*.blend2
+
+# ---------------------------------------------------------------
+# OS files
+# ---------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*~
+.directory
+.Trash-*
+
+# ---------------------------------------------------------------
+# Local secrets / environment
+# ---------------------------------------------------------------
+.env
+.env.*
+.claude/settings.local.json

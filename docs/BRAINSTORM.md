@@ -81,6 +81,14 @@ Retenus pour le lancement : voir « Idées validées » (GDD v1.3).
 - Vie du décor : pigeons sur les statues, cascade de la fontaine par-dessus le bord, racines sous les îles.
 - Constructions dans le thème : mur en blocs de marbre, dalle de forum, cloche de verre en vitrine de musée.
 
+### Déplacements (proposé le 14/12/2026, après le retour « trop linéaire, trop rigide »)
+
+- Accélérations souples (départ vif qui s'adoucit vers la vitesse maximale) au lieu de linéaires.
+- Caméra et arme vivantes : léger balancement en marchant (réglable, désactivable), arme qui suit la souris avec un petit retard, légère inclinaison en pas de côté, arme qui s'affaisse à l'atterrissage.
+- Sons de pas (bois sur les ponts, pierre ailleurs), de saut, d'atterrissage et de coup.
+- Glissade : C (Ctrl dans le jeu) pendant un sprint, environ 6 m en gardant l'élan ; on peut sauter pendant la glissade.
+- À choisir dans le terrain d'essai (`tools/movement_lab/`, préréglage « Vivant »).
+
 ### Construction
 
 - Pose en ligne : maintenir le clic et glisser pour poser une rangée de planches ou de plateformes. L'utilisateur n'est pas sûr : à essayer lors des tests de jeu (M3), si poser pièce par pièce s'avère pénible.

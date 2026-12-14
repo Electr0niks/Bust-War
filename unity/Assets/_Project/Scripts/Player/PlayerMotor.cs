@@ -1,0 +1,174 @@
+using System;
+using BustWars.Core.Config;
+using BustWars.Core.Math;
+using BustWars.Core.Player;
+using BustWars.Game.Config;
+using UnityEngine;
+
+namespace BustWars.Game.Player
+{
+    /// <summary>
+    /// Moves the player with a CharacterController. All velocity rules live in Core.MovementModel
+    /// (same as the browser movement lab); this script only handles collisions, crouch height,
+    /// the "don't fall off a ledge while crouched" guard and the step events used by the camera.
+    /// Pivot of the player object = feet.
+    /// </summary>
+    [RequireComponent(typeof(CharacterController))]
+    public sealed class PlayerMotor : MonoBehaviour
+    {
+        [SerializeField] private PlayerInputReader input;
+        [SerializeField] private float standHeight = 1.8f;
+        [SerializeField] private float radius = 0.35f;
+        [Tooltip("Physics substep: keeps the feel identical at any frame rate.")]
+        [SerializeField] private float maxSubstepSec = 1f / 120f;
+        [Tooltip("Vertical snaps bigger than this per substep are steps (camera glides over them).")]
+        [SerializeField] private float stepSnapThreshold = 0.04f;
+        [SerializeField] private LayerMask groundMask = ~0;
+
+        private readonly Collider[] _overlaps = new Collider[8];
+        private readonly RaycastHit[] _hits = new RaycastHit[8];
+        private CharacterController _cc;
+        private MovementConfig _cfg;
+        private float _stepDelta;
+
+        public MovementModel Model { get; private set; }
+        public float CrouchHeightFactor => _cfg.crouchHeightFactor;
+        public Vector3 Velocity => new Vector3(Model.HorizontalVelocity.X, Model.VerticalVelocity, Model.HorizontalVelocity.Z);
+
+        public event Action Jumped;
+        public event Action SlideStarted;
+        public event Action<float> Landed; // impact speed in m/s
+
+        /// <summary>Vertical snap from steps since the last call (the camera smooths it out).</summary>
+        public float ConsumeStepDelta()
+        {
+            float d = _stepDelta;
+            _stepDelta = 0f;
+            return d;
+        }
+
+        private void Awake()
+        {
+            BalanceConfig balance = BalanceLoader.Current;
+            if (balance == null)
+            {
+                Debug.LogError("PlayerMotor: no BalanceLoader in the scene.", this);
+                enabled = false;
+                return;
+            }
+            _cfg = balance.movement;
+            Model = new MovementModel(balance);
+
+            _cc = GetComponent<CharacterController>();
+            _cc.radius = radius;
+            _cc.stepOffset = _cfg.stepHeightM;
+            _cc.minMoveDistance = 0f;
+            SetHeight(standHeight);
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            int steps = Mathf.Max(1, Mathf.CeilToInt(dt / maxSubstepSec));
+            float h = dt / steps;
+
+            Vector2 move = input.Move;
+            Vector3 wish = transform.forward * move.y + transform.right * move.x;
+            wish = Vector3.ClampMagnitude(wish, 1f);
+
+            var mi = new MovementInput
+            {
+                WishDirection = new FlatVector(wish.x, wish.z),
+                MovingForward = move.y > 0.1f,
+                SprintHeld = input.SprintHeld,
+                CrouchHeld = input.CrouchHeld,
+            };
+            bool jump = input.JumpPressed;
+            bool crouchPressed = input.CrouchPressed;
+
+            for (int i = 0; i < steps; i++)
+            {
+                mi.JumpPressed = i == 0 && jump;
+                mi.CrouchPressed = i == 0 && crouchPressed;
+                mi.CanStand = CanStand();
+
+                Model.Tick(mi, h);
+                if (Model.JumpedThisTick) Jumped?.Invoke();
+                if (Model.SlideStartedThisTick) SlideStarted?.Invoke();
+
+                SetHeight(Model.Crouched ? standHeight * _cfg.crouchHeightFactor : standHeight);
+                MoveBody(h);
+                if (Model.LandedThisTick) Landed?.Invoke(Model.LandingSpeed);
+            }
+        }
+
+        private void MoveBody(float h)
+        {
+            Vector3 start = transform.position;
+            Vector3 delta = Velocity * h;
+            bool wasGrounded = Model.Grounded;
+
+            if (Model.Crouched && !Model.Sliding && wasGrounded) delta = KeepOnLedge(start, delta);
+
+            CollisionFlags flags = _cc.Move(delta);
+            bool grounded = (flags & CollisionFlags.Below) != 0;
+
+            // Walking down a step: stay glued to the ground instead of falling off it.
+            if (!grounded && wasGrounded && Model.VerticalVelocity <= 0f && GroundDistance(transform.position, _cfg.stepHeightM, out float down))
+            {
+                _cc.Move(Vector3.down * down);
+                grounded = true;
+            }
+
+            Vector3 moved = transform.position - start;
+            float snap = moved.y - delta.y;
+            if (wasGrounded && grounded && Mathf.Abs(snap) > stepSnapThreshold) _stepDelta += snap;
+
+            Model.ReportCollisions(grounded, (flags & CollisionFlags.Above) != 0, new FlatVector(moved.x / h, moved.z / h));
+        }
+
+        // Crouched players never walk off an edge (GDD section 4); each axis is checked so they slide along it.
+        private Vector3 KeepOnLedge(Vector3 start, Vector3 delta)
+        {
+            if (!HasSupport(start + new Vector3(delta.x, 0f, 0f))) delta.x = 0f;
+            if (!HasSupport(start + new Vector3(delta.x, 0f, delta.z))) delta.z = 0f;
+            return delta;
+        }
+
+        private bool HasSupport(Vector3 feet) => GroundDistance(feet, 0.6f, out _);
+
+        private bool GroundDistance(Vector3 feet, float maxDistance, out float distance)
+        {
+            float r = radius * 0.95f;
+            Vector3 origin = feet + Vector3.up * (r + 0.05f);
+            int n = Physics.SphereCastNonAlloc(origin, r, Vector3.down, _hits, maxDistance + 0.05f, groundMask, QueryTriggerInteraction.Ignore);
+            distance = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                if (_hits[i].collider == _cc || _hits[i].distance <= 0f) continue;
+                distance = Mathf.Min(distance, Mathf.Max(0f, _hits[i].distance - 0.05f));
+            }
+            return distance < float.MaxValue;
+        }
+
+        private bool CanStand()
+        {
+            if (!Model.Crouched) return true;
+            Vector3 p = transform.position;
+            float r = radius * 0.95f;
+            int n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * (r + 0.05f), p + Vector3.up * (standHeight - r), r,
+                _overlaps, groundMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (_overlaps[i] != _cc) return false;
+            return true;
+        }
+
+        private void SetHeight(float height)
+        {
+            if (Mathf.Approximately(_cc.height, height)) return;
+            _cc.height = height;
+            _cc.center = new Vector3(0f, height * 0.5f, 0f);
+        }
+    }
+}

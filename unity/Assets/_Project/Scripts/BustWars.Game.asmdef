@@ -1,0 +1,17 @@
+{
+    "name": "BustWars.Game",
+    "rootNamespace": "BustWars.Game",
+    "references": [
+        "BustWars.Core",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -6,7 +6,8 @@ namespace BustWars.Core.Inventory
     /// <summary>One inventory slot: an item id and a quantity. Empty when Count is 0.</summary>
     public readonly struct ItemStack
     {
-        public static readonly ItemStack Empty = new ItemStack(null, 0);
+        // Property, not a static field: keeps Core free of Unity's statics-cleanup attribute (UAL0010).
+        public static ItemStack Empty => default;
 
         public readonly string ItemId;
         public readonly int Count;

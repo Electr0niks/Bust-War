@@ -1,4 +1,5 @@
 using BustWars.Core.Config;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace BustWars.Game.Config
@@ -8,6 +9,7 @@ namespace BustWars.Game.Config
     /// Put it in the scene and drag balance.json into the field.
     /// </summary>
     [DefaultExecutionOrder(-1000)]
+    [NoAutoStaticsCleanup] // Current is reset by ResetStatics below.
     public sealed class BalanceLoader : MonoBehaviour
     {
         [SerializeField] private TextAsset balanceJson;

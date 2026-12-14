@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace BustWars.Core.Inventory
 {
     /// <summary>Item identifiers and the stacking rule: everything stacks except weapons (GDD section 4).</summary>
@@ -21,12 +19,25 @@ namespace BustWars.Core.Inventory
         public const string Magnet = "magnet";
         public const string SwapBall = "swapBall";
 
-        private static readonly HashSet<string> Weapons = new HashSet<string>
+        // No static collection: Unity 6.7 requires a cleanup attribute on static fields (UAL0010),
+        // and Core must stay free of UnityEngine.
+        public static bool IsWeapon(string itemId)
         {
-            Bat, Mallet, Pickaxe, Bow, Bomb, BowlingBall, Magnet, SwapBall
-        };
-
-        public static bool IsWeapon(string itemId) => Weapons.Contains(itemId);
+            switch (itemId)
+            {
+                case Bat:
+                case Mallet:
+                case Pickaxe:
+                case Bow:
+                case Bomb:
+                case BowlingBall:
+                case Magnet:
+                case SwapBall:
+                    return true;
+                default:
+                    return false;
+            }
+        }
         public static bool IsStackable(string itemId) => !IsWeapon(itemId);
     }
 }

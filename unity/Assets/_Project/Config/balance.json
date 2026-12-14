@@ -157,6 +157,11 @@
     "platform": 10,
     "ramp": 15
   },
+  "feel": {
+    "hitStopHeavySec": 0.06,
+    "screenShakeHeavy": 0.25,
+    "soundPitchVariation": 0.08
+  },
   "movement": {
     "walkSpeed": 6,
     "sprintSpeed": 9,

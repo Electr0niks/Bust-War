@@ -35,6 +35,8 @@ Unity le lit au démarrage avec `JsonUtility` ; la logique pure ne reçoit que l
 ## Étapes
 
 Chaque étape se termine par un test en jeu et un commit. Les paramètres de sensation sont exposés dans l'inspecteur.
+Chaque étape respecte la définition de « terminé » de `docs/QUALITY.md` : notamment un son provisoire et un effet
+simple pour chaque action, et aucune erreur dans la console.
 
 | # | Étape | Scripts Unity | Test en jeu |
 | --- | --- | --- | --- |
@@ -48,6 +50,7 @@ Chaque étape se termine par un test en jeu et un commit. Les paramètres de sen
 | 7 | Main nue et mannequin | `Combat/HandAttack`, `Combat/Ragdoll`, `Combat/TrainingDummy` | Le coup pousse le mannequin de 2 m ; un objet lancé fort le met en ragdoll 1,5 s |
 | 8 | Buste | `Bust/BustController` (appelle `Core.BustTilt`), `Bust/BustHitZone` | Les caisses font pencher le buste de 2° dans la direction du choc ; pousser le redresse ; redressement seul après 20 s |
 | 9 | Jauge et chute | `UI/TiltGaugeView`, `Bust/BustFall` | La jauge suit l'angle ; à 35°, le buste devient un rigidbody et tombe ; message « Victoire » |
+| 9b | Sensations | `Feel/HitStop`, `Feel/CameraShake`, `Audio/SfxPlayer` | Micro-arrêt sur les impacts forts, tremblement réglable et désactivable, sons avec variation de hauteur (valeurs `feel` de `balance.json`) |
 | 10 | Réglages et mesure | `Debug/DebugOverlay` | Images/s, angle du buste, chrono. **Critères 2 et 3** chronométrés |
 
 Notes :
@@ -56,6 +59,13 @@ Notes :
 - Critère 2 : avec des caisses (+2°), il faut 18 lancers réussis. Si c'est trop rapide ou trop lent, on règle
   `lightHitDeg` dans `balance.json`, pas dans le code.
 - Le buste du M1 est une forme grise simple (une boîte pour les épaules, une sphère pour la tête).
+
+## Fin du M1
+
+1. Passe au profileur sur la scène avec 50 caisses : 60 images/s, aucune allocation par image dans les scripts.
+2. Revue de code (`/code-review`) et corrections.
+3. Session de test notée dans `docs/PLAYTESTS.md`.
+4. Validation humaine des 3 critères d'acceptation et des critères de qualité (GDD section 13).
 
 ## Ce qui n'est pas dans M1
 

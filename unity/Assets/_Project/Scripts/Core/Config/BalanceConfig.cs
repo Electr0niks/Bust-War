@@ -17,6 +17,7 @@ namespace BustWars.Core.Config
         public ShopConfig shop = new ShopConfig();
         public BuildingConfig building = new BuildingConfig();
         public StructureHpConfig structureHp = new StructureHpConfig();
+        public FeelConfig feel = new FeelConfig();
         public MovementConfig movement = new MovementConfig();
     }
 
@@ -208,6 +209,15 @@ namespace BustWars.Core.Config
         public float fan;
         public float platform;
         public float ramp;
+    }
+
+    /// <summary>Game feel, applied locally on each client (never pauses the host simulation).</summary>
+    [Serializable]
+    public class FeelConfig
+    {
+        public float hitStopHeavySec;      // short freeze on heavy hits
+        public float screenShakeHeavy;     // 0..1 shake strength, scaled by the player's setting
+        public float soundPitchVariation;  // random +/- pitch so repeated sounds never feel identical
     }
 
     [Serializable]

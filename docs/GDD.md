@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.10 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.11 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -11,6 +11,7 @@ Version 1.10 du 14/12/2026 (historique en section 18). Ce document est la source
 - Le jeu est multijoueur dès la conception : toute logique de gameplay doit pouvoir tourner côté hôte (autorité serveur), même pendant les jalons solo.
 - Commits Git fréquents, un commit par fonctionnalité qui marche.
 - Les sensations de jeu se règlent à la main par un humain : exposer les paramètres dans l'inspecteur ou le fichier de config pour qu'ils soient faciles à ajuster.
+- **Qualité avant quantité** : petit jeu, mais pas bâclé. Une fonctionnalité n'est terminée que si elle respecte la définition de « terminé » de `docs/QUALITY.md` (testée en jeu, retour visuel et sonore, aucune erreur, performances tenues, cas limites essayés). La finition se fait à chaque jalon, pas seulement au M6.
 
 ## 1. Résumé du jeu
 
@@ -39,6 +40,7 @@ Bust Wars est un party game multijoueur compétitif en **première personne**, e
 | Défenses | **Tout se détruit**, et tout se contourne aussi (construire par-dessus, sauter, grimper) |
 | Tir allié | Les coups poussent les coéquipiers mais ne leur retirent pas de PV |
 | Joueur qui quitte | Rien : la partie continue, aucune compensation |
+| Hôte qui quitte | La partie s'arrête ; tout le monde revient au menu avec un message clair (pas de migration d'hôte) |
 | Équipe en difficulté | Aucune aide (pas de bonus d'or ni de rattrapage) : jeu purement compétitif |
 | Thème | Aucun thème narratif : arène stylisée low poly, bleu contre orange |
 | Parties au lancement | Entre amis uniquement (lobbies privés Steam) |
@@ -324,29 +326,35 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
 - Caisse et planche ; coup à main nue qui envoie un mannequin en ragdoll.
 - Buste sur socle avec inclinaison (vecteur), jauge et chute à 35°.
 - Critères : lancer une caisse est satisfaisant ; faire tomber le buste seul prend 1 à 2 min ; 60 images/s avec 50 caisses.
+- Qualité : déplacements fluides validés à la main (section 4) ; chaque action (lancer, impact, coup, ramassage, chute du buste) a un son provisoire et un effet simple ; micro-arrêt sur les coups lourds ; aucune erreur dans la console.
 
 **M2. Réseau 2v2**
 - Lobby Steam privé, invitation d'amis, 4 joueurs synchronisés (déplacements, inventaire, objets, buste).
 - Critères : partie jouable à 4 sur deux PC distincts, sans désynchronisation visible.
+- Qualité : déplacements toujours fluides côté client avec 100 ms de latence simulée (prédiction) ; départ d'un client et de l'hôte gérés proprement ; première session de test entre amis notée dans `docs/PLAYTESTS.md`.
 
 **M3. Combat et économie**
 - PV, régénération, mort et réapparition, inventaire au sol ou perdu.
 - Armes de la section 6 (pioche comprise) et objets rares de la section 7, générateurs, or, boutique, tir allié sans dégâts, invulnérabilité de réapparition.
+- Qualité : chaque arme a sa prise d'élan, son impact, son son ; la boutique explique pourquoi un article est grisé ; l'or ramassé se voit et s'entend.
 
 **M4. Construction**
 - Pose libre des défenses et pièces de la section 9 partout sur la carte, avec les 3 garde-fous, synchronisée en réseau.
 - Résistance et destruction de toutes les pièces ; pose par-dessus les constructions adverses.
+- Qualité : l'aperçu de pose dit clairement si on peut poser et sinon pourquoi ; une pièce abîmée montre son état (fissures) ; casser une pièce est satisfaisant (morceaux, son) sans faire chuter les performances.
 
 **M5. Partie complète**
 - Phases (préparation, milieu, montée en tension, mort subite), conditions de victoire, replay de la chute, écran de résultats.
 - Formats 1v1, 2v2, 3v3. Titres de fin de partie (section 11.2).
 - Bac à sable : la carte sans chrono ni adversaire, tout gratuit, avec un Bustus d'entraînement qui se relève tout seul après sa chute. C'est d'abord un outil de test, mais il est aussi accessible aux joueurs depuis le menu, seul ou entre amis, sous le nom « Entraînement ». Ce n'est pas un tutoriel : pas de consignes, pas de défis.
 - Bouton Revanche en fin de partie (section 3).
+- Qualité : transitions courtes et propres entre menu, lobby, partie et résultats ; parties complètes jouées entre amis sans bug bloquant.
 
 **M6. Finitions et sortie**
 - Effets, sons, menus, réglages (sensibilité, touches, réduction des effets de caméra), page Steam, build de sortie.
 - Marqueurs de l'enregistrement de jeu Steam (section 11.2).
 - Astuces courtes sur l'écran de chargement et pendant la préparation (par exemple « La pioche casse les murs 3 fois plus vite que le maillet »), pour apprendre le jeu sans tutoriel.
+- Passe de finition générale (sons définitifs, effets, interface), passe de performance sur PC modeste (`docs/QUALITY.md`, section 3) et accessibilité (section 7).
 - Bustus complet : modèle final, expressions, réactions et sons (section 11.1). Jusque-là, un buste gris simple suffit.
 
 ## 14. Hors périmètre (ne pas implémenter sans demande)
@@ -395,6 +403,7 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
   "building": { "maxPiecesPerTeam": 150, "maxHeightM": 12, "noBuildRadiusM": 3, "plankHeightM": 1, "stoneWallHeightM": 2.5 },
   "structureHp": { "plank": 10, "stoneWall": 60, "teamDoor": 30, "slipperyFloor": 10, "trampoline": 6,
                    "glassBell": 40, "safetyNet": 20, "fan": 15, "platform": 10, "ramp": 15 },
+  "feel": { "hitStopHeavySec": 0.06, "screenShakeHeavy": 0.25, "soundPitchVariation": 0.08 },
   "movement": { "walkSpeed": 6, "sprintSpeed": 9, "jumpHeightM": 1.2, "stepHeightM": 0.5, "accelTimeSec": 0.08, "stopTimeSec": 0.06,
                 "airControl": 0.7, "coyoteTimeSec": 0.12, "jumpBufferSec": 0.1 }
 }
@@ -420,6 +429,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.11 (14/12/2026)** : exigence de qualité (section 0 et `docs/QUALITY.md`) ; critères de qualité pour chaque jalon (section 13) ; hôte qui quitte ; réglages des sensations de jeu (`feel`).
 - **v1.10 (14/12/2026)** : objets rares qui ne s'accumulent pas sur le piédestal ; on peut casser ses propres pièces ; nombre de titres de fin de partie dans la configuration.
 - **v1.9 (14/12/2026)** : une seule route fixe (base, pont, centre, pont, base) au lieu de trois ; les contournements se construisent ; tremplins gardés ; pas de construction hors de sa base pendant la préparation.
 - **v1.8 (14/12/2026)** : prédiction côté client des déplacements (section 12) ; recherches techniques dans `docs/TECH.md`.

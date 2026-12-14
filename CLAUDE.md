@@ -24,6 +24,12 @@ poser la question au lieu d'inventer.
 - Commits fréquents : un commit par fonctionnalité qui marche.
 - Les sensations se règlent à la main : exposer les paramètres dans l'inspecteur ou la config.
 
+## Exigence de qualité
+
+Petit jeu, mais **pas bâclé**. Une fonctionnalité n'est terminée que si elle respecte la définition de
+« terminé » de `docs/QUALITY.md` : testée en jeu, retour visuel et sonore, aucune erreur ni avertissement,
+performances tenues, cas limites essayés, tests `Core` au vert. Revue de code avant chaque fin de jalon.
+
 ## Conventions
 
 - **Code, noms et commentaires : en anglais** (commentaires courts).
@@ -51,7 +57,8 @@ poser la question au lieu d'inventer.
 2. Proposer un plan court pour la session.
 3. **Attendre la validation** de l'utilisateur avant d'agir.
 4. Implémenter.
-5. Tester (et dire honnêtement ce qui n'a pas pu l'être).
+5. Tester (`dotnet test`, puis en jeu) et vérifier la définition de « terminé » ; dire honnêtement ce qui
+   n'a pas pu être testé.
 6. Committer (un commit par fonctionnalité qui marche).
 7. Mettre à jour `docs/PROGRESS.md` (état, prochaine tâche, décisions, bugs, journal) et committer.
 

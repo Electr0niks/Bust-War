@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.5 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.6 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -139,7 +139,7 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 ## 7. Objets et apparitions
 
 - Objets courants (caisse, brique, planche, flèches, ventilateur) : achetés à la boutique de sa base.
-- Objets rares : apparaissent seulement au centre, environ toutes les 45 s (25 s en montée en tension), annoncés à l'écran. Chaque apparition tire au hasard un objet de la liste ci-dessous. Ce sont des armes : ils ne s'empilent pas et ne s'achètent pas.
+- Objets rares : apparaissent seulement au centre, environ toutes les 90 s (60 s en montée en tension), annoncés à l'écran. Chaque apparition tire au hasard un objet de la liste ci-dessous. Ce sont des armes : ils ne s'empilent pas et ne s'achètent pas.
 
 | Objet rare | Utilisation | Effet |
 | --- | --- | --- |
@@ -153,7 +153,7 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 
 - **Générateur de base** : 1 pièce d'or physique toutes les 3 s en 2v2, à ramasser dans sa base. Le rythme suit la taille de l'équipe pour que chaque joueur gagne autant quel que soit le format : 1 pièce toutes les 6 s en 1v1, toutes les 2 s en 3v3 (intervalle = 6 s ÷ nombre de joueurs de l'équipe). Les pièces appartiennent à celui qui les ramasse (premier arrivé, premier servi), y compris un adversaire.
 - **Générateur de base amélioré** (achat d'équipe) : rythme ×1,5 (1 pièce toutes les 2 s en 2v2).
-- **Générateur central** : environ 3 fois plus rapide qu'un générateur de base de 2v2, accessible aux deux équipes, au même rythme dans tous les formats.
+- **Générateur central** : 1,5 fois plus rapide qu'un générateur de base de 2v2 (30 or/min), accessible aux deux équipes, au même rythme dans tous les formats.
 - L'or est **personnel**, empilé dans un emplacement de la barre. On peut le lâcher (G) pour le donner à un coéquipier.
 - **Boutique** : un comptoir dans chaque base, onglets Armes, Objets, Défenses, Équipe. Un clic achète ; l'objet va sur la pile du même type ou dans le premier emplacement libre. Article trop cher ou inventaire plein : bouton grisé.
 
@@ -165,7 +165,7 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 | 5 flèches | 5 |
 | Ventilateur | 15 |
 | Générateur de base amélioré (équipe) | 30 |
-| Socle renforcé (équipe) | 40 |
+| Socle renforcé (équipe) | 20 |
 
 ## 9. Défenses et construction
 
@@ -353,8 +353,8 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
   "bust": { "fallAngleDeg": 35, "recoverDelaySec": 20, "recoverDegPerSec": 1, "pushBackDegPerSec": 3,
             "malletTopDeg": 7, "malletBaseDeg": 4, "bombDeg": 12, "bombRangeM": 2, "lightHitDeg": 2, "handHitDeg": 0,
             "reinforcedFactor": 0.7, "wedgeFactor": 0.5, "suddenDeathFactor": 2, "safetyNetResetDeg": 20 },
-  "economy": { "baseGenIntervalPerPlayerSec": 6, "baseGenUpgradeFactor": 1.5, "centerGenSpeedFactor": 3, "tensionGenFactor": 1.5,
-               "rareSpawnSec": 45, "rareSpawnTensionSec": 25 },
+  "economy": { "baseGenIntervalPerPlayerSec": 6, "baseGenUpgradeFactor": 1.5, "centerGenSpeedFactor": 1.5, "tensionGenFactor": 1.5,
+               "rareSpawnSec": 90, "rareSpawnTensionSec": 60 },
   "weapons": {
     "hand":   { "damage": 5,  "knockbackM": 2,  "cooldownSec": 0.4, "structureDamage": 1 },
     "pickaxe":{ "damage": 10, "knockbackM": 2,  "cooldownSec": 0.8, "structureDamage": 15, "price": 12 },
@@ -372,7 +372,7 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
     "swapBall":    { "maxRangeM": 30 }
   },
   "shop": { "planks4": 4, "arrows5": 5, "fan": 15, "stoneWall": 12, "teamDoor": 10, "slipperyFloor": 8, "trampoline": 15,
-            "glassBell": 20, "safetyNet": 25, "platform": 3, "ramp": 4, "baseGenUpgrade": 30, "reinforcedPedestal": 40 },
+            "glassBell": 20, "safetyNet": 25, "platform": 3, "ramp": 4, "baseGenUpgrade": 30, "reinforcedPedestal": 20 },
   "building": { "maxPiecesPerTeam": 150, "maxHeightM": 12, "noBuildRadiusM": 3, "plankHeightM": 1, "stoneWallHeightM": 2.5 },
   "structureHp": { "plank": 10, "stoneWall": 60, "teamDoor": 30, "slipperyFloor": 10, "trampoline": 6,
                    "glassBell": 40, "safetyNet": 20, "fan": 15, "platform": 10, "ramp": 15 },
@@ -393,13 +393,14 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 ## 17. Questions encore ouvertes
 
 - Idées proposées, pas encore validées : progression par expérience débloquant les skins (retirée du jalon M5 en v1.1).
-- Points d'équilibrage à surveiller en test (calculés par `tools/balance_check.py`) :
-  - un buste non défendu tombe en environ 6 s de maillet (3 coups en mort subite) : les défenses de la préparation doivent suffire à éviter les parties pliées en 3 minutes ;
-  - le générateur central produit plus d'or (60 or/min) que les quatre joueurs de 2v2 réunis (40 or/min) : l'équipe qui tient le centre risque de prendre une avance impossible à rattraper ;
-  - environ 41 objets rares apparaissent avant la mort subite, dont une dizaine de bombes : « rare » est peut-être trop fréquent.
+- Points d'équilibrage corrigés en v1.6, à confirmer en test (`tools/balance_check.py`) :
+  - socle renforcé à 20 or : une équipe peut l'acheter dès la préparation (2 × 10 or en 2v2), et il faut alors 8 coups de maillet au lieu de 5 ;
+  - générateur central à 30 or/min, moins que les 40 or/min des quatre joueurs de 2v2 sur leurs bases : le centre reste intéressant sans décider seul de la partie ;
+  - objets rares toutes les 90 s (60 s en montée en tension) : environ 19 avant la mort subite au lieu de 41.
 
 ## 18. Historique des versions
 
+- **v1.6 (14/12/2026)** : équilibrage : socle renforcé à 20 or, générateur central à ×1,5 (30 or/min), objets rares toutes les 90 s (60 s en montée en tension).
 - **v1.5 (14/12/2026)** : bouton Revanche (mêmes équipes ou équipes mélangées) ; bac à sable ouvert aux joueurs sous le nom « Entraînement », sans tutoriel ; astuces de chargement ; points d'équilibrage à surveiller (section 17).
 - **v1.4 (14/12/2026)** : moments à clipper (section 11.2) : marqueurs de l'enregistrement de jeu Steam et titres de fin de partie ; caméra du tueur et replay des dernières secondes hors périmètre ; titre « Bust Wars » gardé après vérification sur Steam.
 - **v1.3 (14/12/2026)** : objets rares du lancement (bombe, boule de bowling, aimant, boule d'échange) ; identité du buste : Bustus, mascotte expressive qui réagit à son inclinaison (section 11.1).

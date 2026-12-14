@@ -103,6 +103,9 @@ Toutes reportées dans le GDD v1.1 (14/12/2026).
 - Bac à sable accessible aux joueurs (« Entraînement ») avec un Bustus qui se relève ; astuces de chargement
   au lieu d'un tutoriel.
 
+**GDD v1.6 (équilibrage validé par l'utilisateur)**
+- Socle renforcé à 20 or ; générateur central à ×1,5 ; objets rares toutes les 90 s (60 s en tension).
+
 ## Idées rejetées (ne pas reproposer)
 
 - Thème chantier

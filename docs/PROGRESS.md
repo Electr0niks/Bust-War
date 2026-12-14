@@ -3,7 +3,7 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.5), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.6), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Arborescence : `docs/`, `unity/` (vide), `tools/` avec `balance_check.py` (calculs d'équilibrage lus dans le GDD).
 - Aucun moteur installé, aucun projet Unity, aucun code de jeu.
 
@@ -15,11 +15,11 @@ M1 démarrera une fois Unity 6 installé et les points flous du GDD tranchés.
 ## Prochaine tâche
 
 Installer Unity 6, puis proposer le plan du jalon M1 (prototype solo).
-À trancher avant ou pendant M1 : les 3 points d'équilibrage de la section 17 du GDD (vitesse de chute
-du buste, poids du générateur central, fréquence des objets rares).
+À confirmer en test : les 3 corrections d'équilibrage de la v1.6 (section 17 du GDD).
 
 ## Décisions récentes
 
+- 14/12/2026 : GDD v1.6. Socle renforcé 20 or, générateur central ×1,5, objets rares toutes les 90 s (60 s en tension).
 - 14/12/2026 : GDD v1.5. Bouton Revanche ; Entraînement libre au lieu d'un tutoriel ; astuces de chargement.
 - 14/12/2026 : GDD v1.4. Clips via les marqueurs Steam et les titres de fin de partie ; titre « Bust Wars » gardé.
 - 14/12/2026 : GDD v1.3. Objets rares : bombe, boule de bowling, aimant, boule d'échange.
@@ -46,3 +46,4 @@ Aucun (pas encore de code).
 - Troisième série : 4 objets rares retenus, identité du buste (Bustus) créée (GDD v1.3).
 - Clips et titre du jeu tranchés (GDD v1.4). Le GDD est prêt pour lancer le jalon M1.
 - Revanche et Entraînement tranchés (GDD v1.5) ; ajout de `tools/balance_check.py`, qui relève 3 points à surveiller.
+- Ces 3 points corrigés dans les valeurs de départ (GDD v1.6).

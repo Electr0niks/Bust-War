@@ -1,0 +1,136 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using static BustWars.Editor.GreyboxKit;
+
+namespace BustWars.Editor
+{
+    /// <summary>
+    /// Menu "Bust Wars > Create Arena Greybox" (M1 step 2): the map of docs/MAP.md in grey boxes.
+    /// Meters, Unity axes: X from the blue base (west, negative) to the orange base (east), Z north, Y up.
+    /// The orange half mirrors the blue half in X. Layout only: gameplay objects (bust, generators,
+    /// launch pads) are flat markers until their own M1 steps. Keep in sync with tools/map_svg.py.
+    /// </summary>
+    public static class ArenaGreyboxBuilder
+    {
+        private const string ScenePath = Root + "/Scenes/Arena_Greybox.unity";
+
+        private const float IslandThickness = 4f;
+        private const float BaseInnerX = 38f, BaseOuterX = 62f, BaseHalfZ = 15f;
+        private const float BridgeOuterX = 38f, BridgeInnerX = 12f, BridgeHalfWidth = 2f;
+        private const float BridgeRampLength = 6f, BridgeRise = 2f;
+        private const float CenterRadius = 12f, CenterTopY = 2f;
+
+        [MenuItem("Bust Wars/Create Arena Greybox")]
+        public static void Create()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (AssetDatabase.LoadAssetAtPath<TextAsset>(BalancePath) == null)
+            {
+                Debug.LogError($"Arena greybox: {BalancePath} not found.");
+                return;
+            }
+
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var mats = new Palette
+            {
+                Ground = GetMaterial("Greybox_Floor", new Color(0.55f, 0.57f, 0.6f)),
+                Block = GetMaterial("Greybox_Block", new Color(0.78f, 0.76f, 0.72f)),
+                Blue = GetMaterial("Greybox_TeamBlue", new Color(0.23f, 0.51f, 0.96f)),
+                Orange = GetMaterial("Greybox_TeamOrange", new Color(0.98f, 0.45f, 0.09f)),
+                Gold = GetMaterial("Greybox_Gold", new Color(0.98f, 0.8f, 0.08f)),
+                Pad = GetMaterial("Greybox_LaunchPad", new Color(0.2f, 0.75f, 0.45f)),
+            };
+
+            CreateSun();
+            var arena = new GameObject("Arena").transform;
+            CreateBase(arena, -1, mats.Blue, mats);
+            CreateBase(arena, +1, mats.Orange, mats);
+            CreateCenter(arena, mats);
+
+            // The player starts on the blue spawn, facing the center (east).
+            PlayerRigBuilder.CreateWithSpawn(new Vector3(-50f, 0f, -9f), 90f);
+
+            System.IO.Directory.CreateDirectory(Root + "/Scenes");
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AddToBuildSettings(ScenePath);
+            Debug.Log($"Arena greybox created: {ScenePath}. Press Play.");
+        }
+
+        private struct Palette
+        {
+            public Material Ground, Block, Blue, Orange, Gold, Pad;
+        }
+
+        /// <summary>One base island and its bridge; side = -1 for blue (west), +1 for orange (east).</summary>
+        private static void CreateBase(Transform parent, int side, Material team, Palette mats)
+        {
+            string tag = side < 0 ? "Blue" : "Orange";
+            var root = new GameObject($"Base_{tag}").transform;
+            root.SetParent(parent, false);
+
+            // Island: X 38..62, Z -15..15, top at Y = 0.
+            float islandX = side * (BaseInnerX + BaseOuterX) * 0.5f;
+            Box(root, "Island", new Vector3(islandX, -IslandThickness * 0.5f, 0f),
+                new Vector3(BaseOuterX - BaseInnerX, IslandThickness, BaseHalfZ * 2f), mats.Ground);
+
+            // Bust pedestal (3 m wide, 1 m high), 2.5 m from the back edge. The bust itself comes at step 8.
+            Cylinder(root, "BustPedestal", new Vector3(side * 58f, 0.5f, 0f), 3f, 1f, team);
+
+            // Flat markers (no-build zones, M4): spawn, shop, base generator, launch pad.
+            Cylinder(root, "Spawn_Marker", new Vector3(side * 50f, 0.025f, -9f), 2f, 0.05f, team);
+            Box(root, "Shop_Marker", new Vector3(side * 50f, 0.5f, 9f), new Vector3(2f, 1f, 2f), team);
+            Box(root, "Generator_Marker", new Vector3(side * 44f, 0.5f, 0f), new Vector3(1f, 1f, 1f), mats.Gold);
+            Cylinder(root, "LaunchPad_Marker", new Vector3(side * 40f, 0.05f, 12f), 2.5f, 0.1f, mats.Pad);
+            Cylinder(root, "LaunchPad_Target", new Vector3(side * 6f, CenterTopY + 0.025f, 6f), 1.5f, 0.05f, mats.Pad);
+
+            CreateBridge(root, side, mats.Block);
+        }
+
+        /// <summary>
+        /// The only fixed route: 26 m long, 4 m wide, no railing. Flat from the base, then rises 2 m
+        /// over its last 6 m up to the central island.
+        /// </summary>
+        private static void CreateBridge(Transform parent, int side, Material mat)
+        {
+            const float deck = 0.5f;
+            float rampStartX = BridgeInnerX + BridgeRampLength;
+
+            float flatLength = BridgeOuterX - rampStartX;
+            Box(parent, "Bridge_Flat", new Vector3(side * (rampStartX + flatLength * 0.5f), -deck * 0.5f, 0f),
+                new Vector3(flatLength, deck, BridgeHalfWidth * 2f), mat);
+
+            // Ramp: a tilted box whose top surface goes from (rampStartX, 0) to (BridgeInnerX, BridgeRise).
+            // It is 0.4 m longer at the low end (hidden under the flat deck) so there is no seam to trip on.
+            float angle = Mathf.Atan2(BridgeRise, BridgeRampLength);
+            float length = Mathf.Sqrt(BridgeRampLength * BridgeRampLength + BridgeRise * BridgeRise) + 0.4f;
+            float midX = BridgeInnerX + BridgeRampLength * 0.5f + Mathf.Cos(angle) * 0.2f;
+            float midY = BridgeRise * 0.5f - Mathf.Sin(angle) * 0.2f;
+            // Rising toward the center: blue (west) climbs toward +X, orange toward -X.
+            float rollDeg = -side * angle * Mathf.Rad2Deg;
+            Quaternion rot = Quaternion.Euler(0f, 0f, rollDeg);
+            Vector3 topMid = new Vector3(side * midX, midY, 0f);
+            Box(parent, "Bridge_Ramp", topMid - rot * Vector3.up * (deck * 0.5f),
+                new Vector3(length, deck, BridgeHalfWidth * 2f), mat, rot);
+
+            // Landing flush with the central island: its mesh is a polygon, so its edge dips inward
+            // between vertices and would leave a thin gap at the bridge corners.
+            const float landing = 1.2f;
+            Box(parent, "Bridge_Landing", new Vector3(side * (BridgeInnerX - landing * 0.5f), CenterTopY - deck * 0.5f, 0f),
+                new Vector3(landing, deck, BridgeHalfWidth * 2f), mat);
+        }
+
+        private static void CreateCenter(Transform parent, Palette mats)
+        {
+            var root = new GameObject("Center").transform;
+            root.SetParent(parent, false);
+
+            // Central island: radius 12 m, top at Y = +2.
+            Cylinder(root, "Island", new Vector3(0f, CenterTopY - IslandThickness * 0.5f, 0f), CenterRadius * 2f, IslandThickness, mats.Ground);
+            Box(root, "Generator_Marker", new Vector3(0f, CenterTopY + 0.5f, -4f), new Vector3(1f, 1f, 1f), mats.Gold);
+            Cylinder(root, "RareItem_Pedestal", new Vector3(0f, CenterTopY + 0.3f, 4f), 1.2f, 0.6f, mats.Block);
+        }
+    }
+}

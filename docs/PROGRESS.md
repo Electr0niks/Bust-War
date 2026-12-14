@@ -30,6 +30,7 @@ que les scripts de `Core` compilent dans Unity, puis dérouler les étapes du M1
 
 ## Décisions récentes
 
+- 14/12/2026 : GDD v1.18. S'accroupir, coup à la tête, élan, pas d'avantage en sautant ; règles codées dans `Core/Combat/HitResolver.cs` (79 tests au vert).
 - 14/12/2026 : GDD v1.17. Jeu de skill : aucun hasard dans le combat, zone de touche = silhouette, coups lisibles, compensation de latence ; personnages en petits légionnaires.
 - 14/12/2026 : GDD v1.16. Construction sans friction : orientation automatique, accroche intelligente, aperçu vert ou rouge ; pas d'annulation de pose.
 - 14/12/2026 : GDD v1.15. Bustus jumeaux, statue du père au centre ; ciel qui suit les phases.

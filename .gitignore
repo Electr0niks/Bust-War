@@ -27,6 +27,7 @@ ExportedObj/
 /unity/*.csproj
 *.unityproj
 /unity/*.sln
+/unity/*.slnx
 *.suo
 *.tmp
 *.user

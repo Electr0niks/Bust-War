@@ -216,5 +216,10 @@ namespace BustWars.Core.Config
         public float sprintSpeed;
         public float jumpHeightM;
         public float stepHeightM;
+        public float accelTimeSec;   // time to reach full speed on the ground
+        public float stopTimeSec;    // time to stop after releasing the keys
+        public float airControl;     // 0..1, share of ground control kept in the air
+        public float coyoteTimeSec;  // jump still allowed this long after leaving a ledge
+        public float jumpBufferSec;  // jump pressed this long before landing still counts
     }
 }

@@ -30,17 +30,25 @@ Le schéma est généré par `python3 tools/map_svg.py` : modifier les cotes dan
 | Apparition des objets rares | (0, +4), sur un petit piédestal | |
 | Passage nord | De (−44, +15) à (−44, +28), puis jusqu'à (+44, +28), puis jusqu'à (+44, +15) | 5 m de large, garde-corps de 1 m des deux côtés |
 | Plateformes sud | Ligne Z = −20, de X = −36 à +36, plus une marche de raccord depuis chaque base | 17 plateformes de 2,5 × 2,5 m, écarts de 2 m, hauteurs alternées (−0,5 / 0 / +0,5 m) |
-| Barrière de préparation | Cercle autour de l'île centrale, plus les deux bouts du passage nord et des plateformes sud | Mur invisible qui disparaît à la fin de la préparation |
+| Passerelle nord-centre | X de −1,5 à +1,5, Z de +11,5 à +25,5 | 14 m de long, 3 m de large : relie le passage nord au centre |
+| Raccord sud-centre | Une plateforme en (0, −15,5), entre la ligne sud et l'île centrale | 2,5 × 2,5 m |
+| Tremplin de base | (−40, +12), à l'avant de la base | Propulse en cloche jusqu'à (−6, +6) sur l'île centrale, environ 2 s de vol ; indestructible, construction interdite à 3 m |
+| Barrière de préparation | Cercle autour de l'île centrale, plus les deux bouts du passage nord et des plateformes sud | Mur invisible qui disparaît à la fin de la préparation ; les tremplins sont désactivés pendant la préparation |
 
-## Distances (réapparition bleue → buste orange, au sprint à 7,5 m/s)
+## Distances (réapparition bleue → buste orange, au sprint à 9 m/s)
 
 | Chemin | Distance | Temps | Caractère |
 | --- | --- | --- | --- |
-| Pont central | ~110 m | ~15 s | Le plus direct, mais étroit, exposé, et passe par le centre disputé |
-| Plateformes sud | ~118 m | ~16 s | Presque aussi rapide, évite le centre, mais une chute = mort |
-| Passage nord | ~142 m | ~19 s | Le plus long, mais protégé par les garde-corps |
+| Tremplin puis pont | ~23 m + vol + ~63 m | ~12 s | Le plus rapide, mais on arrive au centre visible et sans défense pendant le vol |
+| Pont central | ~110 m | ~12 s | Le plus direct à pied, mais étroit, exposé, et passe par le centre disputé |
+| Plateformes sud | ~118 m | ~13 s | Presque aussi rapide, évite le centre, mais une chute = mort |
+| Passage nord | ~142 m | ~16 s | Le plus long, mais protégé par les garde-corps |
 
-Le saut de 1,2 m au sprint couvre environ 7 m à l'horizontale : les écarts de 2 m des plateformes sud
+Les trois chemins sont reliés au centre (passerelle nord, raccord sud) : on peut changer de route en cours
+de trajet, contourner un adversaire ou fuir. Avec les constructions des joueurs, il y a bien plus de
+trois façons d'attaquer, sans éparpiller les 4 joueurs au point qu'ils ne se croisent plus.
+
+Le saut de 1,2 m au sprint couvre environ 9 m à l'horizontale : les écarts de 2 m des plateformes sud
 se franchissent sans difficulté, ce sont les coups et les explosions qui y sont dangereux.
 
 **Écart avec le GDD** : le GDD décrit les plateformes sud comme « les plus rapides ». Le pont étant la ligne

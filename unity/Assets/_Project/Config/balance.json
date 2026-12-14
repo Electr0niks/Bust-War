@@ -157,9 +157,14 @@
     "ramp": 15
   },
   "movement": {
-    "walkSpeed": 5,
-    "sprintSpeed": 7.5,
+    "walkSpeed": 6,
+    "sprintSpeed": 9,
     "jumpHeightM": 1.2,
-    "stepHeightM": 0.5
+    "stepHeightM": 0.5,
+    "accelTimeSec": 0.08,
+    "stopTimeSec": 0.06,
+    "airControl": 0.7,
+    "coyoteTimeSec": 0.12,
+    "jumpBufferSec": 0.1
   }
 }

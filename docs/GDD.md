@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.6 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.7 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -76,6 +76,19 @@ Les autres joueurs voient le choix de l'hôte et peuvent quitter à tout moment.
 | G | Lâcher l'objet en main devant soi (un seul exemplaire de la pile) |
 | R | Pivoter une pièce en mode construction |
 | Clic gauche, main vide | Pousser / frapper (5 dégâts, faible projection) |
+
+### Sensations de déplacement
+
+Priorité : des déplacements **très fluides et légers**, jamais lourds. Le chaos vient des coups et des objets, pas d'un personnage pataud.
+
+- **Réactif** : vitesse maximale atteinte en moins de 0,1 s, arrêt presque immédiat au relâchement. Pas d'inertie lourde au sol.
+- **Contrôle en l'air** : on garde environ 70 % du contrôle au sol pendant un saut, pour corriger sa trajectoire.
+- **Saut tolérant** : on peut encore sauter 0,12 s après avoir quitté un bord, et un appui sur Espace jusqu'à 0,1 s avant l'atterrissage est pris en compte.
+- **Sprint libre** : pas d'endurance, pas de délai.
+- **Rien ne ralentit**, sauf la boule de bowling (pas de sprint en la portant).
+- **Caméra stable** : pas de balancement de tête par défaut ; option pour un léger élargissement du champ de vision au sprint.
+- Marches de 0,5 m montées sans sauter, glissade sur les arêtes plutôt que blocage.
+- Toutes ces valeurs sont dans `balance.json` (`movement`) pour être réglées à la main au M1.
 
 ### Règles
 
@@ -211,10 +224,12 @@ Règles :
 
 ## 10. Carte
 
-- Une arène symétrique, taille fixe, équilibrée pour le 2v2. Environ 15 s de course d'une base à l'autre.
+- Une arène symétrique, taille fixe, équilibrée pour le 2v2. Environ 12 à 15 s de course d'une base à l'autre au sprint.
 - **Deux bases** sur des îles face à face : boutique, générateur d'or, point de réapparition, buste sur son socle au fond, au bord du vide.
 - **Une île centrale légèrement surélevée** : générateur d'or rapide, apparition des objets rares, meilleur poste de tir pour l'arc.
 - **Trois chemins** entre les bases : pont central direct mais étroit et exposé ; passage nord plus long mais protégé ; plateformes sud, presque aussi rapides que le pont mais à l'écart du centre disputé, à franchir en sautant (cotes dans `docs/MAP.md`). Les joueurs peuvent construire leurs propres chemins.
+- **Les chemins sont reliés** : une passerelle relie le passage nord à l'île centrale, quelques plateformes relient les plateformes sud au centre. On peut changer de chemin en route.
+- **Un tremplin par base**, à l'avant : il propulse le joueur en cloche jusqu'à l'île centrale (environ 2 s de vol, sans pouvoir agir). Rapide, mais on arrive visible et exposé aux flèches. Les tremplins font partie de la carte : ils ne se détruisent pas et ne se bloquent pas par construction (zone interdite de 3 m).
 - **Du vide tout autour** : poussées et explosions font tomber les joueurs.
 - Une barrière au centre pendant la préparation.
 
@@ -378,7 +393,8 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
   "building": { "maxPiecesPerTeam": 150, "maxHeightM": 12, "noBuildRadiusM": 3, "plankHeightM": 1, "stoneWallHeightM": 2.5 },
   "structureHp": { "plank": 10, "stoneWall": 60, "teamDoor": 30, "slipperyFloor": 10, "trampoline": 6,
                    "glassBell": 40, "safetyNet": 20, "fan": 15, "platform": 10, "ramp": 15 },
-  "movement": { "walkSpeed": 5, "sprintSpeed": 7.5, "jumpHeightM": 1.2, "stepHeightM": 0.5 }
+  "movement": { "walkSpeed": 6, "sprintSpeed": 9, "jumpHeightM": 1.2, "stepHeightM": 0.5, "accelTimeSec": 0.08, "stopTimeSec": 0.06,
+                "airControl": 0.7, "coyoteTimeSec": 0.12, "jumpBufferSec": 0.1 }
 }
 ```
 
@@ -402,6 +418,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.7 (14/12/2026)** : sensations de déplacement (section 4) : très fluide, accélération quasi immédiate, contrôle en l'air, saut tolérant ; vitesses relevées (marche 6 m/s, sprint 9 m/s) ; chemins reliés entre eux et tremplins de base vers le centre (section 10).
 - **v1.6 (14/12/2026)** : équilibrage : socle renforcé à 20 or, générateur central à ×1,5 (30 or/min), objets rares toutes les 90 s (60 s en montée en tension).
 - **v1.5 (14/12/2026)** : bouton Revanche (mêmes équipes ou équipes mélangées) ; bac à sable ouvert aux joueurs sous le nom « Entraînement », sans tutoriel ; astuces de chargement ; points d'équilibrage à surveiller (section 17).
 - **v1.4 (14/12/2026)** : moments à clipper (section 11.2) : marqueurs de l'enregistrement de jeu Steam et titres de fin de partie ; caméra du tueur et replay des dernières secondes hors périmètre ; titre « Bust Wars » gardé après vérification sur Steam.

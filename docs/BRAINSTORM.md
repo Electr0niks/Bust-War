@@ -106,6 +106,12 @@ Toutes reportées dans le GDD v1.1 (14/12/2026).
 **GDD v1.6 (équilibrage validé par l'utilisateur)**
 - Socle renforcé à 20 or ; générateur central à ×1,5 ; objets rares toutes les 90 s (60 s en tension).
 
+**GDD v1.7**
+- Demandé par l'utilisateur : déplacements très fluides, rien de lourd. Traduit en règles : accélération
+  quasi immédiate, 70 % de contrôle en l'air, saut tolérant, pas d'endurance, marche 6 m/s, sprint 9 m/s.
+- Question de l'utilisateur sur le nombre de chemins : on garde 3 chemins mais reliés au centre (passerelle
+  nord, raccord sud) et un tremplin par base vers le centre.
+
 ## Idées rejetées (ne pas reproposer)
 
 - Thème chantier

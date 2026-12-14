@@ -18,7 +18,8 @@ namespace BustWars.Editor
 
             var spawn = new GameObject("SpawnPoint").transform;
             spawn.SetPositionAndRotation(feet, Quaternion.Euler(0f, yawDeg, 0f));
-            ParticleSystem puff = CreateArrivalPuff(spawn);
+            // Small white smoke burst on arrival (docs/AUDIO_VFX.md: "petit nuage").
+            ParticleSystem puff = GreyboxKit.CreateBurst(spawn, "ArrivalPuff", new Color(1f, 1f, 1f, 0.8f), 24, 1.5f, 3f);
 
             return CreatePlayer(spawn, puff);
         }
@@ -63,45 +64,39 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(respawn, "spawnPoint", spawn);
             GreyboxKit.SetRef(respawn, "arrivalPuff", puff);
             GreyboxKit.SetRef(respawn, "audioSource", audio);
+            AddLaunchEffects(player, motor);
             return player;
         }
 
-        // Small white smoke burst on arrival (docs/AUDIO_VFX.md: "petit nuage").
-        private static ParticleSystem CreateArrivalPuff(Transform parent)
+        // Launch pad flight: wind sound and a wind trail (docs/AUDIO_VFX.md).
+        private static void AddLaunchEffects(GameObject player, PlayerMotor motor)
         {
-            var go = new GameObject("ArrivalPuff");
-            go.transform.SetParent(parent, false);
-            var ps = go.AddComponent<ParticleSystem>();
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var windGo = new GameObject("WindAudio");
+            windGo.transform.SetParent(player.transform, false);
+            var wind = windGo.AddComponent<AudioSource>();
+            wind.playOnAwake = false;
+            wind.spatialBlend = 0f;
 
-            var main = ps.main;
-            main.playOnAwake = false;
-            main.loop = false;
-            main.duration = 0.6f;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 0.7f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 3f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.4f, 0.8f);
-            main.startColor = new Color(1f, 1f, 1f, 0.8f);
-            main.gravityModifier = -0.1f;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-
-            var emission = ps.emission;
-            emission.rateOverTime = 0f;
-            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 24) });
-
-            var shape = ps.shape;
-            shape.shapeType = ParticleSystemShapeType.Hemisphere;
-            shape.radius = 0.5f;
-            shape.rotation = new Vector3(-90f, 0f, 0f);
-
-            var size = ps.sizeOverLifetime;
-            size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
-
-            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            var trailGo = new GameObject("WindTrail");
+            trailGo.transform.SetParent(player.transform, false);
+            trailGo.transform.localPosition = new Vector3(0f, 1f, 0f);
+            var trail = trailGo.AddComponent<TrailRenderer>();
+            trail.time = 0.35f;
+            trail.minVertexDistance = 0.2f;
+            trail.widthCurve = AnimationCurve.Linear(0f, 0.6f, 1f, 0f);
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0.5f, 0f), new GradientAlphaKey(0f, 1f) });
+            trail.colorGradient = gradient;
+            trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
-            if (pipeline != null) renderer.sharedMaterial = pipeline.defaultParticleMaterial;
-            return ps;
+            if (pipeline != null) trail.sharedMaterial = pipeline.defaultParticleMaterial;
+
+            var fx = player.AddComponent<LaunchEffects>();
+            GreyboxKit.SetRef(fx, "motor", motor);
+            GreyboxKit.SetRef(fx, "windSource", wind);
+            GreyboxKit.SetRef(fx, "trail", trail);
         }
     }
 }

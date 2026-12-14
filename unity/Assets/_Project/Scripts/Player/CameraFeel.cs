@@ -110,9 +110,10 @@ namespace BustWars.Game.Player
             _roll = Mathf.Lerp(_roll, rollTarget, 1f - Mathf.Exp(-dt * 10f));
             view.transform.localRotation = Quaternion.Euler(0f, 0f, _roll);
 
-            // Wider view while sprinting fast.
+            // Wider view while sprinting fast, and more during a launch pad flight.
             bool sprintingFast = m.Sprinting && hs > _move.walkSpeed + 0.5f;
-            float fovTarget = baseFov + (sprintingFast ? _feel.sprintFovKickDeg * fovKickSetting : 0f);
+            float kick = m.Launched ? _feel.launchFovKickDeg : sprintingFast ? _feel.sprintFovKickDeg : 0f;
+            float fovTarget = baseFov + kick * fovKickSetting;
             _fov = Mathf.Lerp(_fov, fovTarget, 1f - Mathf.Exp(-dt * 8f));
             view.fieldOfView = _fov;
         }

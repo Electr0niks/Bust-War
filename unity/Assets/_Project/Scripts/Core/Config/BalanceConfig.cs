@@ -30,6 +30,7 @@ namespace BustWars.Core.Config
         public float deathHeightY;    // falling below this height (into the void) sends the player back
         public float fallFadeOutSec;  // screen fade to black before the teleport
         public float fallFadeInSec;   // fade back in at the spawn point
+        public float launchFlightSec; // launch pad flight time to the central island (GDD section 10)
     }
 
     [Serializable]
@@ -244,6 +245,7 @@ namespace BustWars.Core.Config
         public float sprintFovKickDeg;     // extra field of view while sprinting
         public float landingDipMaxM;       // camera dip on hard landings
         public float stepSmoothing;        // how fast the camera glides over steps (1/s)
+        public float launchFovKickDeg;     // extra field of view during a launch pad flight
     }
 
     [Serializable]

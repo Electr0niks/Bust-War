@@ -41,6 +41,9 @@ namespace BustWars.Core.Player
         public bool Sliding => SlideRemaining > 0f;
         public float SlideRemaining { get; private set; }
 
+        /// <summary>Flying from a launch pad: no control until landing (GDD section 10).</summary>
+        public bool Launched { get; private set; }
+
         // One-tick events for sounds and camera feel.
         public bool JumpedThisTick { get; private set; }
         public bool SlideStartedThisTick { get; private set; }
@@ -55,6 +58,13 @@ namespace BustWars.Core.Player
             SlideStartedThisTick = false;
             LandedThisTick = false;
             if (dt <= 0f) return;
+
+            if (Launched)
+            {
+                // Pure ballistic flight: inputs ignored, constant gravity so the arc lands where it was aimed.
+                VerticalVelocity -= _m.gravity * dt;
+                return;
+            }
 
             _jumpBuffer = input.JumpPressed ? _m.jumpBufferSec : _jumpBuffer - dt;
             _timeSinceGrounded = Grounded ? 0f : _timeSinceGrounded + dt;
@@ -88,6 +98,7 @@ namespace BustWars.Core.Player
         /// </summary>
         public void Stop()
         {
+            Launched = false;
             HorizontalVelocity = FlatVector.Zero;
             VerticalVelocity = 0f;
             SlideRemaining = 0f;
@@ -100,6 +111,26 @@ namespace BustWars.Core.Player
             JumpedThisTick = false;
             SlideStartedThisTick = false;
             LandedThisTick = false;
+        }
+
+        /// <summary>
+        /// Launch pad: sets the flight speed (see LaunchArc) and removes control until the player lands.
+        /// Ignored while already flying, so standing on a pad never relaunches mid-air.
+        /// </summary>
+        public bool StartLaunch(LaunchVelocity velocity)
+        {
+            if (Launched) return false;
+            Launched = true;
+            HorizontalVelocity = velocity.Horizontal;
+            VerticalVelocity = velocity.Vertical;
+            Grounded = false;
+            Crouched = false;
+            Sprinting = false;
+            _sprintingLastTick = false;
+            SlideRemaining = 0f;
+            _jumpBuffer = 0f;
+            _timeSinceGrounded = float.MaxValue;
+            return true;
         }
 
         /// <summary>Called after the body moved: ground contact, ceiling hit and the real horizontal speed.</summary>
@@ -115,6 +146,12 @@ namespace BustWars.Core.Player
                     LandingSpeed = -VerticalVelocity;
                 }
                 VerticalVelocity = 0f;
+                if (Launched)
+                {
+                    // Control comes back on landing; the remaining flight speed is dropped (no skid).
+                    Launched = false;
+                    HorizontalVelocity = FlatVector.Zero;
+                }
             }
             Grounded = grounded;
             if (!Grounded && Sliding) SlideRemaining = 0f;

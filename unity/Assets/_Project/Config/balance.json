@@ -171,7 +171,8 @@
     "strafeTiltDeg": 1.2,
     "sprintFovKickDeg": 6,
     "landingDipMaxM": 0.12,
-    "stepSmoothing": 16
+    "stepSmoothing": 16,
+    "launchFovKickDeg": 12
   },
   "movement": {
     "walkSpeed": 6,
@@ -199,6 +200,7 @@
   "arena": {
     "deathHeightY": -30,
     "fallFadeOutSec": 0.35,
-    "fallFadeInSec": 0.25
+    "fallFadeInSec": 0.25,
+    "launchFlightSec": 2
   }
 }

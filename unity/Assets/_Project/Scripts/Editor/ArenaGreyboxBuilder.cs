@@ -83,10 +83,45 @@ namespace BustWars.Editor
             Cylinder(root, "Spawn_Marker", new Vector3(side * 50f, 0.025f, -9f), 2f, 0.05f, team);
             Box(root, "Shop_Marker", new Vector3(side * 50f, 0.5f, 9f), new Vector3(2f, 1f, 2f), team);
             Box(root, "Generator_Marker", new Vector3(side * 44f, 0.5f, 0f), new Vector3(1f, 1f, 1f), mats.Gold);
-            Cylinder(root, "LaunchPad_Marker", new Vector3(side * 40f, 0.05f, 12f), 2.5f, 0.1f, mats.Pad);
-            Cylinder(root, "LaunchPad_Target", new Vector3(side * 6f, CenterTopY + 0.025f, 6f), 1.5f, 0.05f, mats.Pad);
+            CreateLaunchPad(root, side, mats.Pad);
 
             CreateBridge(root, side, mats.Block);
+        }
+
+        /// <summary>
+        /// Launch pad at the front of the base (M1 step 3b): a bell-shaped flight onto the central island.
+        /// The landing spot is a green disc, so the arrival is readable from the pad.
+        /// </summary>
+        private static void CreateLaunchPad(Transform parent, int side, Material mat)
+        {
+            GameObject pad = Cylinder(parent, "LaunchPad", new Vector3(side * 40f, 0.05f, 12f), 2.5f, 0.1f, mat);
+            Cylinder(parent, "LaunchPad_Landing_Marker", new Vector3(side * 6f, CenterTopY + 0.025f, 6f), 1.5f, 0.05f, mat);
+
+            var landing = new GameObject("LaunchPad_Landing").transform;
+            landing.SetParent(parent, false);
+            landing.localPosition = new Vector3(side * 6f, CenterTopY, 6f);
+
+            // Trigger volume above the pad (the disc itself stays solid to stand on).
+            var trigger = new GameObject("LaunchPad_Trigger");
+            trigger.transform.SetParent(parent, false);
+            trigger.transform.localPosition = new Vector3(side * 40f, 0.6f, 12f);
+            var box = trigger.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(2.2f, 1f, 2.2f);
+
+            var audio = trigger.AddComponent<AudioSource>();
+            audio.playOnAwake = false;
+            audio.spatialBlend = 1f; // heard from the pad, louder up close
+            audio.minDistance = 4f;
+            audio.maxDistance = 60f;
+
+            ParticleSystem burst = CreateBurst(pad.transform.parent, "LaunchPad_Burst", new Color(0.7f, 1f, 0.8f, 0.8f), 30, 3f, 6f);
+            burst.transform.localPosition = new Vector3(side * 40f, 0.1f, 12f);
+
+            var launch = trigger.AddComponent<BustWars.Game.Player.LaunchPad>();
+            SetRef(launch, "landing", landing);
+            SetRef(launch, "launchBurst", burst);
+            SetRef(launch, "audioSource", audio);
         }
 
         /// <summary>

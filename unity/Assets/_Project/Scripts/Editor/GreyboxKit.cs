@@ -59,6 +59,44 @@ namespace BustWars.Editor
             RenderSettings.ambientGroundColor = new Color(0.3f, 0.28f, 0.25f);
         }
 
+        /// <summary>One-shot particle burst (call Play on it), using the render pipeline's particle material.</summary>
+        public static ParticleSystem CreateBurst(Transform parent, string name, Color color, int count, float minSpeed, float maxSpeed)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var main = ps.main;
+            main.playOnAwake = false;
+            main.loop = false;
+            main.duration = 0.6f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 0.7f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(minSpeed, maxSpeed);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.4f, 0.8f);
+            main.startColor = color;
+            main.gravityModifier = -0.1f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)count) });
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Hemisphere;
+            shape.radius = 0.5f;
+            shape.rotation = new Vector3(-90f, 0f, 0f);
+
+            var size = ps.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
+
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
+            if (pipeline != null) renderer.sharedMaterial = pipeline.defaultParticleMaterial;
+            return ps;
+        }
+
         public static void SetRef(Object target, string field, Object value)
         {
             var so = new SerializedObject(target);

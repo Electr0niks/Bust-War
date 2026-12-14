@@ -38,6 +38,7 @@ namespace BustWars.Game.Player
         public event Action Jumped;
         public event Action SlideStarted;
         public event Action<float> Landed; // impact speed in m/s
+        public event Action LaunchStarted;
 
         /// <summary>Vertical snap from steps since the last call (the camera smooths it out).</summary>
         public float ConsumeStepDelta()
@@ -76,6 +77,18 @@ namespace BustWars.Game.Player
             Model.Stop();
             SetHeight(standHeight);
             _stepDelta = 0f;
+        }
+
+        /// <summary>Launch pad: ballistic flight from the feet to a landing point in a fixed time, no control.</summary>
+        public bool Launch(Vector3 landing, float flightSec)
+        {
+            if (!enabled || Model.Launched) return false;
+            Vector3 p = transform.position;
+            LaunchVelocity v = LaunchArc.Solve(new FlatVector(p.x, p.z), p.y, new FlatVector(landing.x, landing.z), landing.y,
+                flightSec, _cfg.gravity);
+            if (!Model.StartLaunch(v)) return false;
+            LaunchStarted?.Invoke();
+            return true;
         }
 
         private void Update()

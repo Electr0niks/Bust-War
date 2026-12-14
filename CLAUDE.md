@@ -45,6 +45,7 @@ performances tenues, cas limites essayés, tests `Core` au vert. Revue de code a
 - `docs/PROGRESS.md` : état du projet, jalon en cours, journal des sessions.
 - `docs/BRAINSTORM.md` : idées à valider, validées, rejetées (ne jamais reproposer les rejetées).
 - `docs/M1_PLAN.md`, `docs/MAP.md`, `docs/TECH.md` : plan du jalon M1, plan de la carte, choix techniques.
+- `docs/QUALITY.md`, `docs/AUDIO_VFX.md`, `docs/UI.md`, `docs/PLAYTESTS.md` : qualité, sons et effets, interface, tests.
 - `unity/` : projet Unity. `Assets/_Project/Scripts/Core/` contient les règles du jeu sans dépendance à Unity
   (pas de `UnityEngine` dans ce dossier) ; `Assets/_Project/Config/balance.json` est le fichier d'équilibrage.
 - `tests/` : tests .NET des règles de `Core` (`cd tests && dotnet test`), à relancer à chaque modification.

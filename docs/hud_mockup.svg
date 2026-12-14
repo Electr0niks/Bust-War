@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient></defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<polygon points="0,760 1920,700 1920,1080 0,1080" fill="#a3b18a"/>
+<polygon points="760,700 1160,690 1200,760 720,770" fill="#9ca3af"/>
+<rect x="1300" y="520" width="60" height="70" fill="#d6d3d1"/>
+<circle cx="1330" cy="495" r="32" fill="#f5f5f4" stroke="#f97316" stroke-width="5"/>
+<rect x="1500" y="760" width="40" height="320" rx="10" fill="#92400e" transform="rotate(-25 1520 900)"/>
+<rect x="1440" y="700" width="200" height="110" rx="18" fill="#57534e" transform="rotate(-25 1540 755)"/>
+<rect x="590.0" y="40" width="300" height="26" rx="13" fill="#000" fill-opacity="0.45"/>
+<rect x="590.0" y="40" width="103" height="26" rx="13" fill="#3b82f6"/>
+<line x1="847" y1="36" x2="847" y2="70" stroke="#ef4444" stroke-width="3"/>
+<circle cx="554.0" cy="53" r="28" fill="#f5f5f4" stroke="#3b82f6" stroke-width="5"/>
+<circle cx="545.0" cy="47" r="4" fill="#3b82f6"/><circle cx="563.0" cy="47" r="4" fill="#3b82f6"/>
+<path d="M544.0,66 Q554.0,58 564.0,66" fill="none" stroke="#111" stroke-width="3"/>
+<text x="740.0" y="98" font-family="sans-serif" font-size="20" fill="#fff" text-anchor="middle" font-weight="bold" stroke="#000" stroke-width="1.7" paint-order="stroke">Ton buste 12°</text>
+<rect x="1030.0" y="40" width="300" height="26" rx="13" fill="#000" fill-opacity="0.45"/>
+<rect x="1030.0" y="40" width="231" height="26" rx="13" fill="#f97316"/>
+<line x1="1287" y1="36" x2="1287" y2="70" stroke="#ef4444" stroke-width="3"/>
+<circle cx="1366.0" cy="53" r="28" fill="#f5f5f4" stroke="#f97316" stroke-width="5"/>
+<circle cx="1357.0" cy="47" r="4" fill="#f97316"/><circle cx="1375.0" cy="47" r="4" fill="#f97316"/>
+<path d="M1356.0,66 Q1366.0,58 1376.0,66" fill="none" stroke="#111" stroke-width="3"/>
+<text x="1180.0" y="98" font-family="sans-serif" font-size="20" fill="#fff" text-anchor="middle" font-weight="bold" stroke="#000" stroke-width="1.7" paint-order="stroke">Buste adverse 27°</text>
+<text x="960.0" y="62" font-family="sans-serif" font-size="30" fill="#fff" text-anchor="middle" font-weight="bold" stroke="#000" stroke-width="2.5" paint-order="stroke">14:32</text>
+<text x="960.0" y="150" font-family="sans-serif" font-size="30" fill="#fca5a5" text-anchor="middle" font-weight="bold" stroke="#000" stroke-width="2.5" paint-order="stroke">Un adversaire touche ton socle !</text>
+<text x="1880" y="50" font-family="sans-serif" font-size="20" fill="#fff" text-anchor="end" font-weight="normal" stroke="#000" stroke-width="1.7" paint-order="stroke">Léa a envoyé Tom dans le vide</text>
+<text x="1880" y="80" font-family="sans-serif" font-size="20" fill="#e9d5ff" text-anchor="end" font-weight="normal" stroke="#000" stroke-width="1.7" paint-order="stroke">Objet rare au centre : aimant</text>
+<circle cx="960.0" cy="540.0" r="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<circle cx="960.0" cy="540.0" r="26" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="4"/>
+<path d="M960.0,514.0 A26,26 0 1,1 937.5,553.0" fill="none" stroke="#fff" stroke-width="4"/>
+<rect x="40" y="980" width="360" height="34" rx="17" fill="#000" fill-opacity="0.5"/>
+<rect x="40" y="980" width="252" height="34" rx="17" fill="#22c55e"/>
+<text x="60" y="1006" font-family="sans-serif" font-size="22" fill="#fff" text-anchor="start" font-weight="bold" stroke="#000" stroke-width="1.8" paint-order="stroke">70 PV</text>
+<circle cx="1790" cy="996" r="20" fill="#facc15" stroke="#a16207" stroke-width="4"/>
+<text x="1824" y="1006" font-family="sans-serif" font-size="30" fill="#fff" text-anchor="start" font-weight="bold" stroke="#000" stroke-width="2.5" paint-order="stroke">42</text>
+<rect x="690" y="932" width="108" height="108" rx="12" fill="#000" fill-opacity="0.5" stroke="#facc15" stroke-width="4"/>
+<text x="704.0" y="958" font-family="sans-serif" font-size="18" fill="#fff" text-anchor="start" font-weight="bold" stroke="#000" stroke-width="1.5" paint-order="stroke">1</text>
+<text x="744.0" y="994.0" font-family="sans-serif" font-size="18" fill="#fff" text-anchor="middle" font-weight="normal" stroke="#000" stroke-width="1.5" paint-order="stroke">Maillet</text>
+<rect x="804" y="944" width="96" height="96" rx="12" fill="#000" fill-opacity="0.5" stroke="#fff" stroke-width="2"/>
+<text x="818.0" y="970" font-family="sans-serif" font-size="18" fill="#fff" text-anchor="start" font-weight="bold" stroke="#000" stroke-width="1.5" paint-order="stroke">2</text>
+<text x="852.0" y="1000.0" font-family="sans-serif" font-size="18" fill="#fff" text-anchor="middle" font-weight="normal" stroke="#000" stroke-width="1.5" paint-order="stroke">Planches</text>
+<text x="890.0" y="1030" font-family="sans-serif" font-size="22" fill="#fff" text-anchor="end" font-weight="bold" stroke="#000" stroke-width="1.8" paint-order="stroke">8</text>
+<rect x="912" y="944" width="96" height="96" rx="12" fill="#000" fill-opacity="0.5" stroke="#fff" stroke-width="2"/>
+<text x="926.0" y="970" font-family="sans-serif" font-size="18" fill="#fff" text-anchor="start" font-weight="bold" stroke="#000" stroke-width="1.5" paint-order="stroke">3</text>
+<text x="960.0" y="1000.0" font-family="sans-serif" font-size="18" fill="#fff" text-anchor="middle" font-weight="normal" stroke="#000" stroke-width="1.5" paint-order="stroke">Caisses</text>
+<text x="998.0" y="1030" font-family="sans-serif" font-size="22" fill="#fff" text-anchor="end" font-weight="bold" stroke="#000" stroke-width="1.8" paint-order="stroke">3</text>
+<rect x="1020" y="944" width="96" height="96" rx="12" fill="#000" fill-opacity="0.5" stroke="#fff" stroke-width="2"/>
+<text x="1034.0" y="970" font-family="sans-serif" font-size="18" fill="#fff" text-anchor="start" font-weight="bold" stroke="#000" stroke-width="1.5" paint-order="stroke">4</text>
+<text x="1068.0" y="1000.0" font-family="sans-serif" font-size="18" fill="#fff" text-anchor="middle" font-weight="normal" stroke="#000" stroke-width="1.5" paint-order="stroke">Or</text>
+<text x="1106.0" y="1030" font-family="sans-serif" font-size="22" fill="#fff" text-anchor="end" font-weight="bold" stroke="#000" stroke-width="1.8" paint-order="stroke">42</text>
+<rect x="1128" y="944" width="96" height="96" rx="12" fill="#000" fill-opacity="0.5" stroke="#fff" stroke-width="2"/>
+<text x="1142.0" y="970" font-family="sans-serif" font-size="18" fill="#fff" text-anchor="start" font-weight="bold" stroke="#000" stroke-width="1.5" paint-order="stroke">5</text>
+</svg>

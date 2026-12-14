@@ -3,15 +3,17 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.11), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.12), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
-  `docs/TECH.md` (réseau, Steam, assets).
+  `docs/TECH.md` (réseau, Steam, assets), `docs/QUALITY.md` (charte qualité), `docs/AUDIO_VFX.md` (sons et effets
+  de chaque action), `docs/UI.md` + `docs/hud_mockup.svg` (interface).
 - Règles du jeu écrites en C# sans Unity dans `unity/Assets/_Project/Scripts/Core/` : inclinaison du buste,
   inventaire, boutique, phases de partie, générateurs d'or, configuration (M1), et en avance sur M3 à M5 :
   PV, régénération, mort, réapparition, invulnérabilité, résistance des constructions, règles de pose,
   objets rares, titres de fin de partie. 66 tests passent (`tests/`).
 - `unity/Assets/_Project/Config/balance.json` : fichier d'équilibrage unique.
-- Outils : `tools/balance_check.py` (calculs d'équilibrage), `tools/map_svg.py` (schéma de la carte).
+- Outils : `tools/balance_check.py` (calculs d'équilibrage), `tools/map_svg.py` (schéma de la carte),
+  `tools/hud_svg.py` (maquette de l'écran de jeu).
 - Unity pas encore installé : le projet Unity lui-même (scènes, paramètres) n'existe pas encore.
 
 ## Jalon en cours
@@ -69,3 +71,4 @@ Aucun (pas encore de code).
 - Retours de l'utilisateur intégrés : déplacements fluides (GDD v1.7), puis une seule route fixe (GDD v1.9).
 - Règles des jalons M3 à M5 écrites en avance dans `Core` (combat, constructions, objets rares, titres), 66 tests.
 - Charte qualité (`docs/QUALITY.md`), critères de qualité par jalon, journal des tests (`docs/PLAYTESTS.md`), tests automatiques sur GitHub.
+- Liste des sons et effets de chaque action, spécification de l'interface et maquette de l'écran de jeu.

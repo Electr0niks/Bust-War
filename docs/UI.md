@@ -1,0 +1,49 @@
+# Interface et écrans
+
+Principe : peu d'éléments à l'écran, lisibles d'un coup d'œil pendant le chaos. Tout ce qui est propre à une
+équipe porte sa couleur (bleu ou orange). Chaque clic a un retour immédiat (`docs/QUALITY.md`).
+
+## Écran de jeu (HUD)
+
+![Maquette de l'écran de jeu](hud_mockup.svg)
+
+Maquette générée par `python3 tools/hud_svg.py`.
+
+| Zone | Élément | Détail |
+| --- | --- | --- |
+| Haut, centre | Jauges des deux bustes | Jauge bleue à gauche, orange à droite, avec le visage de Bustus (expression selon l'inclinaison). La jauge clignote au-dessus de 30°. Petite icône si le socle est renforcé, la cloche ou le filet en place |
+| Haut, centre (sous les jauges) | Chrono et phase | « Préparation 1:42 », puis temps écoulé ; bandeau à chaque changement de phase |
+| Haut, centre (alertes) | Alertes | « Un adversaire touche ton socle ! », « Objet rare au centre : aimant » |
+| Haut, droite | Fil des événements | « Léa a envoyé Tom dans le vide », trois lignes au maximum, disparaissent vite |
+| Centre | Viseur | Point simple ; anneau de charge autour pendant un lancer ou un tir d'arc ; petit signe quand un coup touche |
+| Centre (sous le viseur) | Message de pose | En mode construction : « Trop près d'une réapparition », « Limite de 150 pièces atteinte »… |
+| Bas, gauche | PV | Barre de vie, chiffres ; effet sur les bords de l'écran quand on prend des coups |
+| Bas, centre | Barre d'inventaire | 5 emplacements numérotés 1 à 5, icône de l'objet et quantité ; l'emplacement actif est agrandi et surligné |
+| Bas, droite | Or | Toujours visible même si l'or est dans la barre, pour lire son compte vite |
+| Plein écran | Réapparition | Fondu, compte à rebours « Retour dans 5 », vue de sa base |
+
+## Boutique
+
+S'ouvre en interagissant (E) avec le comptoir de sa base ; on reste vulnérable pendant l'achat.
+
+- Onglets : Armes, Objets, Défenses, Équipe.
+- Chaque article : icône, nom, prix, courte description (une ligne).
+- Article trop cher ou inventaire plein : bouton grisé **avec la raison** (« Il manque 7 or », « Inventaire plein »).
+- Achat d'équipe (générateur amélioré, socle renforcé) : indique s'il est déjà acheté.
+- Raccourcis : chiffres pour les onglets, Échap pour fermer.
+
+## Autres écrans
+
+| Écran | Contenu |
+| --- | --- |
+| Menu principal | Jouer (créer un lobby), Entraînement, Réglages, Quitter. Les deux Bustus face à face en fond |
+| Lobby | Deux colonnes bleu / orange avec les avatars Steam, choix du format (1v1, 2v2, 3v3) par l'hôte, bouton « Inviter des amis » (fenêtre Steam), changer d'équipe, bouton « Prêt », l'hôte lance quand tout le monde est prêt |
+| Pause (Échap) | Reprendre, Réglages, Quitter la partie. Le jeu continue derrière (partie en ligne) |
+| Réglages | Sensibilité, champ de vision, touches, volume (général, effets, musique, voix de Bustus), réduction des effets de caméra, qualité graphique, plein écran / fenêtré |
+| Résultats | Ralenti de la chute, équipe gagnante, puis les titres un par un, puis Revanche / Revanche équipes mélangées / Retour au lobby (choix de l'hôte) |
+| Hôte parti | Message clair « L'hôte a quitté la partie » et retour au menu |
+
+## Langues
+
+À décider (voir question ouverte dans le GDD, section 17) : recommandation de lancer en **français et anglais**,
+avec tous les textes dans des tables de traduction dès le M5 (aucun texte écrit en dur dans le code).

@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.11 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.12 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -245,6 +245,7 @@ Règles :
 - Assets : packs gratuits (Kenney, Quaternius, KayKit, licence à vérifier) et modèles simples faits dans Blender. Éviter les assets générés par IA (déclaration obligatoire sur Steam).
 - Priorité visuelle aux **effets** : particules et léger tremblement d'écran à l'impact, traînées derrière les projectiles, ralenti sur la chute du buste, sons cartoon et cris exagérés en ragdoll.
 - Cel-shading possible plus tard (shader).
+- Liste de référence des retours visuels et sonores de chaque action : `docs/AUDIO_VFX.md`. Interface et écrans : `docs/UI.md`.
 
 ### 11.1 Le buste : Bustus
 
@@ -421,6 +422,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 17. Questions encore ouvertes
 
+- **Langues au lancement** : à décider. Recommandation : français et anglais, avec tous les textes dans des tables de traduction (aucun texte en dur dans le code).
 - Idées proposées, pas encore validées : progression par expérience débloquant les skins (retirée du jalon M5 en v1.1).
 - Points d'équilibrage corrigés en v1.6, à confirmer en test (`tools/balance_check.py`) :
   - socle renforcé à 20 or : une équipe peut l'acheter dès la préparation (2 × 10 or en 2v2), et il faut alors 8 coups de maillet au lieu de 5 ;
@@ -429,6 +431,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.12 (14/12/2026)** : retours visuels et sonores de chaque action (`docs/AUDIO_VFX.md`), interface et maquette de l'écran de jeu (`docs/UI.md`) ; question des langues ajoutée (section 17).
 - **v1.11 (14/12/2026)** : exigence de qualité (section 0 et `docs/QUALITY.md`) ; critères de qualité pour chaque jalon (section 13) ; hôte qui quitte ; réglages des sensations de jeu (`feel`).
 - **v1.10 (14/12/2026)** : objets rares qui ne s'accumulent pas sur le piédestal ; on peut casser ses propres pièces ; nombre de titres de fin de partie dans la configuration.
 - **v1.9 (14/12/2026)** : une seule route fixe (base, pont, centre, pont, base) au lieu de trois ; les contournements se construisent ; tremplins gardés ; pas de construction hors de sa base pendant la préparation.

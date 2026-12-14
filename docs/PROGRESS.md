@@ -3,7 +3,7 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.8), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.9), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
   `docs/TECH.md` (réseau, Steam, assets).
 - Règles du jeu écrites en C# sans Unity dans `unity/Assets/_Project/Scripts/Core/` : inclinaison du buste,
@@ -25,6 +25,7 @@ que les scripts de `Core` compilent dans Unity, puis dérouler les étapes du M1
 
 ## Décisions récentes
 
+- 14/12/2026 : GDD v1.9. Une seule route fixe passant par le centre, les contournements se construisent ; tremplins gardés.
 - 14/12/2026 : GDD v1.8. Prédiction côté client des déplacements ; FishNet + FishySteamworks recommandés (à confirmer au M2).
 - 14/12/2026 : GDD v1.7. Déplacements très fluides (marche 6 m/s, sprint 9 m/s, contrôle en l'air) ; chemins reliés et tremplins.
 - 14/12/2026 : `balance.json` devient le fichier de référence des valeurs ; le GDD garde les valeurs de départ.
@@ -60,4 +61,4 @@ Aucun (pas encore de code).
 ### 14/12/2026 (suite) : préparation du M1 sans Unity
 - Plan du M1, plan de la carte avec schéma, recherches techniques (FishNet recommandé, licences des assets).
 - Règles du jeu en C# pur dans le projet Unity, compilées avec les limites de Unity, 42 tests qui passent.
-- Retours de l'utilisateur intégrés : déplacements fluides (GDD v1.7), chemins reliés et tremplins.
+- Retours de l'utilisateur intégrés : déplacements fluides (GDD v1.7), puis une seule route fixe (GDD v1.9).

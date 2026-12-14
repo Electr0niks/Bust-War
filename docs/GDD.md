@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.8 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.9 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -227,11 +227,11 @@ Règles :
 - Une arène symétrique, taille fixe, équilibrée pour le 2v2. Environ 12 à 15 s de course d'une base à l'autre au sprint.
 - **Deux bases** sur des îles face à face : boutique, générateur d'or, point de réapparition, buste sur son socle au fond, au bord du vide.
 - **Une île centrale légèrement surélevée** : générateur d'or rapide, apparition des objets rares, meilleur poste de tir pour l'arc.
-- **Trois chemins** entre les bases : pont central direct mais étroit et exposé ; passage nord plus long mais protégé ; plateformes sud, presque aussi rapides que le pont mais à l'écart du centre disputé, à franchir en sautant (cotes dans `docs/MAP.md`). Les joueurs peuvent construire leurs propres chemins.
-- **Les chemins sont reliés** : une passerelle relie le passage nord à l'île centrale, quelques plateformes relient les plateformes sud au centre. On peut changer de chemin en route.
+- **Une seule route fixe** : base, pont, île centrale, pont, base adverse (cotes dans `docs/MAP.md`). Tout le monde passe par le centre, ce qui garantit les rencontres.
+- **Les autres chemins se construisent** : pour contourner le centre, il faut poser son propre pont dans le vide. Contourner coûte donc de l'or et du temps, et un pont construit peut être cassé par l'adversaire.
 - **Un tremplin par base**, à l'avant : il propulse le joueur en cloche jusqu'à l'île centrale (environ 2 s de vol, sans pouvoir agir). Rapide, mais on arrive visible et exposé aux flèches. Les tremplins font partie de la carte : ils ne se détruisent pas et ne se bloquent pas par construction (zone interdite de 3 m).
 - **Du vide tout autour** : poussées et explosions font tomber les joueurs.
-- Une barrière au centre pendant la préparation.
+- Une barrière au centre pendant la préparation (et interdiction de construire hors de sa base pendant cette phase, pour qu'on ne contourne pas la barrière par un pont).
 
 ## 11. Direction artistique
 
@@ -419,6 +419,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.9 (14/12/2026)** : une seule route fixe (base, pont, centre, pont, base) au lieu de trois ; les contournements se construisent ; tremplins gardés ; pas de construction hors de sa base pendant la préparation.
 - **v1.8 (14/12/2026)** : prédiction côté client des déplacements (section 12) ; recherches techniques dans `docs/TECH.md`.
 - **v1.7 (14/12/2026)** : sensations de déplacement (section 4) : très fluide, accélération quasi immédiate, contrôle en l'air, saut tolérant ; vitesses relevées (marche 6 m/s, sprint 9 m/s) ; chemins reliés entre eux et tremplins de base vers le centre (section 10).
 - **v1.6 (14/12/2026)** : équilibrage : socle renforcé à 20 or, générateur central à ×1,5 (30 or/min), objets rares toutes les 90 s (60 s en montée en tension).

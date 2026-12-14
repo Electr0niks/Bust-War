@@ -73,33 +73,15 @@ def build_svg():
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
              f'<rect width="{W}" height="{H}" fill="#dbeafe"/>']
 
-    # North passage: 5 m wide, protected by railings.
-    path = " ".join(f"{px(x, z)[0]:.1f},{px(x, z)[1]:.1f}" for x, z in
-                    [(-44, 15), (-44, 28), (44, 28), (44, 15)])
-    parts.append(f'<polyline points="{path}" fill="none" stroke="{GREY}" stroke-width="{5 * SCALE}"/>')
-    parts.append(f'<polyline points="{path}" fill="none" stroke="{DARK}" stroke-width="1" stroke-dasharray="6 4"/>')
-
-    # Central bridges: 3 m wide.
+    # Central bridges: 4 m wide, the only fixed route.
     for sign in (-1, 1):
-        parts.append(rect(sign * 12, -1.5, sign * 38, 1.5, GREY))
-
-    # South platforms: 2.5 m squares, 4.5 m apart (2 m gaps).
-    x = -36.0
-    while x <= 36.01:
-        parts.append(rect(x - 1.25, -21.25, x + 1.25, -18.75, GREY, DARK))
-        x += 4.5
-    for sign in (-1, 1):
-        parts.append(rect(sign * 39.5, -18.75, sign * 41, -15, GREY))  # step down from base
-
-    # Connectors: north passage to center, south platforms to center.
-    parts.append(rect(-1.5, 11.5, 1.5, 25.5, GREY))
-    parts.append(rect(-1.25, -16.75, 1.25, -14.25, GREY, DARK))
+        parts.append(rect(sign * 12, -2, sign * 38, 2, GREY))
 
     # Launch pads at each base front, flying to the center island.
     for sign in (-1, 1):
         x0, y0 = px(sign * 40, 12)
         x1, y1 = px(sign * 6, 6)
-        cx, cy = px(sign * 23, 22)
+        cx, cy = px(sign * 23, 20)
         parts.append(f'<path d="M{x0},{y0} Q{cx},{cy} {x1},{y1}" fill="none" stroke="#16a34a" '
                      f'stroke-width="2" stroke-dasharray="5 4"/>')
         parts.append(circle(sign * 40, 12, 1.2, "#22c55e", "#111"))
@@ -112,13 +94,11 @@ def build_svg():
 
     # Labels.
     parts += [
-        text(-50, -17.5, "Base bleue", 13, color=BLUE, weight="bold"),
-        text(50, -17.5, "Base orange", 13, color=ORANGE, weight="bold"),
+        text(-50, -18.5, "Base bleue", 13, color=BLUE, weight="bold"),
+        text(50, -18.5, "Base orange", 13, color=ORANGE, weight="bold"),
         text(0, 9, "Île centrale (+2 m)", 11, weight="bold"),
-        text(0, 30.5, "Passage nord : 5 m de large, garde-corps", 11),
-        text(0, -24, "Plateformes sud : 2,5 m, écarts de 2 m", 11),
-        text(-25, 2.5, "Pont 3 m", 10), text(25, 2.5, "Pont 3 m", 10),
-        text(3, 19, "Passerelle", 10, anchor="start"),
+        text(-25, 3, "Pont 4 m", 10), text(25, 3, "Pont 4 m", 10),
+        text(0, -27, "Vide : les autres chemins se construisent", 12, color="#6b7280"),
         text(-68, -33, "▲ réapparition  ■ boutique  ◆ générateur  ● violet : objets rares  ● vert : tremplin  cercles rouges : construction interdite (3 m)", 11, anchor="start"),
         text(-68, -37, "Échelle : 10 m = 60 px. Vide tout autour (sol de mort à y = -30).", 11, anchor="start"),
     ]

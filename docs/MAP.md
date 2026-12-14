@@ -24,36 +24,24 @@ Le schéma est généré par `python3 tools/map_svg.py` : modifier les cotes dan
 | Réapparition | (−50, −9) | Construction interdite à 3 m |
 | Boutique | (−50, +9) | Construction interdite à 3 m |
 | Générateur de base | (−44, 0), à l'avant de la base | Exposé exprès : l'aimant adverse peut voler l'or |
-| Pont central | X de −38 à −12, Z de −1,5 à +1,5 | 26 m de long, 3 m de large, sans garde-corps ; monte de 2 m sur ses 6 derniers mètres |
+| Pont central | X de −38 à −12, Z de −2 à +2 | 26 m de long, 4 m de large, sans garde-corps ; monte de 2 m sur ses 6 derniers mètres. C'est la seule route fixe |
 | Île centrale | Centre (0, 0), Y = +2 | Rayon 12 m |
 | Générateur central | (0, −4) | |
 | Apparition des objets rares | (0, +4), sur un petit piédestal | |
-| Passage nord | De (−44, +15) à (−44, +28), puis jusqu'à (+44, +28), puis jusqu'à (+44, +15) | 5 m de large, garde-corps de 1 m des deux côtés |
-| Plateformes sud | Ligne Z = −20, de X = −36 à +36, plus une marche de raccord depuis chaque base | 17 plateformes de 2,5 × 2,5 m, écarts de 2 m, hauteurs alternées (−0,5 / 0 / +0,5 m) |
-| Passerelle nord-centre | X de −1,5 à +1,5, Z de +11,5 à +25,5 | 14 m de long, 3 m de large : relie le passage nord au centre |
-| Raccord sud-centre | Une plateforme en (0, −15,5), entre la ligne sud et l'île centrale | 2,5 × 2,5 m |
 | Tremplin de base | (−40, +12), à l'avant de la base | Propulse en cloche jusqu'à (−6, +6) sur l'île centrale, environ 2 s de vol ; indestructible, construction interdite à 3 m |
-| Barrière de préparation | Cercle autour de l'île centrale, plus les deux bouts du passage nord et des plateformes sud | Mur invisible qui disparaît à la fin de la préparation ; les tremplins sont désactivés pendant la préparation |
+| Barrière de préparation | Cercle autour de l'île centrale | Mur invisible qui disparaît à la fin de la préparation ; tremplins désactivés et construction limitée à sa base pendant la préparation |
 
 ## Distances (réapparition bleue → buste orange, au sprint à 9 m/s)
 
-| Chemin | Distance | Temps | Caractère |
+| Trajet | Distance | Temps | Caractère |
 | --- | --- | --- | --- |
-| Tremplin puis pont | ~23 m + vol + ~63 m | ~12 s | Le plus rapide, mais on arrive au centre visible et sans défense pendant le vol |
-| Pont central | ~110 m | ~12 s | Le plus direct à pied, mais étroit, exposé, et passe par le centre disputé |
-| Plateformes sud | ~118 m | ~13 s | Presque aussi rapide, évite le centre, mais une chute = mort |
-| Passage nord | ~142 m | ~16 s | Le plus long, mais protégé par les garde-corps |
+| Tremplin puis pont | ~23 m + vol + ~63 m | ~12 s | Rapide, mais on arrive au centre visible et sans défense pendant le vol |
+| À pied par le pont | ~110 m | ~12 s | La route normale, qui passe forcément par le centre disputé |
+| Pont construit pour contourner le centre | Au choix | Selon le pont | Coûte de l'or (planches, plateformes) et peut être cassé par l'adversaire |
 
-Les trois chemins sont reliés au centre (passerelle nord, raccord sud) : on peut changer de route en cours
-de trajet, contourner un adversaire ou fuir. Avec les constructions des joueurs, il y a bien plus de
-trois façons d'attaquer, sans éparpiller les 4 joueurs au point qu'ils ne se croisent plus.
-
-Le saut de 1,2 m au sprint couvre environ 9 m à l'horizontale : les écarts de 2 m des plateformes sud
-se franchissent sans difficulté, ce sont les coups et les explosions qui y sont dangereux.
-
-**Écart avec le GDD** : le GDD décrit les plateformes sud comme « les plus rapides ». Le pont étant la ligne
-droite entre les bases, les plateformes ne peuvent pas être plus courtes. Elles restent le chemin le plus rapide
-*quand le centre est disputé*, puisqu'elles l'évitent. La formulation de la section 10 du GDD a été ajustée.
+**Une seule route fixe**, par choix : avec 4 joueurs, plusieurs routes éparpilleraient les joueurs et les
+rencontres deviendraient rares. Tout passe par le centre ; ceux qui veulent l'éviter construisent leur pont
+dans le vide, ce qui met la construction (un pilier du jeu) au cœur des choix d'attaque.
 
 ## Pour le M1
 

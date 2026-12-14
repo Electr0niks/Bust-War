@@ -109,8 +109,11 @@ Toutes reportées dans le GDD v1.1 (14/12/2026).
 **GDD v1.7**
 - Demandé par l'utilisateur : déplacements très fluides, rien de lourd. Traduit en règles : accélération
   quasi immédiate, 70 % de contrôle en l'air, saut tolérant, pas d'endurance, marche 6 m/s, sprint 9 m/s.
-- Question de l'utilisateur sur le nombre de chemins : on garde 3 chemins mais reliés au centre (passerelle
-  nord, raccord sud) et un tremplin par base vers le centre.
+- Tremplin par base vers le centre (gardé en v1.9).
+
+**GDD v1.9**
+- Voulu par l'utilisateur : moins de routes. Une seule route fixe (base, pont, centre, pont, base) ; les
+  contournements se construisent ; pas de construction hors de sa base pendant la préparation.
 
 ## Idées rejetées (ne pas reproposer)
 
@@ -126,4 +129,5 @@ Toutes reportées dans le GDD v1.1 (14/12/2026).
 - Moteur Unreal
 - Noms déjà pris : Wobble Wars, Topple, Knockoff, Plinth, Bust Buddies, Clash of Busts, tout nom contenant « Bed »
 - Tutoriel guidé et défis courts (remplacés par l'Entraînement libre et les astuces)
+- Plusieurs chemins fixes entre les bases (passage nord, plateformes sud) : trop de routes
 - Caméra du tueur et replay des dernières secondes au lancement (remplacés par les marqueurs Steam)

@@ -30,6 +30,7 @@ que les scripts de `Core` compilent dans Unity, puis dérouler les étapes du M1
 
 ## Décisions récentes
 
+- 14/12/2026 : GDD v1.19. Déplacements « Vivant » (souples, légère inertie, caméra et arme vivantes, sons) repris dans `balance.json` ; la glissade reste à valider.
 - 14/12/2026 : terrain d'essai des déplacements jouable dans le navigateur (`tools/movement_lab/`), pour régler la fluidité avant Unity ; gravité 22 m/s² et chute ×1,2 ajoutées à `balance.json`.
 - 14/12/2026 : GDD v1.18. S'accroupir, coup à la tête, élan, pas d'avantage en sautant ; règles codées dans `Core/Combat/HitResolver.cs` (79 tests au vert).
 - 14/12/2026 : GDD v1.17. Jeu de skill : aucun hasard dans le combat, zone de touche = silhouette, coups lisibles, compensation de latence ; personnages en petits légionnaires.

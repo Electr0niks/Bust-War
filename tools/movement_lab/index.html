@@ -244,7 +244,7 @@ const hand = new THREE.Mesh(new THREE.IcosahedronGeometry(0.05, 1), mat(0x3b82f6
 
 const HALF_W = 0.35, STAND_H = 1.8, CROUCH_H = 1.8 * 0.7, STEP = 0.5;
 const P = { pos: new THREE.Vector3(0, 0, 0), vel: new THREE.Vector3(), yaw: Math.PI, pitch: 0, grounded: false, crouch: false,
-  lastGrounded: 0, jumpPressedAt: -9, eye: 1.62, dip: 0, fovNow: S.fov, swing: 0, cooldown: 0, slideT: 0, phase: 0, roll: 0, swayX: 0, swayY: 0, wDrop: 0, checkpoint: new THREE.Vector3(0, 0, 0) };
+  lastGrounded: 0, jumpPressedAt: -9, eye: 1.62, dip: 0, fovNow: S.fov, swing: 0, cooldown: 0, slideT: 0, stepOff: 0, phase: 0, roll: 0, swayX: 0, swayY: 0, wDrop: 0, checkpoint: new THREE.Vector3(0, 0, 0) };
 const keys = new Set();
 let time = 0;
 
@@ -264,7 +264,7 @@ function moveHoriz(axis, d) {
   if (hit) {
     // Step up small ledges (0.5 m) instead of blocking.
     const lift = hit[4] - P.pos.y;
-    if (P.grounded && lift > 0 && lift <= STEP + 1e-3 && !overlaps(P.pos.x, hit[4] + 1e-3, P.pos.z, h)) { P.pos.y = hit[4]; }
+    if (P.grounded && lift > 0 && lift <= STEP + 1e-3 && !overlaps(P.pos.x, hit[4] + 1e-3, P.pos.z, h)) { P.stepOff -= hit[4] - P.pos.y; P.pos.y = hit[4]; }
     else { P.pos[axis] = old; P.vel[axis] = 0; return; }
   }
   if (P.crouch && P.slideT <= 0 && P.grounded && !supportUnder(P.pos.x, P.pos.y, P.pos.z)) { P.pos[axis] = old; P.vel[axis] = 0; }
@@ -341,7 +341,7 @@ function step(dt) {
   if (wasGrounded && !P.grounded && P.vel.y <= 0) {
     for (const b of BOXES) {
       if (P.pos.x + HALF_W > b[0] && P.pos.x - HALF_W < b[3] && P.pos.z + HALF_W > b[2] && P.pos.z - HALF_W < b[5] && b[4] <= P.pos.y && b[4] >= P.pos.y - STEP) {
-        P.pos.y = b[4]; P.vel.y = 0; P.grounded = true; break;
+        P.stepOff += P.pos.y - b[4]; P.pos.y = b[4]; P.vel.y = 0; P.grounded = true; break;
       }
     }
   }
@@ -370,6 +370,7 @@ function step(dt) {
   const lateral = P.vel.x * Math.cos(P.yaw) - P.vel.z * Math.sin(P.yaw);
   const rollT = -lateral / S.sprintSpeed * THREE.MathUtils.degToRad(S.strafeTiltDeg) + (P.slideT > 0 ? -0.035 : 0);
   P.roll += (rollT - P.roll) * Math.min(1, dt * 10);
+  P.stepOff *= Math.exp(-dt * 16); // camera glides up and down steps instead of snapping
   P.swayX *= Math.exp(-dt * 10); P.swayY *= Math.exp(-dt * 10); P.wDrop *= Math.exp(-dt * 7);
   // Dummies: simple ballistic flight, friction on the ground, respawn after falling.
   for (const d of DUMMIES) {
@@ -485,7 +486,7 @@ function frame(now) {
   P.bobK = (P.bobK || 0) + (kb - (P.bobK || 0)) * 0.15;
   const bob = 0.05 * S.headBob * P.bobK;
   const sinYaw = Math.sin(P.yaw), cosYaw = Math.cos(P.yaw), bx = Math.cos(P.phase) * bob * 0.5;
-  camera.position.set(P.pos.x + cosYaw * bx, P.pos.y + P.eye - P.dip - Math.abs(Math.sin(P.phase)) * bob + bob * 0.5, P.pos.z - sinYaw * bx);
+  camera.position.set(P.pos.x + cosYaw * bx, P.pos.y + P.stepOff + P.eye - P.dip - Math.abs(Math.sin(P.phase)) * bob + bob * 0.5, P.pos.z - sinYaw * bx);
   camera.rotation.set(P.pitch, P.yaw, P.roll, 'YXZ');
   const wb = S.weaponBob * P.bobK;
   fp.position.set(0.42 + Math.cos(P.phase) * 0.02 * wb - THREE.MathUtils.clamp(P.swayX * 0.0005, -0.06, 0.06),

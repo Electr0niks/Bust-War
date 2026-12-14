@@ -228,6 +228,12 @@ namespace BustWars.Core.Config
         public float hitStopHeavySec;      // short freeze on heavy hits
         public float screenShakeHeavy;     // 0..1 shake strength, scaled by the player's setting
         public float soundPitchVariation;  // random +/- pitch so repeated sounds never feel identical
+        public float headBob;              // 0..1 camera bob while walking (player setting can lower it)
+        public float weaponBob;            // 0..1 weapon bob and mouse sway in first person
+        public float strafeTiltDeg;        // camera roll when moving sideways
+        public float sprintFovKickDeg;     // extra field of view while sprinting
+        public float landingDipMaxM;       // camera dip on hard landings
+        public float stepSmoothing;        // how fast the camera glides over steps (1/s)
     }
 
     [Serializable]
@@ -244,6 +250,10 @@ namespace BustWars.Core.Config
         public float airControl;     // 0..1, share of ground control kept in the air
         public float coyoteTimeSec;  // jump still allowed this long after leaving a ledge
         public float jumpBufferSec;  // jump pressed this long before landing still counts
+        public float accelSmoothness;  // 0 = linear speed changes, 1 = quick start easing into top speed
+        public float slideSpeedBoost;  // slide (crouch while sprinting): speed factor at the start
+        public float slideDurationSec;
+        public float slideFriction;    // m/s lost per second while sliding
         public float crouchSpeed;        // crouched players never walk off a ledge
         public float crouchHeightFactor; // hitbox height while crouched, relative to standing
     }

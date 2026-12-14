@@ -165,20 +165,30 @@
   "feel": {
     "hitStopHeavySec": 0.06,
     "screenShakeHeavy": 0.25,
-    "soundPitchVariation": 0.08
+    "soundPitchVariation": 0.08,
+    "headBob": 0.45,
+    "weaponBob": 0.8,
+    "strafeTiltDeg": 1.2,
+    "sprintFovKickDeg": 6,
+    "landingDipMaxM": 0.12,
+    "stepSmoothing": 16
   },
   "movement": {
     "walkSpeed": 6,
     "sprintSpeed": 9,
     "jumpHeightM": 1.2,
     "gravity": 22,
-    "fallMultiplier": 1.2,
+    "fallMultiplier": 1.25,
     "stepHeightM": 0.5,
-    "accelTimeSec": 0.08,
-    "stopTimeSec": 0.06,
-    "airControl": 0.7,
+    "accelTimeSec": 0.18,
+    "stopTimeSec": 0.14,
+    "airControl": 0.75,
     "coyoteTimeSec": 0.12,
-    "jumpBufferSec": 0.1,
+    "jumpBufferSec": 0.12,
+    "accelSmoothness": 0.85,
+    "slideSpeedBoost": 1.12,
+    "slideDurationSec": 0.8,
+    "slideFriction": 6,
     "crouchSpeed": 2.5,
     "crouchHeightFactor": 0.7
   }

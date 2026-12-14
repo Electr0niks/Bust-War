@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.18 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.19 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -98,14 +98,17 @@ Comme dans Counter-Strike ou le PvP de Minecraft, c'est le joueur qui fait la di
 
 Priorité : des déplacements **très fluides et légers**, jamais lourds. Le chaos vient des coups et des objets, pas d'un personnage pataud.
 
-- **Réactif** : vitesse maximale atteinte en moins de 0,1 s, arrêt presque immédiat au relâchement. Pas d'inertie lourde au sol.
-- **Contrôle en l'air** : on garde environ 70 % du contrôle au sol pendant un saut, pour corriger sa trajectoire.
-- **Saut tolérant** : on peut encore sauter 0,12 s après avoir quitté un bord, et un appui sur Espace jusqu'à 0,1 s avant l'atterrissage est pris en compte.
+- **Naturel, souple, jamais lourd** (réglage « Vivant » choisi dans le terrain d'essai) : départ vif qui s'adoucit en arrivant à pleine vitesse (80 % de la vitesse en 0,1 s, toute la vitesse en 0,18 s) et arrêt amorti en 0,14 s. Une légère inertie qui rend le mouvement naturel, jamais une inertie qui empêche de tourner ou de s'arrêter.
+- **Élan conservé** : on garde sa vitesse en sautant et en atterrissant ; changer de direction au sol est immédiat.
+- **Contrôle en l'air** : on garde environ 75 % du contrôle au sol pendant un saut, pour corriger sa trajectoire.
+- **Saut tolérant** : on peut encore sauter 0,12 s après avoir quitté un bord, et un appui sur Espace jusqu'à 0,12 s avant l'atterrissage est pris en compte.
 - **Sprint libre** : pas d'endurance, pas de délai.
 - **Rien ne ralentit**, sauf la boule de bowling (pas de sprint en la portant).
-- **Caméra stable** : pas de balancement de tête par défaut ; option pour un léger élargissement du champ de vision au sprint.
+- **Caméra et arme vivantes, mais discrètes** : léger balancement en marchant, petite inclinaison en pas de côté (1,2°), champ de vision un peu élargi au sprint, léger tassement aux atterrissages durs ; l'arme suit les pas et traîne un peu derrière la souris. La caméra glisse sur les marches au lieu de sauter. Chaque effet de caméra se baisse ou se coupe dans les réglages (confort).
+- **Sons de déplacement** : pas différents selon le sol (bois, pierre, herbe), saut, atterrissage plus ou moins lourd. Ils comptent autant que la physique dans la sensation de fluidité.
+- **Souris brute** : aucune accélération ni lissage de la souris ; la caméra suit la main exactement.
 - Marches de 0,5 m montées sans sauter, glissade sur les arêtes plutôt que blocage.
-- **Sauts nets, jamais flottants** : gravité plus forte que la réalité (22 m/s²) et chute 1,2 fois plus rapide que la montée.
+- **Sauts nets, jamais flottants** : gravité plus forte que la réalité (22 m/s²) et chute 1,25 fois plus rapide que la montée.
 - Toutes ces valeurs sont dans `balance.json` (`movement`) pour être réglées à la main au M1. Elles se testent dès maintenant dans le **terrain d'essai** jouable dans un navigateur (`tools/movement_lab/index.html`) : parcours, mannequins à frapper, préréglages à comparer (Actuel, Nerveux, Aérien, Doux) et curseurs. Ce terrain applique exactement ces règles ; le choix fait dedans est reporté dans `balance.json`.
 
 ### Règles
@@ -468,6 +471,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.19 (14/12/2026)** : déplacements « Vivant » choisis dans le terrain d'essai : accélérations souples, légère inertie, caméra et arme vivantes, sons de pas, caméra qui glisse sur les marches (section 4, `balance.json`).
 - **v1.18 (14/12/2026)** : quatre mécaniques de skill validées : s'accroupir sans tomber du bord, coup à la tête ×1,5, élan (projection selon la vitesse du frappeur), aucun avantage à viser en sautant (section 4).
 - **v1.17 (14/12/2026)** : principe « skill, fluide et lisible » (aucun hasard dans le combat, zone de touche identique à la silhouette, coups lisibles, compensation de latence) ; personnages en petits légionnaires (sections 4 et 11).
 - **v1.16 (14/12/2026)** : confort de construction : orientation automatique, accroche intelligente, aperçu vert ou rouge avec la raison ; pas d'annulation de pose (section 9).

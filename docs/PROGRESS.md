@@ -3,7 +3,7 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.3), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.4), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Arborescence vide : `docs/`, `unity/`, `tools/`.
 - Aucun moteur installé, aucun projet Unity, aucun code de jeu.
 
@@ -14,11 +14,12 @@ M1 démarrera une fois Unity 6 installé et les points flous du GDD tranchés.
 
 ## Prochaine tâche
 
-Continuer le brainstorming : fonctions pour les clips (question ouverte), retours sur Bustus.
-Ensuite, installer Unity 6 et lancer le jalon M1.
+Installer Unity 6, puis proposer le plan du jalon M1 (prototype solo).
+Brainstorming encore ouvert : bac à sable tutoriel, bouton « Revanche », idées du catalogue.
 
 ## Décisions récentes
 
+- 14/12/2026 : GDD v1.4. Clips via les marqueurs Steam et les titres de fin de partie ; titre « Bust Wars » gardé.
 - 14/12/2026 : GDD v1.3. Objets rares : bombe, boule de bowling, aimant, boule d'échange.
   Le buste devient Bustus, mascotte expressive (section 11.1 du GDD).
 - 14/12/2026 : GDD v1.2. Tout se détruit et tout se contourne ; nouvelle arme : la pioche ; tir allié sans
@@ -41,3 +42,4 @@ Aucun (pas encore de code).
 - Relecture critique du GDD : 5 questions, tranchées dans la foulée (GDD v1.1).
 - Deuxième série : destruction et contournement des défenses (GDD v1.2), 7 objets rares proposés.
 - Troisième série : 4 objets rares retenus, identité du buste (Bustus) créée (GDD v1.3).
+- Clips et titre du jeu tranchés (GDD v1.4). Le GDD est prêt pour lancer le jalon M1.

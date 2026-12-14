@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.3 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.4 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -42,6 +42,7 @@ Bust Wars est un party game multijoueur compétitif en **première personne**, e
 | Équipe en difficulté | Aucune aide (pas de bonus d'or ni de rattrapage) : jeu purement compétitif |
 | Thème | Aucun thème narratif : arène stylisée low poly, bleu contre orange |
 | Parties au lancement | Entre amis uniquement (lobbies privés Steam) |
+| Titre | **Bust Wars**, gardé. Aucun jeu de ce nom sur Steam au 14/12/2026. Jeux voisins à ne pas imiter : Bust Buddies (sculpture de bustes en marbre), Clash of Busts. Revérifier avant de créer la page Steam. |
 
 ## 3. Déroulement d'une partie
 
@@ -50,7 +51,7 @@ Bust Wars est un party game multijoueur compétitif en **première personne**, e
 3. **Montée en tension (à 15 min)** : générateurs ×1,5, objets rares plus fréquents.
 4. **Mort subite (à 25 min)** : les socles s'effritent, c'est-à-dire que le socle renforcé perd son effet, que les bustes ne se redressent plus seuls, et que l'inclinaison infligée compte double, jusqu'à ce qu'un buste tombe.
 
-Fin de partie : replay au ralenti de la chute du buste (3 s), puis écran de résultats.
+Fin de partie : replay au ralenti de la chute du buste (3 s), puis écran de résultats avec les titres de fin de partie (section 11.2).
 
 ## 4. Joueur
 
@@ -251,6 +252,37 @@ Le buste est la mascotte du jeu. C'est un **personnage**, pas un décor : il ré
 
 **Implémentation** : les expressions sont quelques variantes de maillage ou de texture pour les yeux, les sourcils et la bouche, échangées selon l'inclinaison calculée par l'hôte. Aucune synchronisation en plus : chaque client déduit l'expression de l'inclinaison qu'il reçoit déjà.
 
+### 11.2 Moments à clipper
+
+Principe : on ne code pas notre propre système de replay (coûteux en réseau). On s'appuie sur ce qui existe et on met en valeur les moments drôles.
+
+- **Ralenti sur la chute du buste** (section 3) : le seul replay fait par le jeu.
+- **Marqueurs Steam** : le jeu ajoute des marqueurs à l'enregistrement de jeu de Steam (API Timeline de Steamworks), pour que les joueurs retrouvent les moments en un clic. À vérifier au jalon M6 : la prise en charge de cette API par la bibliothèque Steam retenue au jalon M2.
+
+| Événement marqué | Importance |
+| --- | --- |
+| Chute d'un buste (fin de partie) | Mise en avant |
+| Filet de sécurité qui sauve un buste | Mise en avant |
+| Joueur envoyé dans le vide par le joueur local | Normale |
+| Chute du joueur local dans le vide | Normale |
+| Boule d'échange réussie, aimant qui vole de l'or | Normale |
+| Buste à plus de 30° (cri d'alarme) | Normale |
+
+- **Titres de fin de partie** : l'écran de résultats donne un titre drôle à 3 ou 4 joueurs (un titre par joueur au maximum), choisis parmi ceux dont le score est le plus marquant. L'hôte compte les statistiques pendant la partie.
+
+| Titre | Attribué à |
+| --- | --- |
+| Coup de grâce | Celui qui a donné le dernier coup au buste adverse |
+| Agent de voyage | Le plus de joueurs envoyés dans le vide |
+| Parachutiste sans parachute | Le plus de chutes dans le vide |
+| Kiné de Bustus | Le plus d'inclinaison retirée à son propre buste |
+| Sculpteur | Le plus d'inclinaison infligée au buste adverse |
+| Architecte | Le plus de pièces posées |
+| Démolisseur | Le plus de pièces adverses détruites |
+| Banquier | Le plus d'or ramassé |
+| Ami douteux | Le plus de coéquipiers poussés |
+| Pacifiste | Le moins de coups donnés |
+
 ## 12. Architecture technique
 
 - **Moteur** : Unity 6, C#. Utiliser le plugin officiel Unity pour Claude Code et le MCP Unity si disponibles.
@@ -283,11 +315,12 @@ Le buste est la mascotte du jeu. C'est un **personnage**, pas un décor : il ré
 
 **M5. Partie complète**
 - Phases (préparation, milieu, montée en tension, mort subite), conditions de victoire, replay de la chute, écran de résultats.
-- Formats 1v1, 2v2, 3v3.
+- Formats 1v1, 2v2, 3v3. Titres de fin de partie (section 11.2).
 - Bac à sable : la carte sans chrono ni adversaire, tout gratuit, pour tester armes et constructions librement (outil de test, pas un tutoriel).
 
 **M6. Finitions et sortie**
 - Effets, sons, menus, réglages (sensibilité, touches, réduction des effets de caméra), page Steam, build de sortie.
+- Marqueurs de l'enregistrement de jeu Steam (section 11.2).
 - Bustus complet : modèle final, expressions, réactions et sons (section 11.1). Jusque-là, un buste gris simple suffit.
 
 ## 14. Hors périmètre (ne pas implémenter sans demande)
@@ -298,6 +331,7 @@ Le buste est la mascotte du jeu. C'est un **personnage**, pas un décor : il ré
 - Skins et progression par expérience (en attente de validation, section 17).
 - Tutoriel, bots, plusieurs cartes, autres modes de jeu.
 - Succès Steam, Steam Workshop, support manette.
+- Caméra du tueur et replay des dernières secondes (remplacés par les marqueurs Steam, section 11.2).
 - Objets du catalogue (section 16) non listés dans les sections 6 à 9, dont le bélier à deux.
 
 ## 15. Valeurs d'équilibrage de départ
@@ -349,11 +383,11 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 17. Questions encore ouvertes
 
-- Fonctions pour faciliter les clips : caméra du tueur, replay des 10 dernières secondes, titres de fin de partie.
-- Idées proposées, pas encore validées : bac à sable servant de tutoriel (buste d'entraînement, défis courts), progression par expérience débloquant les skins (retirée du jalon M5 en v1.1), bouton « Revanche » en fin de partie, écran de fin avec titres humoristiques.
+- Idées proposées, pas encore validées : bac à sable servant de tutoriel (buste d'entraînement, défis courts), progression par expérience débloquant les skins (retirée du jalon M5 en v1.1), bouton « Revanche » en fin de partie.
 
 ## 18. Historique des versions
 
+- **v1.4 (14/12/2026)** : moments à clipper (section 11.2) : marqueurs de l'enregistrement de jeu Steam et titres de fin de partie ; caméra du tueur et replay des dernières secondes hors périmètre ; titre « Bust Wars » gardé après vérification sur Steam.
 - **v1.3 (14/12/2026)** : objets rares du lancement (bombe, boule de bowling, aimant, boule d'échange) ; identité du buste : Bustus, mascotte expressive qui réagit à son inclinaison (section 11.1).
 - **v1.2 (14/12/2026)** : tout se détruit (points de résistance par pièce, dégâts aux constructions par arme) et tout se contourne (pose par-dessus les constructions adverses, hauteurs franchissables) ; nouvelle arme : la pioche ; cloche de verre qui bloque toute inclinaison ; tir allié qui pousse sans blesser ; 2 s d'invulnérabilité à la réapparition ; générateur de base proportionnel à la taille de l'équipe.
 - **v1.1 (14/12/2026)** : tout s'empile sauf les armes (flèches dans leur propre pile) ; 4 planches de départ par joueur ; inclinaison du buste en vecteur, victoire à 35° pile, pousser ne fait que redresser, main nue sans effet sur le buste ; règles des cales et du filet de sécurité ; montée en tension à 15 min et mort subite à 25 min (effritement défini) ; construction autour du buste adverse autorisée ; bélier, skins et progression sortis du lancement ; prix de la plateforme et de la rampe ; générateur amélioré et partage de l'or du générateur définis.

@@ -55,16 +55,11 @@ Ce sont des armes : ils ne s'empilent pas.
 
 Retenus pour le lancement : voir « Idées validées » (GDD v1.3).
 
-### Clips (question ouverte du 14/12/2026)
-
-- Caméra du tueur, replay des 10 dernières secondes, titres de fin de partie.
-
 ### Questions encore ouvertes (GDD section 17)
 
 - Bac à sable servant de tutoriel (buste d'entraînement, défis courts)
 - Progression par expérience débloquant les skins (retirée du jalon M5 en GDD v1.1)
 - Bouton « Revanche » en fin de partie
-- Écran de fin avec titres humoristiques
 
 ## Idées validées
 
@@ -100,6 +95,11 @@ Toutes reportées dans le GDD v1.1 (14/12/2026).
   aux couleurs de l'équipe, dont l'expression suit l'inclinaison (hautain, inquiet, paniqué, terrifié,
   cri pendant la chute). Les deux Bustus face à face servent de visuel Steam.
 
+**GDD v1.4 (choix laissés à Claude)**
+- Clips : marqueurs dans l'enregistrement de jeu Steam et titres de fin de partie (« Coup de grâce »,
+  « Agent de voyage », « Kiné de Bustus »…). Pas de replay maison en dehors du ralenti sur la chute.
+- Titre « Bust Wars » gardé : libre sur Steam, malgré deux jeux voisins (Bust Buddies, Clash of Busts).
+
 ## Idées rejetées (ne pas reproposer)
 
 - Thème chantier
@@ -112,4 +112,5 @@ Toutes reportées dans le GDD v1.1 (14/12/2026).
 - Garder ses armes après une chute
 - Construction limitée à sa base
 - Moteur Unreal
-- Noms déjà pris : Wobble Wars, Topple, Knockoff, Plinth, tout nom contenant « Bed »
+- Noms déjà pris : Wobble Wars, Topple, Knockoff, Plinth, Bust Buddies, Clash of Busts, tout nom contenant « Bed »
+- Caméra du tueur et replay des dernières secondes au lancement (remplacés par les marqueurs Steam)

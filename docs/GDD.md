@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.1 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.2 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -36,6 +36,8 @@ Bust Wars est un party game multijoueur compétitif en **première personne**, e
 | Mort | Par PV à zéro (inventaire au sol, ramassable) ou chute dans le vide (inventaire perdu) |
 | Victoire | L'inclinaison du buste adverse atteint 35° (sauf si un filet de sécurité le rattrape) : il bascule et la victoire est déclarée |
 | Construction | Libre, à tout moment, partout sur la carte, **y compris autour du buste adverse** (3 garde-fous, section 9) |
+| Défenses | **Tout se détruit**, et tout se contourne aussi (construire par-dessus, sauter, grimper) |
+| Tir allié | Les coups poussent les coéquipiers mais ne leur retirent pas de PV |
 | Joueur qui quitte | Rien : la partie continue, aucune compensation |
 | Équipe en difficulté | Aucune aide (pas de bonus d'or ni de rattrapage) : jeu purement compétitif |
 | Thème | Aucun thème narratif : arène stylisée low poly, bleu contre orange |
@@ -69,14 +71,15 @@ Fin de partie : replay au ralenti de la chute du buste (3 s), puis écran de ré
 
 ### Règles
 
-- Inventaire : 5 emplacements. **Les armes** (batte, maillet, arc, bombe) prennent un emplacement chacune et ne s'empilent pas. **Tout le reste s'empile** par type dans un seul emplacement (or, flèches, briques, caisses, planches, ventilateurs, défenses), jusqu'à 99 par pile. L'objet sélectionné est visible en main.
+- Inventaire : 5 emplacements. **Les armes** (batte, maillet, pioche, arc, bombe) prennent un emplacement chacune et ne s'empilent pas. **Tout le reste s'empile** par type dans un seul emplacement (or, flèches, briques, caisses, planches, ventilateurs, défenses), jusqu'à 99 par pile. L'objet sélectionné est visible en main.
 - Ramasser ou acheter un objet le range d'abord sur la pile du même type, sinon dans le premier emplacement libre. Si aucun n'est possible, le ramassage échoue et l'achat est grisé.
 - Un objet rangé n'est qu'une donnée (identifiant + quantité). Il ne redevient un objet physique qu'une fois lâché, lancé ou posé.
 - Vie : 100 PV. Après 5 s sans dégâts, +5 PV par seconde.
 - Ragdoll : un coup fort ou un objet lancé fort envoie la cible en ragdoll 1,5 s. La caméra suit le corps, avec une option dans les réglages pour réduire l'effet.
 - Mort par les coups : tout l'inventaire (armes, objets, or) tombe au sol à l'endroit de la mort, ramassable par n'importe qui. Une pile tombe en un seul objet ramassable qui garde sa quantité.
 - Chute dans le vide : tout l'inventaire est perdu.
-- Réapparition dans sa base après 5 s, à main nue, PV au maximum.
+- Réapparition dans sa base après 5 s, à main nue, PV au maximum, avec **2 s d'invulnérabilité** qui s'arrêtent dès que le joueur frappe, lance ou pose quelque chose.
+- **Tir allié** : un coup, un projectile ou une explosion projette normalement un coéquipier, mais ne lui retire aucun PV.
 - Alerte à l'écran quand un adversaire touche le socle de son propre buste.
 
 ## 5. Le buste et son inclinaison
@@ -99,7 +102,7 @@ Fin de partie : replay au ralenti de la chute du buste (3 s), puis écran de ré
 | Coup de maillet à la base | +4° |
 | Bombe à moins de 2 m | +12°, dans le sens opposé à la bombe |
 | Caisse lancée, brique lancée ou coup de batte | +2° |
-| Coup à main nue | 0° |
+| Coup à main nue ou de pioche, flèche | 0° |
 | Joueur qui pousse (n'importe quelle équipe) | −3° par seconde (réduction uniquement) |
 
 Modificateurs, multipliés entre eux : socle renforcé ×0,7 ; cale de planches ×0,5 dans sa direction ; mort subite ×2 (et le socle renforcé ne compte plus). Exactement 5 coups de maillet en haut suffisent pour un buste non défendu.
@@ -111,6 +114,7 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 | Arme | Type | Dégâts | Projection | Cadence | Prix (or) |
 | --- | --- | --- | --- | --- | --- |
 | Main nue | Corps à corps | 5 | Faible (2 m) | Rapide | Gratuit |
+| Pioche | Corps à corps (outil) | 10 | Faible (2 m) | 1 coup / 0,8 s | 12 |
 | Batte | Corps à corps | 20 | Forte (6 m) | 1 coup / 0,6 s | 10 |
 | Maillet géant | Corps à corps | 40 | Très forte (12 m) | 1 coup / 1,5 s | 25 |
 | Arc | Distance | 15 à 35 selon la charge | Faible (2 m) | Charge complète en 1 s | 15 (flèches à part) |
@@ -118,7 +122,8 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 | Caisse (lancée) | Distance | 15 | Moyenne | Selon l'objet | 2 |
 | Bombe à retardement | Distance / posée | 50 en zone (rayon 4 m) | Très forte | Explose après 3 s | Rare, centre uniquement |
 
-- Les **armes** (batte, maillet, arc, bombe) occupent chacune un emplacement et ne s'empilent pas.
+- Les **armes** (batte, maillet, pioche, arc, bombe) occupent chacune un emplacement et ne s'empilent pas.
+- **Pioche** : l'outil de démolition. Faible contre les joueurs, aucun effet sur le buste, mais elle casse les constructions environ 3 fois plus vite que le maillet (section 9).
 - Briques et caisses sont des **objets** : elles s'empilent.
 - **Flèches** : elles s'empilent dans leur propre emplacement (1 or la flèche, vendues par 5). L'arc tire les flèches de cette pile ; sans flèches, il ne tire pas.
 
@@ -130,9 +135,9 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 
 ## 8. Économie
 
-- **Générateur de base** : 1 pièce d'or physique toutes les 3 s, à ramasser dans sa base. Les pièces appartiennent à celui qui les ramasse (premier arrivé, premier servi), y compris un adversaire.
-- **Générateur de base amélioré** (achat d'équipe) : 1 pièce toutes les 2 s.
-- **Générateur central** : environ 3 fois plus rapide, accessible aux deux équipes.
+- **Générateur de base** : 1 pièce d'or physique toutes les 3 s en 2v2, à ramasser dans sa base. Le rythme suit la taille de l'équipe pour que chaque joueur gagne autant quel que soit le format : 1 pièce toutes les 6 s en 1v1, toutes les 2 s en 3v3 (intervalle = 6 s ÷ nombre de joueurs de l'équipe). Les pièces appartiennent à celui qui les ramasse (premier arrivé, premier servi), y compris un adversaire.
+- **Générateur de base amélioré** (achat d'équipe) : rythme ×1,5 (1 pièce toutes les 2 s en 2v2).
+- **Générateur central** : environ 3 fois plus rapide qu'un générateur de base de 2v2, accessible aux deux équipes, au même rythme dans tous les formats.
 - L'or est **personnel**, empilé dans un emplacement de la barre. On peut le lâcher (G) pour le donner à un coéquipier.
 - **Boutique** : un comptoir dans chaque base, onglets Armes, Objets, Défenses, Équipe. Un clic achète ; l'objet va sur la pile du même type ou dans le premier emplacement libre. Article trop cher ou inventaire plein : bouton grisé.
 
@@ -148,22 +153,39 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 
 ## 9. Défenses et construction
 
-Chaque défense a sa contre-mesure : il n'existe pas de base parfaite. Aucun style de base n'est imposé, chaque équipe invente la sienne.
+Chaque défense a sa contre-mesure : il n'existe pas de base parfaite. Aucun style de base n'est imposé, chaque équipe invente la sienne. **Tout peut être détruit**, mais détruire n'est pas la seule réponse : on peut aussi **contourner** (sauter, construire par-dessus, grimper, passer ailleurs).
 
-| Défense | Rôle | Se contre avec | Prix (or) |
-| --- | --- | --- | --- |
-| Planches (lot de 4) | Barrière légère, cale le buste | Maillet, bombe | 4 |
-| Mur en pierre | Barrière lourde | Bombe | 12 |
-| Porte d'équipe | Laisse passer seulement son équipe | Maillet (3 coups) | 10 |
-| Sol glissant | Fait glisser les assaillants vers le bord | Sauter par-dessus | 8 |
-| Trampoline éjecteur | Renvoie l'assaillant, souvent dans le vide | Flèche, ou contourner | 15 |
-| Cloche de verre | Protège le buste, se brise après plusieurs coups | Coups répétés | 20 |
-| Filet de sécurité | Rattrape le buste une fois (section 5) | Maillet pour le couper | 25 |
-| Plateforme | Pièce de structure (sols, ponts, tours) | Maillet, bombe | 3 |
-| Rampe | Pièce de structure (accès en hauteur) | Maillet, bombe | 4 |
+| Défense | Rôle | Se contourne | Résistance | Prix (or) |
+| --- | --- | --- | --- | --- |
+| Planche (vendue par 4) | Barrière basse (1 m), cale le buste | Sauter par-dessus | 10 | 4 les 4 |
+| Mur en pierre | Barrière haute (2,5 m) | Rampe ou plateforme par-dessus | 60 | 12 |
+| Porte d'équipe | Laisse passer seulement son équipe | Passer par ailleurs | 30 | 10 |
+| Sol glissant | Fait glisser les assaillants vers le bord | Sauter par-dessus, poser une plateforme dessus | 10 | 8 |
+| Trampoline éjecteur | Renvoie l'assaillant, souvent dans le vide | Contourner, poser une planche dessus | 6 | 15 |
+| Cloche de verre | Enferme le buste : tant qu'elle tient, il ne peut pas pencher | Aucun : il faut la casser | 40 | 20 |
+| Filet de sécurité | Rattrape le buste une fois (section 5) | Aucun : il faut le couper | 20 | 25 |
+| Ventilateur | Pousse objets et joueurs | Passer derrière, le bloquer avec une planche | 15 | 15 |
+| Plateforme | Pièce de structure (sols, ponts, tours) | Sauter, passer dessous | 10 | 3 |
+| Rampe | Pièce de structure (accès en hauteur) | Sauter, passer dessous | 15 | 4 |
+
+**Dégâts aux constructions** (points de résistance retirés par coup) :
+
+| Source | Dégâts | Exemple |
+| --- | --- | --- |
+| Main nue | 1 | Une planche en 10 coups |
+| Flèche | 2 | Un trampoline en 3 flèches |
+| Brique ou caisse lancée | 2 | |
+| Batte | 3 | |
+| Maillet | 10 | Porte en 3 coups, mur en pierre en 6 coups |
+| Pioche | 15 | Mur en pierre en 4 coups, 3 fois plus vite que le maillet |
+| Bombe | 60 dans un rayon de 4 m | Casse un mur en pierre ou une cloche d'un coup |
+
+Quand la cloche de verre casse sous une bombe, l'explosion qui l'a cassée ne fait pas pencher le buste.
 
 Règles :
 
+- **Contournement** : l'aperçu de pose s'accroche à n'importe quelle surface, y compris aux constructions adverses. On peut donc poser une rampe contre un mur ennemi, une plateforme sur un sol glissant ou une planche sur un trampoline. Le saut (1,2 m) franchit une planche (1 m) mais pas un mur en pierre (2,5 m). Le joueur monte seul les petites marches (jusqu'à 0,5 m).
+- Une pièce détruite libère sa place dans la limite de 150 pièces de l'équipe. Elle n'est pas remboursée.
 - Les défenses et pièces achetées vont dans l'inventaire (empilées par type) et se posent depuis la barre.
 - Construction possible à tout moment et **partout sur la carte** : ponts vers la base adverse, tours au centre, rampes pour atteindre le buste ennemi, **murs autour du buste adverse** (tactique voulue : elle se contre au maillet ou à la bombe).
 - Trois garde-fous seulement : pas de construction à moins de 3 m d'un point de réapparition ou d'une boutique ; hauteur maximale de 12 m au-dessus des îles ; 150 pièces posées au maximum par équipe (performances réseau).
@@ -214,10 +236,11 @@ Règles :
 
 **M3. Combat et économie**
 - PV, régénération, mort et réapparition, inventaire au sol ou perdu.
-- Armes de la section 6, générateurs, or, boutique.
+- Armes de la section 6 (pioche comprise), générateurs, or, boutique, tir allié sans dégâts, invulnérabilité de réapparition.
 
 **M4. Construction**
 - Pose libre des défenses et pièces de la section 9 partout sur la carte, avec les 3 garde-fous, synchronisée en réseau.
+- Résistance et destruction de toutes les pièces ; pose par-dessus les constructions adverses.
 
 **M5. Partie complète**
 - Phases (préparation, milieu, montée en tension, mort subite), conditions de victoire, replay de la chute, écran de résultats.
@@ -241,31 +264,34 @@ Règles :
 
 ```json
 {
-  "player": { "maxHp": 100, "regenDelaySec": 5, "regenPerSec": 5, "respawnSec": 5, "ragdollSec": 1.5,
+  "player": { "maxHp": 100, "regenDelaySec": 5, "regenPerSec": 5, "respawnSec": 5, "respawnInvulnSec": 2, "ragdollSec": 1.5, "friendlyDamage": false,
               "inventorySlots": 5, "maxStack": 99 },
   "match": { "prepSec": 120, "tensionAtSec": 900, "suddenDeathAtSec": 1500, "startPlanksPerPlayer": 4, "startGoldPerPlayer": 10 },
   "bust": { "fallAngleDeg": 35, "recoverDelaySec": 20, "recoverDegPerSec": 1, "pushBackDegPerSec": 3,
             "malletTopDeg": 7, "malletBaseDeg": 4, "bombDeg": 12, "bombRangeM": 2, "lightHitDeg": 2, "handHitDeg": 0,
             "reinforcedFactor": 0.7, "wedgeFactor": 0.5, "suddenDeathFactor": 2, "safetyNetResetDeg": 20 },
-  "economy": { "baseGenIntervalSec": 3, "baseGenUpgradedIntervalSec": 2, "centerGenSpeedFactor": 3, "tensionGenFactor": 1.5,
+  "economy": { "baseGenIntervalPerPlayerSec": 6, "baseGenUpgradeFactor": 1.5, "centerGenSpeedFactor": 3, "tensionGenFactor": 1.5,
                "rareSpawnSec": 45, "rareSpawnTensionSec": 25 },
   "weapons": {
-    "hand":   { "damage": 5,  "knockbackM": 2,  "cooldownSec": 0.4 },
-    "bat":    { "damage": 20, "knockbackM": 6,  "cooldownSec": 0.6, "price": 10 },
-    "mallet": { "damage": 40, "knockbackM": 12, "cooldownSec": 1.5, "price": 25 },
-    "bow":    { "damageMin": 15, "damageMax": 35, "chargeSec": 1, "knockbackM": 2, "price": 15 },
-    "brick":  { "damage": 10, "pricePer3": 3 },
-    "crate":  { "damage": 15, "price": 2 },
-    "bomb":   { "damage": 50, "radiusM": 4, "fuseSec": 3 }
+    "hand":   { "damage": 5,  "knockbackM": 2,  "cooldownSec": 0.4, "structureDamage": 1 },
+    "pickaxe":{ "damage": 10, "knockbackM": 2,  "cooldownSec": 0.8, "structureDamage": 15, "price": 12 },
+    "bat":    { "damage": 20, "knockbackM": 6,  "cooldownSec": 0.6, "structureDamage": 3, "price": 10 },
+    "mallet": { "damage": 40, "knockbackM": 12, "cooldownSec": 1.5, "structureDamage": 10, "price": 25 },
+    "bow":    { "damageMin": 15, "damageMax": 35, "chargeSec": 1, "knockbackM": 2, "structureDamage": 2, "price": 15 },
+    "brick":  { "damage": 10, "structureDamage": 2, "pricePer3": 3 },
+    "crate":  { "damage": 15, "structureDamage": 2, "price": 2 },
+    "bomb":   { "damage": 50, "radiusM": 4, "fuseSec": 3, "structureDamage": 60 }
   },
   "shop": { "planks4": 4, "arrows5": 5, "fan": 15, "stoneWall": 12, "teamDoor": 10, "slipperyFloor": 8, "trampoline": 15,
             "glassBell": 20, "safetyNet": 25, "platform": 3, "ramp": 4, "baseGenUpgrade": 30, "reinforcedPedestal": 40 },
-  "building": { "maxPiecesPerTeam": 150, "maxHeightM": 12, "noBuildRadiusM": 3 },
-  "movement": { "walkSpeed": 5, "sprintSpeed": 7.5, "jumpHeightM": 1.2 }
+  "building": { "maxPiecesPerTeam": 150, "maxHeightM": 12, "noBuildRadiusM": 3, "plankHeightM": 1, "stoneWallHeightM": 2.5 },
+  "structureHp": { "plank": 10, "stoneWall": 60, "teamDoor": 30, "slipperyFloor": 10, "trampoline": 6,
+                   "glassBell": 40, "safetyNet": 20, "fan": 15, "platform": 10, "ramp": 15 },
+  "movement": { "walkSpeed": 5, "sprintSpeed": 7.5, "jumpHeightM": 1.2, "stepHeightM": 0.5 }
 }
 ```
 
-Les valeurs `movement` sont des suggestions à régler en test. Les prix de la plateforme et de la rampe, la limite de pile et l'intervalle du générateur amélioré sont aussi des valeurs de départ à régler.
+Les valeurs `movement` sont des suggestions à régler en test. Les prix de la plateforme et de la rampe, la limite de pile, le générateur amélioré, la pioche et toutes les résistances (`structureHp`, `structureDamage`) sont des valeurs de départ, choisies par logique, à régler en test.
 
 ## 16. Catalogue d'idées (après le lancement, après tests)
 
@@ -277,9 +303,11 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 17. Questions encore ouvertes
 
+- Objets rares en plus de la bombe : à choisir parmi les propositions de `docs/BRAINSTORM.md` (« Objets rares, propositions du 14/12/2026 »). Chaque apparition au centre tirerait un objet au hasard dans la liste retenue.
 - Idées proposées, pas encore validées : bac à sable servant de tutoriel (buste d'entraînement, défis courts), progression par expérience débloquant les skins (retirée du jalon M5 en v1.1), bouton « Revanche » en fin de partie, écran de fin avec titres humoristiques.
 
 ## 18. Historique des versions
 
+- **v1.2 (14/12/2026)** : tout se détruit (points de résistance par pièce, dégâts aux constructions par arme) et tout se contourne (pose par-dessus les constructions adverses, hauteurs franchissables) ; nouvelle arme : la pioche ; cloche de verre qui bloque toute inclinaison ; tir allié qui pousse sans blesser ; 2 s d'invulnérabilité à la réapparition ; générateur de base proportionnel à la taille de l'équipe.
 - **v1.1 (14/12/2026)** : tout s'empile sauf les armes (flèches dans leur propre pile) ; 4 planches de départ par joueur ; inclinaison du buste en vecteur, victoire à 35° pile, pousser ne fait que redresser, main nue sans effet sur le buste ; règles des cales et du filet de sécurité ; montée en tension à 15 min et mort subite à 25 min (effritement défini) ; construction autour du buste adverse autorisée ; bélier, skins et progression sortis du lancement ; prix de la plateforme et de la rampe ; générateur amélioré et partage de l'or du générateur définis.
 - **v1.0 (14/12/2026)** : version initiale.

@@ -97,3 +97,8 @@ $RECYCLE.BIN/
 .env
 .env.*
 .claude/settings.local.json
+
+# ---------------------------------------------------------------
+# Node tooling (tools/style_preview)
+# ---------------------------------------------------------------
+node_modules/

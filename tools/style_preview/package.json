@@ -1,0 +1,8 @@
+{
+  "name": "bust-wars-style-preview",
+  "private": true,
+  "description": "Art direction mockup rendered with three.js (not game code).",
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

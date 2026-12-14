@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bust Wars : aperçu du style</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./node_modules/three/build/three.module.js",
+  "three/addons/": "./node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+// Art direction mockup only (not game code). URL params:
+//   view = wide | bust | center     style = flat | toon
+import * as THREE from 'three';
+import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
+
+const params = new URLSearchParams(location.search);
+const VIEW = params.get('view') || 'wide';
+const STYLE = params.get('style') || 'flat';
+const TOON = STYLE === 'toon';
+
+const BLUE = 0x3b82f6, ORANGE = 0xf97316;
+const MARBLE = 0xf1eee9, WOOD = 0xb7794a, WOOD_DARK = 0x8a5532, GRASS = 0x86cf6b;
+const ROCK = 0x9b8a78, ROCK_DARK = 0x7c6c5c, STONE = 0xa8adb5, GOLD = 0xfacc15;
+
+// Deterministic random so every render is identical.
+let seed = 1234;
+const rand = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+// ---------- Renderer ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = TOON ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+const effect = TOON ? new OutlineEffect(renderer, { defaultThickness: 0.0035, defaultColor: [0.08, 0.08, 0.1] }) : null;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xcfe9ff, 120, 330);
+
+// Toon ramp: 3 flat light bands.
+const ramp = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 180, 180, 180, 255, 255, 255, 255, 255]), 3, 1);
+ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+
+function mat(color, opts = {}) {
+  if (TOON) return new THREE.MeshToonMaterial({ color, gradientMap: ramp, ...opts });
+  return new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.85, metalness: 0, ...opts });
+}
+function mesh(geo, color, opts) {
+  const m = new THREE.Mesh(geo, mat(color, opts));
+  m.castShadow = true; m.receiveShadow = true; return m;
+}
+function jitter(geo, amount) {
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    p.setXYZ(i, p.getX(i) + (rand() - .5) * amount, p.getY(i) + (rand() - .5) * amount * .6, p.getZ(i) + (rand() - .5) * amount);
+  }
+  geo = geo.toNonIndexed(); geo.computeVertexNormals(); return geo;
+}
+
+// ---------- Sky (screen-space gradient) ----------
+const skyCanvas = document.createElement('canvas'); skyCanvas.width = 2; skyCanvas.height = 256;
+const sctx = skyCanvas.getContext('2d'); const grad = sctx.createLinearGradient(0, 0, 0, 256);
+grad.addColorStop(0, '#3d9bff'); grad.addColorStop(0.55, '#8ccaff'); grad.addColorStop(1, '#d8efff');
+sctx.fillStyle = grad; sctx.fillRect(0, 0, 2, 256);
+const skyTex = new THREE.CanvasTexture(skyCanvas); skyTex.colorSpace = THREE.SRGBColorSpace;
+scene.background = skyTex;
+scene.fog.color.set(0xb9defd);
+
+// ---------- Lights ----------
+scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x8a7a60, TOON ? 1.6 : 1.3));
+const sun = new THREE.DirectionalLight(0xfff1d6, TOON ? 2.2 : 2.8);
+sun.position.set(-40, 80, 50); sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 60, bottom: -60, near: 1, far: 250 });
+sun.shadow.bias = -0.0005; scene.add(sun);
+
+// ---------- Islands ----------
+function island(x, z, w, d, rockDepth, y = 0, tint = null) {
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  const grass = mesh(new THREE.BoxGeometry(w, 0.8, d), GRASS); grass.position.y = -0.4; g.add(grass);
+  const dirt = mesh(new THREE.BoxGeometry(w + 0.3, 1.4, d + 0.3), WOOD_DARK); dirt.position.y = -1.4; g.add(dirt);
+  const cone = new THREE.ConeGeometry(0.5, 1, 7, 3); cone.rotateX(Math.PI);
+  cone.scale(w * 1.35, rockDepth, d * 1.35);
+  const rock = mesh(jitter(cone, Math.min(w, d) * 0.12), ROCK); rock.position.y = -2 - rockDepth / 2; g.add(rock);
+  if (tint) { // team-colored stone border along the edge
+    for (const side of [-1, 1]) {
+      const b = mesh(new THREE.BoxGeometry(w, 0.3, 0.8), tint); b.position.set(0, 0.05, side * (d / 2 - 0.4)); g.add(b);
+    }
+  }
+  scene.add(g); return g;
+}
+function roundIsland(x, z, r, rockDepth, y) {
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  const top = mesh(new THREE.CylinderGeometry(r, r, 0.8, 11), GRASS); top.position.y = -0.4; g.add(top);
+  const dirt = mesh(new THREE.CylinderGeometry(r + 0.2, r, 1.4, 11), WOOD_DARK); dirt.position.y = -1.4; g.add(dirt);
+  const cone = new THREE.ConeGeometry(r * 1.05, rockDepth, 11, 3); cone.rotateX(Math.PI);
+  const rock = mesh(jitter(cone, r * 0.25), ROCK_DARK); rock.position.y = -2 - rockDepth / 2; g.add(rock);
+  scene.add(g); return g;
+}
+
+island(-50, 0, 24, 30, 26, 0, BLUE);
+island(50, 0, 24, 30, 26, 0, ORANGE);
+roundIsland(0, 0, 12, 22, 2);
+// Small decorative islets for depth.
+for (const [x, y, z, r] of [[-20, -14, -45, 3], [-85, 10, 30, 3.5], [88, -6, -35, 3], [30, 10, -110, 5]]) {
+  roundIsland(x, z, r, r * 2.2, y);
+}
+
+// ---------- Bridges ----------
+function bridge(x0, x1) {
+  const dir = Math.sign(x1 - x0); const len = Math.abs(x1 - x0);
+  for (let i = 0; i < len; i += 1.1) {
+    const x = x0 + dir * (i + 0.5); const t = i / len;
+    const y = t > 0.77 ? (t - 0.77) / 0.23 * 2 : 0; // rises 2 m on the last 6 m
+    const p = mesh(new THREE.BoxGeometry(0.95, 0.25, 4), i % 2.2 < 1.1 ? WOOD : 0xa86c40);
+    p.position.set(x, y - 0.12, (rand() - .5) * 0.15); p.rotation.y = (rand() - .5) * 0.04; scene.add(p);
+  }
+  for (const xi of [x0, x0 + dir * len * 0.5]) for (const s of [-2.1, 2.1]) {
+    const post = mesh(new THREE.CylinderGeometry(0.15, 0.15, 1.6, 6), WOOD_DARK); post.position.set(xi, 0.2, s); scene.add(post);
+  }
+}
+bridge(-38, -12); bridge(38, 12);
+
+// ---------- Bustus ----------
+function bustus(color, x, facing, tiltDeg, mood) {
+  const root = new THREE.Group(); root.position.set(x, 0, 0); root.rotation.y = facing; scene.add(root);
+  const ped = mesh(new THREE.CylinderGeometry(1.5, 1.75, 1.1, 8), MARBLE); ped.position.y = 0.55; root.add(ped);
+  const band = mesh(new THREE.CylinderGeometry(1.56, 1.56, 0.22, 8), color); band.position.y = 0.85; root.add(band);
+
+  const bust = new THREE.Group(); bust.position.y = 1.1; bust.rotation.z = -THREE.MathUtils.degToRad(tiltDeg); root.add(bust);
+  // Chest and shoulders.
+  const chestGeo = new THREE.CylinderGeometry(1.25, 1.75, 1.5, 6); chestGeo.scale(1, 1, 0.62);
+  const chest = mesh(chestGeo, MARBLE); chest.position.y = 0.75; bust.add(chest);
+  const toga = mesh(new THREE.BoxGeometry(0.5, 1.9, 1.15), color);
+  toga.position.set(0.35, 0.85, 0.05); toga.rotation.z = 0.55; bust.add(toga);
+  const neck = mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.6, 7), MARBLE); neck.position.y = 1.75; bust.add(neck);
+
+  // Head: raised chin, huge square jaw, big nose.
+  const head = new THREE.Group(); head.position.y = 2.75; head.rotation.x = -0.12; bust.add(head);
+  const skull = mesh(new THREE.BoxGeometry(1.25, 1.35, 1.35), MARBLE); skull.position.y = 0.2; head.add(skull);
+  const jaw = mesh(new THREE.BoxGeometry(1.55, 0.75, 1.2), MARBLE); jaw.position.set(0, -0.55, 0.12); head.add(jaw);
+  const chin = mesh(new THREE.BoxGeometry(0.8, 0.35, 0.4), MARBLE); chin.position.set(0, -0.8, 0.72); head.add(chin);
+  const noseGeo = new THREE.ConeGeometry(0.28, 0.95, 4); noseGeo.rotateX(Math.PI / 2 + 0.35);
+  const nose = mesh(noseGeo, MARBLE); nose.position.set(0, 0.0, 0.95); head.add(nose);
+  // Eyes (team color), heavy lids, brows by mood.
+  const browTilt = { haughty: -0.25, worried: 0.35, panicked: 0.5 }[mood];
+  for (const s of [-1, 1]) {
+    const eye = mesh(new THREE.SphereGeometry(0.11, 8, 6), color); eye.position.set(s * 0.33, 0.25, 0.7); head.add(eye);
+    const lid = mesh(new THREE.BoxGeometry(0.34, mood === 'haughty' ? 0.13 : 0.05, 0.12), MARBLE);
+    lid.position.set(s * 0.33, 0.33, 0.72); head.add(lid);
+    const brow = mesh(new THREE.BoxGeometry(0.42, 0.1, 0.14), 0xd6d3d1);
+    brow.position.set(s * 0.33, 0.5, 0.7); brow.rotation.z = s * browTilt; head.add(brow);
+  }
+  const mouth = mesh(new THREE.BoxGeometry(mood === 'panicked' ? 0.45 : 0.55, mood === 'panicked' ? 0.28 : 0.07, 0.1), 0x3f3f46);
+  mouth.position.set(0, -0.48, 0.73); mouth.rotation.z = mood === 'haughty' ? 0.12 : 0; head.add(mouth);
+  // Laurel crown in team color.
+  const crown = new THREE.Group(); crown.position.set(0, 0.72, 0); crown.rotation.x = 0.1; head.add(crown);
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2; if (Math.abs(Math.sin(a / 2)) < 0.18) continue; // gap at the front
+    const leaf = mesh(new THREE.ConeGeometry(0.11, 0.42, 3), color);
+    leaf.position.set(Math.sin(a) * 0.72, 0, Math.cos(a) * 0.72); leaf.rotation.set(0.9, a, 0); crown.add(leaf);
+  }
+  return root;
+}
+bustus(BLUE, -58, Math.PI / 2, 4, 'haughty');
+const orangeBust = bustus(ORANGE, 58, -Math.PI / 2, VIEW === 'wide' ? 8 : 16, VIEW === 'wide' ? 'haughty' : 'worried');
+
+// ---------- Players (simple, a bit silly) ----------
+function player(color, x, z, rotY, item = null, lean = 0, y = 0) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY; scene.add(g);
+  const body = mesh(new THREE.CapsuleGeometry(0.42, 0.7, 3, 8), color); body.position.y = 0.95; body.rotation.z = lean; g.add(body);
+  const head = mesh(new THREE.IcosahedronGeometry(0.42, 1), color); head.position.set(Math.sin(-lean) * 0.6, 1.85, 0); g.add(head);
+  for (const s of [-1, 1]) {
+    const white = mesh(new THREE.SphereGeometry(0.15, 10, 8), 0xffffff); white.position.set(s * 0.17, 1.92, 0.33); g.add(white);
+    const pupil = mesh(new THREE.SphereGeometry(0.07, 8, 6), 0x111111); pupil.position.set(s * 0.17 + (rand() - .5) * 0.06, 1.9, 0.46); g.add(pupil);
+    const leg = mesh(new THREE.CapsuleGeometry(0.12, 0.25, 2, 6), 0x374151); leg.position.set(s * 0.2, 0.22, 0); g.add(leg);
+  }
+  if (item === 'mallet') {
+    const m = new THREE.Group(); m.position.set(0.55, 1.4, 0.2); m.rotation.z = -0.9; g.add(m);
+    const handle = mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.5, 6), WOOD_DARK); m.add(handle);
+    const hd = mesh(new THREE.BoxGeometry(0.75, 0.45, 0.45), 0x6b7280); hd.position.y = 0.8; m.add(hd);
+  } else if (item === 'crate') {
+    const c = crate(0.6); c.position.set(0, 1.5, 0.55); g.add(c);
+  }
+  return g;
+}
+function crate(size = 0.8) {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.BoxGeometry(size, size, size), WOOD));
+  for (const r of [0.78, -0.78]) {
+    const plank = mesh(new THREE.BoxGeometry(size * 1.25, size * 0.16, size * 1.02), WOOD_DARK); plank.rotation.z = r; g.add(plank);
+  }
+  return g;
+}
+function coin(x, y, z) {
+  const c = mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.07, 10), GOLD, TOON ? {} : { metalness: 0.4, roughness: 0.4, emissive: 0x6b4f00 });
+  c.position.set(x, y, z); c.rotation.set(Math.PI / 2 * rand(), rand() * 3, 0); scene.add(c);
+}
+
+// Base furniture: generator, shop counter, spawn pad, launch pad.
+for (const [s, color] of [[-1, BLUE], [1, ORANGE]]) {
+  const gen = mesh(new THREE.CylinderGeometry(0.6, 0.8, 1.6, 6), STONE); gen.position.set(s * 44, 0.8, 0); scene.add(gen);
+  const gem = mesh(new THREE.OctahedronGeometry(0.45), GOLD, TOON ? {} : { emissive: 0x806000 }); gem.position.set(s * 44, 2.1, 0); scene.add(gem);
+  const counter = mesh(new THREE.BoxGeometry(3, 1.1, 1.2), WOOD); counter.position.set(s * 50, 0.55, 9); scene.add(counter);
+  const awning = mesh(new THREE.BoxGeometry(3.4, 0.15, 1.8), color); awning.position.set(s * 50, 2.6, 9); awning.rotation.x = 0.2; scene.add(awning);
+  for (const px of [-1.5, 1.5]) { const p = mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.1, 5), WOOD_DARK); p.position.set(s * 50 + px, 1.5, 9.6); scene.add(p); }
+  const spawn = mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.12, 12), color); spawn.position.set(s * 50, 0.06, -9); scene.add(spawn);
+  const pad = mesh(new THREE.CylinderGeometry(1.2, 1.3, 0.3, 10), 0x22c55e); pad.position.set(s * 40, 0.15, 12); scene.add(pad);
+  for (let i = 0; i < 3; i++) coin(s * (44 + (rand() - .5) * 3), 0.05, (rand() - .5) * 3);
+}
+
+// Center: rare item pedestal with glow, center generator, coins.
+const rarePed = mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.8, 8), STONE); rarePed.position.set(0, 2.4, -4); scene.add(rarePed);
+const bowling = mesh(new THREE.IcosahedronGeometry(0.55, 1), 0x7e22ce); bowling.position.set(0, 3.4, -4); scene.add(bowling);
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 14, 12, 1, true),
+  new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
+beam.position.set(0, 9.5, -4); beam.userData.outlineParameters = { visible: false }; scene.add(beam);
+const cgen = mesh(new THREE.CylinderGeometry(0.7, 0.9, 1.8, 6), STONE); cgen.position.set(0, 2.9, 4); scene.add(cgen);
+const cgem = mesh(new THREE.OctahedronGeometry(0.55), GOLD, TOON ? {} : { emissive: 0x806000 }); cgem.position.set(0, 4.3, 4); scene.add(cgem);
+for (let i = 0; i < 7; i++) coin((rand() - .5) * 6, 2.05, 4 + (rand() - .5) * 5);
+
+// Defenses on the orange side: stone wall, planks, trampoline, crates.
+const wall = mesh(jitter(new THREE.BoxGeometry(4, 2.5, 0.7, 4, 3, 1), 0.12), STONE); wall.position.set(53, 1.25, -4.5); scene.add(wall);
+for (let i = 0; i < 4; i++) { const p = mesh(new THREE.BoxGeometry(0.25, 1, 2.2), WOOD); p.position.set(51 + i * 0.05, 0.5, -9 - i * 2.3); p.rotation.y = (rand() - .5) * 0.2; scene.add(p); }
+const tramp = mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.35, 12), 0x1f2937); tramp.position.set(47, 0.18, 6); scene.add(tramp);
+const trampRing = mesh(new THREE.TorusGeometry(1.1, 0.12, 6, 14), ORANGE); trampRing.rotation.x = Math.PI / 2; trampRing.position.set(47, 0.38, 6); scene.add(trampRing);
+// Planks wedged against the orange pedestal.
+const wedge = mesh(new THREE.BoxGeometry(0.2, 1.6, 1.4), WOOD); wedge.position.set(60.2, 0.6, 0); wedge.rotation.z = 0.5; scene.add(wedge);
+for (const [x, z, y] of [[46, -6, 0.4], [-47, 5, 0.4], [-46, 6.3, 0.4], [-46.4, 5.6, 1.2], [3, -1, 2.4], [24, 1, 0.4]]) {
+  const c = crate(); c.position.set(x, y, z); c.rotation.y = rand(); scene.add(c);
+}
+
+// Players: blue team attacking orange, orange defending, a scuffle at the center.
+player(BLUE, 54.8, 2.2, -Math.PI / 2 - 0.4, 'mallet', -0.15);
+player(BLUE, 51.5, -3.2, -Math.PI / 2 + 0.5, 'crate');
+player(ORANGE, 55.5, -1.6, Math.PI / 2 + 0.9, null, 0.1);
+player(ORANGE, -3.5, 1.2, -1.9, 'mallet', 0, 2);
+player(BLUE, -6.5, -0.8, 1.4, null, 0.5, 2);
+player(BLUE, -8.5, 2.5, 1.9, 'crate', 0, 2);
+player(ORANGE, -30, 0, 1.6, 'crate');
+
+// Clouds below and around the islands.
+function cloud(x, y, z, s) {
+  const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+  for (let i = 0; i < 6; i++) {
+    const p = new THREE.Mesh(new THREE.IcosahedronGeometry(s * (0.6 + rand() * 0.6), 0), mat(0xffffff, TOON ? {} : { roughness: 1, emissive: 0x8090a0 }));
+    p.position.set((rand() - .5) * s * 3, (rand() - .5) * s * 0.6, (rand() - .5) * s * 1.5); g.add(p);
+  }
+}
+for (let i = 0; i < 30; i++) cloud((rand() - .5) * 360, -45 - rand() * 30, -40 - rand() * 200, 5 + rand() * 7);
+for (let i = 0; i < 8; i++) cloud((rand() - .5) * 360, 25 + rand() * 25, -120 - rand() * 100, 6 + rand() * 6);
+
+// ---------- Cameras ----------
+const camera = new THREE.PerspectiveCamera(VIEW === 'wide' ? 40 : 70, innerWidth / innerHeight, 0.1, 1500);
+if (VIEW === 'wide') { camera.position.set(-10, 48, 92); camera.lookAt(0, -4, 0); }
+else if (VIEW === 'center') { camera.position.set(-15.5, 4.4, 5.5); camera.lookAt(-2, 3.2, -0.5); }
+else { camera.position.set(49.5, 2.4, 3.2); camera.lookAt(58, 3.8, -0.3); }
+
+if (VIEW !== 'wide') { // first-person hands holding the mallet
+  scene.add(camera);
+  const fp = new THREE.Group(); fp.position.set(0.62, -0.5, -1.05); fp.rotation.set(0.2, -0.35, 0.75); fp.scale.setScalar(0.62); camera.add(fp);
+  const handle = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.9, 6), WOOD_DARK); fp.add(handle);
+  const hd = mesh(new THREE.BoxGeometry(0.42, 0.26, 0.26), 0x6b7280); hd.position.y = 0.48; fp.add(hd);
+  const hand = mesh(new THREE.IcosahedronGeometry(0.09, 1), BLUE); hand.position.y = -0.2; fp.add(hand);
+}
+
+function render() { (effect || renderer).render(scene, camera); }
+render();
+window.__ready = true;
+</script>
+</body>
+</html>

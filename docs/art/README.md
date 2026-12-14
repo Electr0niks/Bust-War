@@ -1,0 +1,14 @@
+# Aperçus de la direction artistique
+
+Maquettes 3D faites avec des formes simples (three.js), pour juger du style avant Unity. Ce ne sont **pas**
+les graphismes finaux : les modèles définitifs viendront de packs gratuits (Kenney, Quaternius, KayKit) et de
+Blender, avec les mêmes couleurs et la même ambiance.
+
+| Vue | Style A : low poly en aplats | Style B : cel-shading avec contours |
+| --- | --- | --- |
+| Vue d'ensemble | ![](wide_flat.png) | ![](wide_toon.png) |
+| Attaque du buste orange (vue joueur) | ![](bust_flat.png) | ![](bust_toon.png) |
+| Arrivée au centre | ![](center_flat.png) | ![](center_toon.png) |
+
+Régénérer les images : `cd tools/style_preview && npm install`, servir le dossier (`python3 -m http.server`),
+puis ouvrir `index.html?view=wide|bust|center&style=flat|toon` dans un navigateur.

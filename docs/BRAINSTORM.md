@@ -16,7 +16,7 @@ Règle : une idée rejetée ne doit pas être reproposée. Une idée validée do
 - Mousse expansive (plateforme temporaire 20 s, n'importe où)
 - Lance-filet
 - Gant de gravité
-- Bélier à deux
+- Bélier à deux (+10° sur le buste ; retiré du lancement en GDD v1.1)
 
 **Défensifs**
 - Bouclier portable (parade qui renvoie les projectiles)
@@ -42,13 +42,29 @@ Règle : une idée rejetée ne doit pas être reproposée. Une idée validée do
 ### Questions encore ouvertes (GDD section 17)
 
 - Bac à sable servant de tutoriel (buste d'entraînement, défis courts)
-- Progression par expérience débloquant les skins
+- Progression par expérience débloquant les skins (retirée du jalon M5 en GDD v1.1)
 - Bouton « Revanche » en fin de partie
 - Écran de fin avec titres humoristiques
 
 ## Idées validées
 
-_(vide pour l'instant)_
+Toutes reportées dans le GDD v1.1 (14/12/2026).
+
+**Choisies par l'utilisateur**
+- Tout s'empile dans l'inventaire, sauf les armes (batte, maillet, arc, bombe).
+- On peut construire autour du buste adverse, y compris pour l'emmurer.
+
+**Recommandations de Claude, acceptées en bloc par l'utilisateur (à revoir si besoin)**
+- Inclinaison du buste en vecteur (toutes directions) ; victoire dès 35° atteints.
+- Pousser le buste ne fait que le redresser (−3°/s, n'importe quelle équipe) ; main nue sans effet.
+- Cale de planches : ×0,5 sur l'inclinaison dans sa direction, non cumulable.
+- Filet de sécurité : consommé à 35°, l'inclinaison revient à 20°.
+- Montée en tension à 15 min, mort subite à 25 min ; l'effritement supprime le socle renforcé et le redressement automatique.
+- 4 planches de départ par joueur (au lieu de 8 par équipe).
+- Flèches empilées dans leur propre emplacement, vendues par 5 (5 or).
+- Plateforme 3 or, rampe 4 or ; limite de pile à 99.
+- Générateur de base amélioré : 1 pièce toutes les 2 s ; pièces au premier qui les ramasse.
+- Bélier à deux, skins et progression sortis du lancement ; bac à sable gardé en M5 comme outil de test.
 
 ## Idées rejetées (ne pas reproposer)
 

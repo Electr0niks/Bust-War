@@ -78,6 +78,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
     <div class="toggles">
       <label><input type="checkbox" id="fovKick"> Champ de vision élargi au sprint</label>
       <label><input type="checkbox" id="landDip"> Petit tassement de la caméra à l'atterrissage</label>
+      <label><input type="checkbox" id="autoSprint"> Sprint automatique : on sprinte vers l'avant sans tenir Maj (Maj fait marcher)</label>
+      <label><input type="checkbox" id="showKeys"> Afficher les touches appuyées (pour vérifier le clavier)</label>
       <label><input type="checkbox" id="sounds"> Sons (pas, saut, atterrissage, coups)</label>
       <label><input type="checkbox" id="slide"> Glissade : C pendant un sprint (idée à valider)</label>
     </div>
@@ -117,7 +119,7 @@ const PRESETS = {
   airy: { name: 'Aérien', sub: 'Sauts amples, beaucoup de contrôle', walkSpeed: 5.8, sprintSpeed: 8.5, accelTimeSec: 0.16, stopTimeSec: 0.12, airControl: 0.9, jumpHeightM: 1.4, gravity: 20, fallMultiplier: 1.5, coyoteTimeSec: 0.15, jumpBufferSec: 0.15, crouchSpeed: 2.5, smoothness: 0.85, headBob: 0.45, weaponBob: 0.8, strafeTiltDeg: 1.2, sounds: true, slide: true },
 };
 const strip = ({ name, sub, ...v }) => v;
-const S = { ...strip(PRESETS.alive), mouseSens: 1, fov: 90, fovKick: true, landDip: true };
+const S = { ...strip(PRESETS.alive), mouseSens: 1, fov: 90, fovKick: true, landDip: true, autoSprint: false, showKeys: true };
 let presetOn = 'alive';
 try { const saved = JSON.parse(localStorage.getItem('bw-move-lab2') || 'null'); if (saved) { Object.assign(S, saved.s); presetOn = saved.p || null; } } catch (e) { }
 const save = () => { try { localStorage.setItem('bw-move-lab2', JSON.stringify({ s: S, p: presetOn })); } catch (e) { } };
@@ -129,7 +131,7 @@ function renderPanel() {
   $('sliders').innerHTML = PARAMS.map(([k, label, min, max, step]) =>
     `<div class="row"><label for="s-${k}">${label}</label><output id="o-${k}">${S[k]}</output>
      <input type="range" id="s-${k}" min="${min}" max="${max}" step="${step}" value="${S[k]}"></div>`).join('');
-  $('fovKick').checked = S.fovKick; $('landDip').checked = S.landDip; $('sounds').checked = S.sounds; $('slide').checked = S.slide;
+  $('fovKick').checked = S.fovKick; $('landDip').checked = S.landDip; $('sounds').checked = S.sounds; $('autoSprint').checked = S.autoSprint; $('showKeys').checked = S.showKeys; $('slide').checked = S.slide;
 }
 renderPanel();
 $('presets').addEventListener('click', (e) => {
@@ -143,11 +145,13 @@ $('sliders').addEventListener('input', (e) => {
 $('fovKick').addEventListener('change', (e) => { S.fovKick = e.target.checked; save(); });
 $('landDip').addEventListener('change', (e) => { S.landDip = e.target.checked; save(); });
 $('sounds').addEventListener('change', (e) => { S.sounds = e.target.checked; save(); });
+$('autoSprint').addEventListener('change', (e) => { S.autoSprint = e.target.checked; save(); });
+$('showKeys').addEventListener('change', (e) => { S.showKeys = e.target.checked; save(); });
 $('slide').addEventListener('change', (e) => { S.slide = e.target.checked; save(); });
 $('reset').addEventListener('click', () => { presetOn = 'alive'; Object.assign(S, strip(PRESETS.alive), { mouseSens: 1, fov: 90 }); save(); renderPanel(); });
 $('copy').addEventListener('click', async () => {
   const out = {}; for (const [k] of PARAMS) out[k] = S[k];
-  out.fovKickOnSprint = S.fovKick; out.landingDip = S.landDip; out.sounds = S.sounds; out.slide = S.slide;
+  out.fovKickOnSprint = S.fovKick; out.landingDip = S.landDip; out.sounds = S.sounds; out.slide = S.slide; out.autoSprint = S.autoSprint;
   const text = JSON.stringify(out, null, 2);
   try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Réglages copiés : colle-les dans la conversation.'; }
   catch (err) { $('copied').textContent = 'Copie refusée par le navigateur. Réglages : ' + text.replace(/\s+/g, ' '); }
@@ -294,7 +298,8 @@ function step(dt) {
   // Crouch: stand up only if there is room.
   const wantCrouch = keys.has('KeyC') || keys.has('ControlLeft') || P.slideT > 0;
   if (wantCrouch) P.crouch = true; else if (P.crouch && !overlaps(P.pos.x, P.pos.y, P.pos.z, STAND_H)) P.crouch = false;
-  const sprint = keys.has('ShiftLeft') && fwd > 0 && !P.crouch;
+  const sprintKey = keys.has('ShiftLeft') || keys.has('ShiftRight');
+  const sprint = (S.autoSprint ? !sprintKey : sprintKey) && fwd > 0 && !P.crouch;
   P.sprinting = sprint;
   const speed = P.crouch ? S.crouchSpeed : sprint ? S.sprintSpeed : S.walkSpeed;
   const sin = Math.sin(P.yaw), cos = Math.cos(P.yaw);
@@ -458,7 +463,7 @@ document.addEventListener('mousemove', (e) => {
 });
 addEventListener('keydown', (e) => {
   if (!locked) return;
-  if (['Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyC', 'ShiftLeft', 'ControlLeft'].includes(e.code)) e.preventDefault();
+  if (['Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyC', 'ShiftLeft', 'ShiftRight', 'ControlLeft'].includes(e.code)) e.preventDefault();
   if (e.code === 'Space' && !e.repeat) P.jumpPressedAt = time;
   if (e.code === 'KeyR') respawn(true);
   if ((e.code === 'KeyC' || e.code === 'ControlLeft') && !e.repeat && S.slide && P.grounded && P.sprinting && Math.hypot(P.vel.x, P.vel.z) > S.walkSpeed + 0.5) {
@@ -491,7 +496,9 @@ function frame(now) {
   bat.rotation.x = -0.5 - Math.sin(P.swing * Math.PI) * 1.3; bat.rotation.z = -0.35 + Math.sin(P.swing * Math.PI) * 0.6;
   for (const d of DUMMIES) d.g.position.copy(d.pos);
   const sp = Math.hypot(P.vel.x, P.vel.z);
-  $('stats').innerHTML = `Vitesse <b>${sp.toFixed(1)}</b> m/s${P.crouch ? ' · <b>accroupi</b>' : ''}${best ? ` · record <b>${best.toFixed(2)} s</b>` : ''}`;
+  const KN = { KeyW: 'Z', KeyA: 'Q', KeyS: 'S', KeyD: 'D', Space: 'Espace', ShiftLeft: 'Maj', ShiftRight: 'Maj', KeyC: 'C', ControlLeft: 'Ctrl' };
+  const kl = S.showKeys ? [...keys].map((k) => KN[k] || k.replace('Key', '')).join(' + ') : '';
+  $('stats').innerHTML = `Vitesse <b>${sp.toFixed(1)}</b> m/s${P.sprinting ? ' · <b>sprint</b>' : ''}${P.crouch ? ' · <b>accroupi</b>' : ''}${best ? ` · record <b>${best.toFixed(2)} s</b>` : ''}${kl ? `<br>Touches : ${kl}` : ''}`;
   $('timer').textContent = runStart !== null ? (time - runStart).toFixed(2) + ' s' : runTime !== null ? runTime.toFixed(2) + ' s' : '';
   effect.render(scene, camera);
   requestAnimationFrame(frame);

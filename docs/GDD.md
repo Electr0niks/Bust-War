@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.9 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.10 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -152,7 +152,7 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 ## 7. Objets et apparitions
 
 - Objets courants (caisse, brique, planche, flèches, ventilateur) : achetés à la boutique de sa base.
-- Objets rares : apparaissent seulement au centre, environ toutes les 90 s (60 s en montée en tension), annoncés à l'écran. Chaque apparition tire au hasard un objet de la liste ci-dessous. Ce sont des armes : ils ne s'empilent pas et ne s'achètent pas.
+- Objets rares : apparaissent seulement au centre, environ toutes les 90 s (60 s en montée en tension), annoncés à l'écran. Chaque apparition tire au hasard un objet de la liste ci-dessous. Le compte à rebours ne tourne que lorsque le piédestal est vide : les objets ne s'accumulent pas si personne ne vient les prendre. Ce sont des armes : ils ne s'empilent pas et ne s'achètent pas.
 
 | Objet rare | Utilisation | Effet |
 | --- | --- | --- |
@@ -215,6 +215,7 @@ Règles :
 
 - **Contournement** : l'aperçu de pose s'accroche à n'importe quelle surface, y compris aux constructions adverses. On peut donc poser une rampe contre un mur ennemi, une plateforme sur un sol glissant ou une planche sur un trampoline. Le saut (1,2 m) franchit une planche (1 m) mais pas un mur en pierre (2,5 m). Le joueur monte seul les petites marches (jusqu'à 0,5 m).
 - Une pièce détruite libère sa place dans la limite de 150 pièces de l'équipe. Elle n'est pas remboursée.
+- On peut aussi casser les pièces de sa propre équipe (pour se frayer un passage ou reconstruire autrement).
 - Les défenses et pièces achetées vont dans l'inventaire (empilées par type) et se posent depuis la barre.
 - Construction possible à tout moment et **partout sur la carte** : ponts vers la base adverse, tours au centre, rampes pour atteindre le buste ennemi, **murs autour du buste adverse** (tactique voulue : elle se contre au maillet ou à la bombe).
 - Trois garde-fous seulement : pas de construction à moins de 3 m d'un point de réapparition ou d'une boutique ; hauteur maximale de 12 m au-dessus des îles ; 150 pièces posées au maximum par équipe (performances réseau).
@@ -419,6 +420,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.10 (14/12/2026)** : objets rares qui ne s'accumulent pas sur le piédestal ; on peut casser ses propres pièces ; nombre de titres de fin de partie dans la configuration.
 - **v1.9 (14/12/2026)** : une seule route fixe (base, pont, centre, pont, base) au lieu de trois ; les contournements se construisent ; tremplins gardés ; pas de construction hors de sa base pendant la préparation.
 - **v1.8 (14/12/2026)** : prédiction côté client des déplacements (section 12) ; recherches techniques dans `docs/TECH.md`.
 - **v1.7 (14/12/2026)** : sensations de déplacement (section 4) : très fluide, accélération quasi immédiate, contrôle en l'air, saut tolérant ; vitesses relevées (marche 6 m/s, sprint 9 m/s) ; chemins reliés entre eux et tremplins de base vers le centre (section 10).

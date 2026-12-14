@@ -57,9 +57,7 @@ Retenus pour le lancement : voir « Idées validées » (GDD v1.3).
 
 ### Questions encore ouvertes (GDD section 17)
 
-- Bac à sable servant de tutoriel (buste d'entraînement, défis courts)
 - Progression par expérience débloquant les skins (retirée du jalon M5 en GDD v1.1)
-- Bouton « Revanche » en fin de partie
 
 ## Idées validées
 
@@ -100,6 +98,11 @@ Toutes reportées dans le GDD v1.1 (14/12/2026).
   « Agent de voyage », « Kiné de Bustus »…). Pas de replay maison en dehors du ralenti sur la chute.
 - Titre « Bust Wars » gardé : libre sur Steam, malgré deux jeux voisins (Bust Buddies, Clash of Busts).
 
+**GDD v1.5 (choix laissés à Claude)**
+- Bouton Revanche en fin de partie, avec option « équipes mélangées ».
+- Bac à sable accessible aux joueurs (« Entraînement ») avec un Bustus qui se relève ; astuces de chargement
+  au lieu d'un tutoriel.
+
 ## Idées rejetées (ne pas reproposer)
 
 - Thème chantier
@@ -113,4 +116,5 @@ Toutes reportées dans le GDD v1.1 (14/12/2026).
 - Construction limitée à sa base
 - Moteur Unreal
 - Noms déjà pris : Wobble Wars, Topple, Knockoff, Plinth, Bust Buddies, Clash of Busts, tout nom contenant « Bed »
+- Tutoriel guidé et défis courts (remplacés par l'Entraînement libre et les astuces)
 - Caméra du tueur et replay des dernières secondes au lancement (remplacés par les marqueurs Steam)

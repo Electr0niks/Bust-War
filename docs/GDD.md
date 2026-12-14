@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.4 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.5 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -52,6 +52,13 @@ Bust Wars est un party game multijoueur compétitif en **première personne**, e
 4. **Mort subite (à 25 min)** : les socles s'effritent, c'est-à-dire que le socle renforcé perd son effet, que les bustes ne se redressent plus seuls, et que l'inclinaison infligée compte double, jusqu'à ce qu'un buste tombe.
 
 Fin de partie : replay au ralenti de la chute du buste (3 s), puis écran de résultats avec les titres de fin de partie (section 11.2).
+
+Après les résultats, l'hôte choisit entre :
+- **Revanche** : nouvelle partie tout de suite, même lobby, mêmes équipes ;
+- **Revanche, équipes mélangées** : même lobby, équipes tirées au hasard ;
+- **Retour au lobby**.
+
+Les autres joueurs voient le choix de l'hôte et peuvent quitter à tout moment.
 
 ## 4. Joueur
 
@@ -316,11 +323,13 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
 **M5. Partie complète**
 - Phases (préparation, milieu, montée en tension, mort subite), conditions de victoire, replay de la chute, écran de résultats.
 - Formats 1v1, 2v2, 3v3. Titres de fin de partie (section 11.2).
-- Bac à sable : la carte sans chrono ni adversaire, tout gratuit, pour tester armes et constructions librement (outil de test, pas un tutoriel).
+- Bac à sable : la carte sans chrono ni adversaire, tout gratuit, avec un Bustus d'entraînement qui se relève tout seul après sa chute. C'est d'abord un outil de test, mais il est aussi accessible aux joueurs depuis le menu, seul ou entre amis, sous le nom « Entraînement ». Ce n'est pas un tutoriel : pas de consignes, pas de défis.
+- Bouton Revanche en fin de partie (section 3).
 
 **M6. Finitions et sortie**
 - Effets, sons, menus, réglages (sensibilité, touches, réduction des effets de caméra), page Steam, build de sortie.
 - Marqueurs de l'enregistrement de jeu Steam (section 11.2).
+- Astuces courtes sur l'écran de chargement et pendant la préparation (par exemple « La pioche casse les murs 3 fois plus vite que le maillet »), pour apprendre le jeu sans tutoriel.
 - Bustus complet : modèle final, expressions, réactions et sons (section 11.1). Jusque-là, un buste gris simple suffit.
 
 ## 14. Hors périmètre (ne pas implémenter sans demande)
@@ -383,10 +392,15 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 17. Questions encore ouvertes
 
-- Idées proposées, pas encore validées : bac à sable servant de tutoriel (buste d'entraînement, défis courts), progression par expérience débloquant les skins (retirée du jalon M5 en v1.1), bouton « Revanche » en fin de partie.
+- Idées proposées, pas encore validées : progression par expérience débloquant les skins (retirée du jalon M5 en v1.1).
+- Points d'équilibrage à surveiller en test (calculés par `tools/balance_check.py`) :
+  - un buste non défendu tombe en environ 6 s de maillet (3 coups en mort subite) : les défenses de la préparation doivent suffire à éviter les parties pliées en 3 minutes ;
+  - le générateur central produit plus d'or (60 or/min) que les quatre joueurs de 2v2 réunis (40 or/min) : l'équipe qui tient le centre risque de prendre une avance impossible à rattraper ;
+  - environ 41 objets rares apparaissent avant la mort subite, dont une dizaine de bombes : « rare » est peut-être trop fréquent.
 
 ## 18. Historique des versions
 
+- **v1.5 (14/12/2026)** : bouton Revanche (mêmes équipes ou équipes mélangées) ; bac à sable ouvert aux joueurs sous le nom « Entraînement », sans tutoriel ; astuces de chargement ; points d'équilibrage à surveiller (section 17).
 - **v1.4 (14/12/2026)** : moments à clipper (section 11.2) : marqueurs de l'enregistrement de jeu Steam et titres de fin de partie ; caméra du tueur et replay des dernières secondes hors périmètre ; titre « Bust Wars » gardé après vérification sur Steam.
 - **v1.3 (14/12/2026)** : objets rares du lancement (bombe, boule de bowling, aimant, boule d'échange) ; identité du buste : Bustus, mascotte expressive qui réagit à son inclinaison (section 11.1).
 - **v1.2 (14/12/2026)** : tout se détruit (points de résistance par pièce, dégâts aux constructions par arme) et tout se contourne (pose par-dessus les constructions adverses, hauteurs franchissables) ; nouvelle arme : la pioche ; cloche de verre qui bloque toute inclinaison ; tir allié qui pousse sans blesser ; 2 s d'invulnérabilité à la réapparition ; générateur de base proportionnel à la taille de l'équipe.

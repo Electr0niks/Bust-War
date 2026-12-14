@@ -24,6 +24,8 @@ Unity le lit au démarrage avec `JsonUtility` ; la logique pure ne reçoit que l
 
 ## Préparation (une fois, sur ton PC)
 
+Guide détaillé, pas à pas : `docs/INSTALL_UNITY.md`.
+
 1. Installer Unity Hub, puis **Unity 6** (dernière version LTS), avec le module Windows Build Support.
 2. Créer le projet dans `unity/` avec le modèle **Universal 3D** (URP).
 3. Activer le **nouveau système d'entrées** (Input System) quand Unity le propose.
@@ -42,7 +44,7 @@ simple pour chaque action, et aucune erreur dans la console.
 | --- | --- | --- | --- |
 | 1 | Chargement de la config | `Config/BalanceLoader` | La console affiche « Balance loaded », une valeur modifiée dans le JSON est prise en compte au lancement |
 | 2 | Arène grise | (scène `Arena_Greybox`) | Les îles, ponts et tremplins de `docs/MAP.md` en cubes gris, tomber sous la carte remet le joueur au départ |
-| 3 | Contrôleur première personne | `Player/PlayerMotor`, `Player/PlayerLook`, `Player/PlayerInputReader` | Marcher (ZQSD), sprinter, sauter 1,2 m, monter une marche de 0,5 m, ne pas franchir 2,5 m. **Fluidité** (GDD section 4) : départ et arrêt quasi immédiats, contrôle en l'air, saut tolérant au bord et à l'atterrissage, aucun effet lourd. C'est l'étape la plus importante à régler à la main |
+| 3 | Contrôleur première personne | `Player/PlayerMotor`, `Player/PlayerLook`, `Player/PlayerInputReader` | Marcher (ZQSD), sprinter, sauter 1,2 m, monter une marche de 0,5 m, ne pas franchir 2,5 m. **Fluidité** (GDD section 4) : départ et arrêt quasi immédiats, contrôle en l'air, saut tolérant au bord et à l'atterrissage, aucun effet lourd. C'est l'étape la plus importante à régler à la main. **Déjà écrit** : règles dans `Core/Player/MovementModel` (testées), scripts Unity + `Player/CameraFeel`, scène générée par le menu **Bust Wars > Create Movement Test Scene**. Réglages de départ issus de `tools/movement_lab/` |
 | 3b | Tremplins | `Player/LaunchPad` | Le tremplin envoie au centre en environ 2 s, l'arrivée est lisible |
 | 4 | Objets physiques | `Inventory/WorldItem` (caisse, planche) | 50 caisses posées : 60 images/s, les caisses immobiles se mettent en veille |
 | 5 | Inventaire | `Inventory/PlayerInventory` (appelle `Core.Inventory`), `UI/HotbarView` | Ramasser (E), changer d'emplacement (1-5, molette), empiler, lâcher (G) un exemplaire |

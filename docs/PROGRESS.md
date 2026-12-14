@@ -3,14 +3,20 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.13), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.19), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
   `docs/TECH.md` (réseau, Steam, assets), `docs/QUALITY.md` (charte qualité), `docs/AUDIO_VFX.md` (sons et effets
   de chaque action), `docs/UI.md` + `docs/hud_mockup.svg` (interface).
 - Règles du jeu écrites en C# sans Unity dans `unity/Assets/_Project/Scripts/Core/` : inclinaison du buste,
   inventaire, boutique, phases de partie, générateurs d'or, configuration (M1), et en avance sur M3 à M5 :
   PV, régénération, mort, réapparition, invulnérabilité, résistance des constructions, règles de pose,
-  objets rares, titres de fin de partie, traduction. 73 tests passent (`tests/`).
+  objets rares, titres de fin de partie, traduction, résolution des coups (tête, élan) et modèle de déplacement
+  (`Core/Player/MovementModel`). 93 tests passent (`tests/`).
+- Scripts Unity du M1 écrits (assembly `BustWars.Game`) : `Config/BalanceLoader`, `Player/PlayerInputReader`,
+  `PlayerLook`, `PlayerMotor`, `CameraFeel`, et l'outil d'éditeur **Bust Wars > Create Movement Test Scene**.
+  Compilation vérifiée hors Unity (assemblies de référence Unity) ; **pas encore lancés dans Unity**.
+- Terrain d'essai des déplacements dans le navigateur : `tools/movement_lab/`.
+- Maquettes de la direction artistique : `tools/style_preview/`, images dans `docs/art/`.
 - `unity/Assets/_Project/Config/balance.json` : fichier d'équilibrage unique.
 - `unity/Assets/_Project/Localization/` : textes du jeu en français et en anglais (111 clés).
 - Outils : `tools/balance_check.py` (calculs d'équilibrage), `tools/map_svg.py` (schéma de la carte),
@@ -24,12 +30,14 @@ M1 démarrera une fois Unity 6 installé et les points flous du GDD tranchés.
 
 ## Prochaine tâche
 
-Installer Unity 6 et créer le projet dans `unity/` (étapes « Préparation » de `docs/M1_PLAN.md`), vérifier
-que les scripts de `Core` compilent dans Unity, puis dérouler les étapes du M1.
+Sur ton PC : suivre `docs/INSTALL_UNITY.md` (installer Unity 6, créer le projet dans `unity/`, générer la scène de
+test, jouer). Puis régler les déplacements à la main dans Unity (étape 3 du M1) et dérouler les autres étapes.
 À confirmer en test : les 3 corrections d'équilibrage de la v1.6 (section 17 du GDD).
+En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTORM.md`).
 
 ## Décisions récentes
 
+- 14/12/2026 : M1 lancé côté code : modèle de déplacement en C# pur (93 tests), scripts Unity du joueur et scène de test générée automatiquement ; guide `docs/INSTALL_UNITY.md`.
 - 14/12/2026 : GDD v1.19. Déplacements « Vivant » (souples, légère inertie, caméra et arme vivantes, sons) repris dans `balance.json` ; la glissade reste à valider.
 - 14/12/2026 : terrain d'essai des déplacements jouable dans le navigateur (`tools/movement_lab/`), pour régler la fluidité avant Unity ; gravité 22 m/s² et chute ×1,2 ajoutées à `balance.json`.
 - 14/12/2026 : GDD v1.18. S'accroupir, coup à la tête, élan, pas d'avantage en sautant ; règles codées dans `Core/Combat/HitResolver.cs` (79 tests au vert).
@@ -82,3 +90,11 @@ Aucun (pas encore de code).
 - Charte qualité (`docs/QUALITY.md`), critères de qualité par jalon, journal des tests (`docs/PLAYTESTS.md`), tests automatiques sur GitHub.
 - Liste des sons et effets de chaque action, spécification de l'interface et maquette de l'écran de jeu.
 - Traduction français / anglais : tables de textes, système de traduction et tests (73 tests au total).
+
+### 14/12/2026 (suite) : direction artistique, sensations et début du M1
+- Maquettes 3D du style « petit empire de Bustus » (cel-shading), du ciel par phase et des personnages légionnaires (`docs/art/`).
+- Construction sans friction, jeu de skill (accroupi, tête ×1,5, élan) : GDD v1.14 à v1.18.
+- Terrain d'essai des déplacements dans le navigateur, réglé avec l'utilisateur jusqu'au préréglage « Vivant » (GDD v1.19).
+- Modèle de déplacement en C# pur (`Core/Player/MovementModel`), 93 tests.
+- Scripts Unity du joueur, outil qui génère la scène de test, guide `docs/INSTALL_UNITY.md`. Compilation vérifiée
+  hors Unity ; reste à les lancer dans Unity.

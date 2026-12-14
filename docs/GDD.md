@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.2 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.3 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -101,6 +101,7 @@ Fin de partie : replay au ralenti de la chute du buste (3 s), puis écran de ré
 | Coup de maillet en haut du buste | +7° |
 | Coup de maillet à la base | +4° |
 | Bombe à moins de 2 m | +12°, dans le sens opposé à la bombe |
+| Boule de bowling qui percute le buste | +6° |
 | Caisse lancée, brique lancée ou coup de batte | +2° |
 | Coup à main nue ou de pioche, flèche | 0° |
 | Joueur qui pousse (n'importe quelle équipe) | −3° par seconde (réduction uniquement) |
@@ -130,7 +131,14 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 ## 7. Objets et apparitions
 
 - Objets courants (caisse, brique, planche, flèches, ventilateur) : achetés à la boutique de sa base.
-- Objets rares (bombe) : apparaissent seulement au centre, environ toutes les 45 s (25 s en montée en tension), annoncés à l'écran.
+- Objets rares : apparaissent seulement au centre, environ toutes les 45 s (25 s en montée en tension), annoncés à l'écran. Chaque apparition tire au hasard un objet de la liste ci-dessous. Ce sont des armes : ils ne s'empilent pas et ne s'achètent pas.
+
+| Objet rare | Utilisation | Effet |
+| --- | --- | --- |
+| Bombe à retardement | Lancée ou posée | Voir section 6 |
+| Boule de bowling géante | Clic gauche : on la fait rouler devant soi | 20 dégâts et forte projection (8 m) sur chaque joueur touché, 10 dégâts aux constructions (casse les planches), +6° sur le buste percuté. Pas de sprint en la portant. Elle disparaît en tombant dans le vide ou au bout de 10 s d'arrêt. |
+| Aimant géant | Clic gauche : activation, usage unique | Pendant 5 s, attire vers le porteur tous les objets libres à moins de 10 m (pièces d'or, caisses, briques, armes au sol). Sert à voler l'or d'un générateur adverse ou à ramasser l'inventaire d'un mort. N'attire ni les joueurs ni les constructions. |
+| Boule d'échange | Lancée (trajectoire courbe) | Le premier joueur touché échange sa place avec le lanceur, adversaire ou coéquipier. Sans joueur touché, elle se perd. Portée maximale de 30 m. |
 - Ventilateur : posé, pousse en continu objets et joueurs en face de lui.
 
 ## 8. Économie
@@ -207,10 +215,41 @@ Règles :
 - Pas de thème : arène stylisée low poly, formes simples, couleurs franches, peu de textures, îles flottantes dans le ciel.
 - Équipes : **bleu contre orange**. Tout ce qui appartient à une équipe (personnages, défenses, projectiles) porte sa couleur.
 - Personnages : silhouettes simples et un peu ridicules.
-- Buste : buste géant aux formes géométriques simples, reconnaissable de loin.
+- Buste : voir section 11.1.
 - Assets : packs gratuits (Kenney, Quaternius, KayKit, licence à vérifier) et modèles simples faits dans Blender. Éviter les assets générés par IA (déclaration obligatoire sur Steam).
 - Priorité visuelle aux **effets** : particules et léger tremblement d'écran à l'impact, traînées derrière les projectiles, ralenti sur la chute du buste, sons cartoon et cris exagérés en ragdoll.
 - Cel-shading possible plus tard (shader).
+
+### 11.1 Le buste : Bustus
+
+Le buste est la mascotte du jeu. C'est un **personnage**, pas un décor : il réagit à tout ce qui lui arrive, ce qui rend son état lisible d'un coup d'œil et crée des moments drôles à clipper.
+
+**Apparence**
+- Un buste « antique » de grand empereur imbu de lui-même, en low poly : énorme mâchoire carrée, nez démesuré, menton relevé, petits yeux hautains, couronne de lauriers, toge drapée sur les épaules. Environ 4 m de haut, sur une colonne-socle.
+- Le même modèle pour les deux équipes : marbre blanc, avec les lauriers, la toge et les yeux aux couleurs de l'équipe (**Bustus bleu** et **Bustus orange**). Même silhouette et mêmes zones de frappe des deux côtés : la **tête** est la zone « haut du buste » (+7° au maillet) et les **épaules** sont la zone « base » (+4°).
+- Il s'appelle **Bustus**. Le nom ne se traduit pas, ses cris sont en charabia : rien à localiser.
+
+**Expressions selon l'inclinaison** (tous les joueurs les voient, en plus de la jauge)
+
+| Inclinaison | Expression | Son |
+| --- | --- | --- |
+| 0 à 10° | Hautain, il suit des yeux l'adversaire le plus proche | Petit « hmpf » méprisant quand un adversaire approche |
+| 10 à 20° | Sourcils levés, inquiet | Marmonnements |
+| 20 à 30° | Paniqué, gouttes de sueur | Gémissements |
+| 30 à 35° | Terrifié, bouche grande ouverte | Cri d'alarme : prévient les défenseurs |
+| Chute | Long cri au ralenti, il se brise en quelques gros morceaux à l'impact | Cri, puis fracas |
+
+**Autres réactions**
+- Coup reçu : grimace d'une demi-seconde, « bonk » sonore, léger tremblement.
+- Redressé par un défenseur : soupir de soulagement.
+- Sous la cloche de verre : il a le nez écrasé contre la vitre.
+- Filet de sécurité déclenché : air incrédule, puis rire nerveux.
+- Mort subite : fissures sur le socle, il transpire en permanence.
+- Écran de résultats : le Bustus gagnant ricane, celui de l'équipe perdante est montré en morceaux.
+
+**Image du jeu** : les deux Bustus face à face, front contre front, servent de logo et de visuel principal pour la page Steam.
+
+**Implémentation** : les expressions sont quelques variantes de maillage ou de texture pour les yeux, les sourcils et la bouche, échangées selon l'inclinaison calculée par l'hôte. Aucune synchronisation en plus : chaque client déduit l'expression de l'inclinaison qu'il reçoit déjà.
 
 ## 12. Architecture technique
 
@@ -236,7 +275,7 @@ Règles :
 
 **M3. Combat et économie**
 - PV, régénération, mort et réapparition, inventaire au sol ou perdu.
-- Armes de la section 6 (pioche comprise), générateurs, or, boutique, tir allié sans dégâts, invulnérabilité de réapparition.
+- Armes de la section 6 (pioche comprise) et objets rares de la section 7, générateurs, or, boutique, tir allié sans dégâts, invulnérabilité de réapparition.
 
 **M4. Construction**
 - Pose libre des défenses et pièces de la section 9 partout sur la carte, avec les 3 garde-fous, synchronisée en réseau.
@@ -249,6 +288,7 @@ Règles :
 
 **M6. Finitions et sortie**
 - Effets, sons, menus, réglages (sensibilité, touches, réduction des effets de caméra), page Steam, build de sortie.
+- Bustus complet : modèle final, expressions, réactions et sons (section 11.1). Jusque-là, un buste gris simple suffit.
 
 ## 14. Hors périmètre (ne pas implémenter sans demande)
 
@@ -282,6 +322,12 @@ Règles :
     "crate":  { "damage": 15, "structureDamage": 2, "price": 2 },
     "bomb":   { "damage": 50, "radiusM": 4, "fuseSec": 3, "structureDamage": 60 }
   },
+  "rareItems": {
+    "pool": ["bomb", "bowlingBall", "magnet", "swapBall"],
+    "bowlingBall": { "damage": 20, "knockbackM": 8, "structureDamage": 10, "bustDeg": 6, "despawnIdleSec": 10 },
+    "magnet":      { "durationSec": 5, "radiusM": 10 },
+    "swapBall":    { "maxRangeM": 30 }
+  },
   "shop": { "planks4": 4, "arrows5": 5, "fan": 15, "stoneWall": 12, "teamDoor": 10, "slipperyFloor": 8, "trampoline": 15,
             "glassBell": 20, "safetyNet": 25, "platform": 3, "ramp": 4, "baseGenUpgrade": 30, "reinforcedPedestal": 40 },
   "building": { "maxPiecesPerTeam": 150, "maxHeightM": 12, "noBuildRadiusM": 3, "plankHeightM": 1, "stoneWallHeightM": 2.5 },
@@ -303,11 +349,12 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 17. Questions encore ouvertes
 
-- Objets rares en plus de la bombe : à choisir parmi les propositions de `docs/BRAINSTORM.md` (« Objets rares, propositions du 14/12/2026 »). Chaque apparition au centre tirerait un objet au hasard dans la liste retenue.
+- Fonctions pour faciliter les clips : caméra du tueur, replay des 10 dernières secondes, titres de fin de partie.
 - Idées proposées, pas encore validées : bac à sable servant de tutoriel (buste d'entraînement, défis courts), progression par expérience débloquant les skins (retirée du jalon M5 en v1.1), bouton « Revanche » en fin de partie, écran de fin avec titres humoristiques.
 
 ## 18. Historique des versions
 
+- **v1.3 (14/12/2026)** : objets rares du lancement (bombe, boule de bowling, aimant, boule d'échange) ; identité du buste : Bustus, mascotte expressive qui réagit à son inclinaison (section 11.1).
 - **v1.2 (14/12/2026)** : tout se détruit (points de résistance par pièce, dégâts aux constructions par arme) et tout se contourne (pose par-dessus les constructions adverses, hauteurs franchissables) ; nouvelle arme : la pioche ; cloche de verre qui bloque toute inclinaison ; tir allié qui pousse sans blesser ; 2 s d'invulnérabilité à la réapparition ; générateur de base proportionnel à la taille de l'équipe.
 - **v1.1 (14/12/2026)** : tout s'empile sauf les armes (flèches dans leur propre pile) ; 4 planches de départ par joueur ; inclinaison du buste en vecteur, victoire à 35° pile, pousser ne fait que redresser, main nue sans effet sur le buste ; règles des cales et du filet de sécurité ; montée en tension à 15 min et mort subite à 25 min (effritement défini) ; construction autour du buste adverse autorisée ; bélier, skins et progression sortis du lancement ; prix de la plateforme et de la rampe ; générateur amélioré et partage de l'or du générateur définis.
 - **v1.0 (14/12/2026)** : version initiale.

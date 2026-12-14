@@ -46,20 +46,34 @@
 
 ## Jalon en cours
 
-**M1 : prototype solo** (`docs/M1_PLAN.md`). Toutes les étapes (1 à 10) sont écrites et vérifiées par le CLI.
-Reste la **fin du M1** : test à la main, réglages, profileur, session de test notée dans `docs/PLAYTESTS.md`,
-validation humaine des 3 critères.
+**M2 : réseau 2v2** (GDD section 13). M1 validé par l'utilisateur le 14/12/2026.
+
+M2, étape 1 faite (réseau local, sans Steam) : FishNet 4.7.5 (paquet git figé), transport Tugboat.
+- `Network/ConnectionMenu` : « Héberger une partie » / « Rejoindre » + adresse (textes traduits) ;
+  lancement en ligne de commande `-bwhost` ou `-bwjoin 127.0.0.1` pour les tests.
+- Joueur = prefab réseau `Prefabs/Player.prefab` (NetworkObject + NetworkTransform piloté par son propriétaire),
+  apparition sur la base bleue puis orange (`PlayerSpawner`) ; `PlayerRigToggle` n'active caméra, commandes et
+  interface que pour le joueur local ; les autres voient une capsule avec visière.
+- Interface (barre, viseur, messages) liée au joueur local au moment où il apparaît (`Network/LocalPlayer`).
+- Vérifié : hôte dans l'éditeur + version Windows qui rejoint en 127.0.0.1 ; 2 joueurs, aucune erreur des deux
+  côtés ; client fermé brutalement retiré par l'hôte, la partie continue.
+- **Pas encore synchronisés** : objets, inventaire, mannequin, buste (chacun a les siens). Déplacements pilotés par
+  le propriétaire, sans contrôle de l'hôte ni prédiction.
 
 ## Prochaine tâche
 
-Toi : jouer `Arena_Greybox` (Play) avec la liste de `docs/PLAYTESTS.md` (session M1) : déplacements, tremplin,
-ramasser / lancer, mannequin, faire tomber le buste orange en chronométrant (critère 2), F5 pour les 50 caisses
-(critère 3). Noter ce qui est mou, trop fort, pas lisible : on règle dans `balance.json`.
+M2 étape 2 : l'hôte arbitre les objets (caisses, planches, briques en NetworkObject), l'inventaire (ramasser,
+lâcher, lancer par demande à l'hôte), le mannequin et le buste (inclinaison synchronisée, chute, victoire).
+Puis étape 3 : déplacements contrôlés par l'hôte avec prédiction (`MovementModel` est déjà déterministe) et 100 ms
+de latence simulée. Étape 4 : lobby Steam (FishySteamworks, App ID 480), invitations.
 Installer le SDK .NET 8 pour relancer `dotnet test` en local.
 À confirmer en test : les 3 corrections d'équilibrage de la v1.6 (section 17 du GDD).
 En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTORM.md`).
 
 ## Décisions récentes
+
+- 14/12/2026 : M1 validé (« c'est pas mal »). M2 avec FishNet + FishySteamworks ; tests d'abord en local (pas de 2e PC ni 2e compte Steam pour l'instant).
+- 14/12/2026 : M2 par étapes : joueurs pilotés par leur propriétaire d'abord, puis objets et buste arbitrés par l'hôte, puis prédiction, puis Steam.
 
 - 14/12/2026 : M1 sans assets : sons provisoires synthétisés par le code, effets en particules simples, interface uGUI générée par le code (vraie interface au M6).
 - 14/12/2026 : épaules du buste plus larges que le socle (3,6 × 3,4 m) pour pouvoir le pousser depuis le sol ; à revoir avec le modèle de Bustus.

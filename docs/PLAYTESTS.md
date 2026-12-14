@@ -36,4 +36,9 @@ Une entrée par session (voir `docs/QUALITY.md`, section 6). Chaque retour devie
 
 ## Sessions
 
-_(aucune pour l'instant : la première aura lieu à la fin du M1, avec la liste ci-dessus)_
+### 14/12/2026 : fin du M1, `Arena_Greybox`
+- **Joueurs** : Julien, seul, sur son PC.
+- **Format** : solo.
+- **Avis** : « c'est pas mal ». M1 validé par l'utilisateur (3 critères d'acceptation).
+- **Mesures du CLI** : buste tombé en 19 caisses ; 111 objets physiques à 480-540 images/s dans l'éditeur, 110 en veille.
+- **Décisions** : passage au M2 (réseau), FishNet + FishySteamworks, tests d'abord en local.

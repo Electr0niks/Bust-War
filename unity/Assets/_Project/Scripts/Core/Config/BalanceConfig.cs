@@ -236,6 +236,8 @@ namespace BustWars.Core.Config
         public float walkSpeed;
         public float sprintSpeed;
         public float jumpHeightM;
+        public float gravity;        // m/s², higher than Earth so jumps never feel floaty
+        public float fallMultiplier; // extra gravity while falling: quick, crisp landings
         public float stepHeightM;
         public float accelTimeSec;   // time to reach full speed on the ground
         public float stopTimeSec;    // time to stop after releasing the keys

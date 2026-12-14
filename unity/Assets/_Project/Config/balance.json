@@ -171,6 +171,8 @@
     "walkSpeed": 6,
     "sprintSpeed": 9,
     "jumpHeightM": 1.2,
+    "gravity": 22,
+    "fallMultiplier": 1.2,
     "stepHeightM": 0.5,
     "accelTimeSec": 0.08,
     "stopTimeSec": 0.06,

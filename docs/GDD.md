@@ -105,7 +105,8 @@ Priorité : des déplacements **très fluides et légers**, jamais lourds. Le ch
 - **Rien ne ralentit**, sauf la boule de bowling (pas de sprint en la portant).
 - **Caméra stable** : pas de balancement de tête par défaut ; option pour un léger élargissement du champ de vision au sprint.
 - Marches de 0,5 m montées sans sauter, glissade sur les arêtes plutôt que blocage.
-- Toutes ces valeurs sont dans `balance.json` (`movement`) pour être réglées à la main au M1.
+- **Sauts nets, jamais flottants** : gravité plus forte que la réalité (22 m/s²) et chute 1,2 fois plus rapide que la montée.
+- Toutes ces valeurs sont dans `balance.json` (`movement`) pour être réglées à la main au M1. Elles se testent dès maintenant dans le **terrain d'essai** jouable dans un navigateur (`tools/movement_lab/index.html`) : parcours, mannequins à frapper, préréglages à comparer (Actuel, Nerveux, Aérien, Doux) et curseurs. Ce terrain applique exactement ces règles ; le choix fait dedans est reporté dans `balance.json`.
 
 ### Règles
 

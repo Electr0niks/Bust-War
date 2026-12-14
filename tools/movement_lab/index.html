@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bust Wars : terrain d'essai des déplacements</title>
+<meta name="claude:search" content="Terrain d'essai jouable en première personne pour régler les déplacements d'un jeu de combat sur îles flottantes. On court, saute, sprinte et s'accroupit sur un parcours de plateformes, on frappe des mannequins pour sentir l'élan, et on compare plusieurs préréglages de fluidité avec des curseurs. Ressemble à un bac à sable de mouvement façon Counter-Strike ou Minecraft, en low poly.">
+<style>
+:root{color-scheme:dark;--ink:#f6f4ef;--panel:#14223dcc;--accent:#ffb020;--blue:#3b82f6;--orange:#f97316}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1626;color:var(--ink);font:15px/1.45 "Rubik",system-ui,sans-serif}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#cross:before{left:8px;top:0;width:2px;height:18px}#cross:after{top:8px;left:0;height:2px;width:18px}
+#stats{position:absolute;left:16px;bottom:14px;font-weight:600;text-shadow:0 1px 3px #000c;font-size:15px}
+#stats b{color:var(--accent)}
+#toast{position:absolute;left:50%;top:58%;transform:translateX(-50%);font:700 22px "Rubik",sans-serif;text-shadow:0 2px 4px #000;opacity:0;transition:opacity .25s}
+#timer{position:absolute;left:50%;top:14px;transform:translateX(-50%);font:700 26px "Rubik",sans-serif;text-shadow:0 2px 4px #000a}
+#menu{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);background:#0b1220b3;backdrop-filter:blur(3px)}
+#menu[hidden]{display:none}
+#intro{padding:clamp(20px,5vw,56px);align-self:center}
+h1{font:800 clamp(30px,4.4vw,50px)/1.05 "Rubik",sans-serif;margin:0 0 14px}
+#intro p{max-width:60ch;margin:0 0 12px;color:#dfe6f2}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:18px 0 22px;max-width:520px}
+kbd{display:inline-block;min-width:34px;padding:3px 8px;border-radius:6px;background:#26375a;border:1px solid #3b5384;font:600 14px "Rubik",sans-serif;text-align:center}
+button{font:600 16px "Rubik",sans-serif;border:0;border-radius:10px;padding:12px 20px;min-height:44px;cursor:pointer;color:#14100a;background:var(--accent)}
+button.ghost{background:#26375a;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#play{font-size:19px;padding:14px 28px}
+#panel{background:#101a2e;padding:22px 20px;overflow:auto;border-left:1px solid #22314f}
+#panel h2{font:700 19px "Rubik",sans-serif;margin:0 0 4px}
+#panel .hint{color:#aab6cc;font-size:13.5px;margin:0 0 14px}
+#presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
+#presets button{background:#1d2c49;color:var(--ink);text-align:left;padding:10px 12px;font-size:14px;line-height:1.25;border:2px solid transparent}
+#presets button small{display:block;color:#9fb0cc;font-weight:400;font-size:12.5px;margin-top:2px}
+#presets button.on{border-color:var(--accent)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:2px 10px;align-items:center;margin-bottom:10px}
+.row label{font-size:14px}.row output{text-align:right;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.row input{grid-column:1/-1;width:100%;accent-color:var(--accent);height:26px}
+.toggles{display:grid;gap:8px;margin:14px 0}
+.toggles label{display:flex;gap:10px;align-items:center;font-size:14px}
+.toggles input{width:20px;height:20px;accent-color:var(--accent)}
+#actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#copied{color:#86efac;font-size:13.5px;min-height:20px;margin-top:6px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#0d1626;font:600 18px "Rubik",sans-serif}
+@media(max-width:820px){#menu{grid-template-columns:1fr;overflow:auto}#panel{border-left:0}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="loading">Chargement du terrain…</div>
+<div id="hud"><div id="cross"></div><div id="timer"></div><div id="toast"></div><div id="stats"></div></div>
+<div id="menu">
+  <section id="intro">
+    <h1>Terrain d'essai des déplacements</h1>
+    <p>Cours, saute et sprinte sur le parcours : traverse le pont, monte les marches, enchaîne les sauts au-dessus du vide jusqu'à l'île des mannequins. Frappe-les pour sentir l'élan : un coup donné en sprintant ou en retombant pousse plus loin, un coup à la tête fait plus mal.</p>
+    <p>Essaie les préréglages à droite, puis affine avec les curseurs. Quand tu trouves ce qui te plaît, copie les réglages et colle-les-moi.</p>
+    <div id="keys">
+      <span><kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd></span><span>Se déplacer (W A S D en QWERTY)</span>
+      <span><kbd>Espace</kbd></span><span>Sauter</span>
+      <span><kbd>Maj</kbd></span><span>Sprinter</span>
+      <span><kbd>C</kbd></span><span>S'accroupir : on ne tombe pas du bord (Ctrl dans le jeu)</span>
+      <span><kbd>Clic</kbd></span><span>Frapper avec la batte</span>
+      <span><kbd>R</kbd></span><span>Revenir au départ et relancer le chrono</span>
+      <span><kbd>Échap</kbd></span><span>Ouvrir ce menu</span>
+    </div>
+    <button id="play">Jouer</button>
+  </section>
+  <aside id="panel">
+    <h2>Réglages</h2>
+    <p class="hint">Les préréglages changent tout d'un coup. « Actuel » correspond au document de conception.</p>
+    <div id="presets"></div>
+    <div id="sliders"></div>
+    <div class="toggles">
+      <label><input type="checkbox" id="fovKick"> Champ de vision élargi au sprint</label>
+      <label><input type="checkbox" id="landDip"> Petit tassement de la caméra à l'atterrissage</label>
+    </div>
+    <div id="actions"><button id="copy">Copier les réglages</button><button class="ghost" id="reset">Revenir à « Actuel »</button></div>
+    <div id="copied" role="status"></div>
+  </aside>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
+{
+// ---------------- Settings ----------------
+const PARAMS = [
+  ['walkSpeed', 'Vitesse de marche (m/s)', 3, 10, 0.1],
+  ['sprintSpeed', 'Vitesse de sprint (m/s)', 5, 14, 0.1],
+  ['accelTimeSec', 'Temps pour atteindre sa vitesse (s)', 0, 0.4, 0.01],
+  ['stopTimeSec', "Temps pour s'arrêter (s)", 0, 0.4, 0.01],
+  ['airControl', "Contrôle en l'air (0 à 1)", 0, 1, 0.05],
+  ['jumpHeightM', 'Hauteur de saut (m)', 0.6, 2.2, 0.05],
+  ['gravity', 'Gravité (m/s²)', 9, 40, 0.5],
+  ['fallMultiplier', 'Chute plus rapide que la montée (×)', 1, 2.2, 0.05],
+  ['coyoteTimeSec', 'Saut toléré après le bord (s)', 0, 0.3, 0.01],
+  ['jumpBufferSec', 'Saut mémorisé avant l\'atterrissage (s)', 0, 0.3, 0.01],
+  ['crouchSpeed', 'Vitesse accroupi (m/s)', 1, 5, 0.1],
+  ['mouseSens', 'Sensibilité de la souris', 0.2, 4, 0.05],
+  ['fov', 'Champ de vision (degrés)', 70, 110, 1],
+];
+const PRESETS = {
+  current: { name: 'Actuel', sub: 'Le document de conception', walkSpeed: 6, sprintSpeed: 9, accelTimeSec: 0.08, stopTimeSec: 0.06, airControl: 0.7, jumpHeightM: 1.2, gravity: 22, fallMultiplier: 1.2, coyoteTimeSec: 0.12, jumpBufferSec: 0.1, crouchSpeed: 2.5 },
+  sharp: { name: 'Nerveux', sub: 'Façon Counter-Strike : instantané', walkSpeed: 6.5, sprintSpeed: 9.5, accelTimeSec: 0.03, stopTimeSec: 0.03, airControl: 0.45, jumpHeightM: 1.1, gravity: 26, fallMultiplier: 1.3, coyoteTimeSec: 0.1, jumpBufferSec: 0.1, crouchSpeed: 2.5 },
+  airy: { name: 'Aérien', sub: 'Façon plateforme : sauts amples', walkSpeed: 5.8, sprintSpeed: 8.5, accelTimeSec: 0.12, stopTimeSec: 0.1, airControl: 0.9, jumpHeightM: 1.4, gravity: 20, fallMultiplier: 1.5, coyoteTimeSec: 0.15, jumpBufferSec: 0.15, crouchSpeed: 2.5 },
+  smooth: { name: 'Doux', sub: 'Plus de glisse, moins sec', walkSpeed: 6, sprintSpeed: 9, accelTimeSec: 0.2, stopTimeSec: 0.18, airControl: 0.6, jumpHeightM: 1.2, gravity: 18, fallMultiplier: 1, coyoteTimeSec: 0.12, jumpBufferSec: 0.1, crouchSpeed: 2.5 },
+};
+const S = { ...PRESETS.current, mouseSens: 1, fov: 90, fovKick: true, landDip: true };
+let presetOn = 'current';
+try { const saved = JSON.parse(localStorage.getItem('bw-move-lab') || 'null'); if (saved) { Object.assign(S, saved.s); presetOn = saved.p || null; } } catch (e) { }
+const save = () => { try { localStorage.setItem('bw-move-lab', JSON.stringify({ s: S, p: presetOn })); } catch (e) { } };
+
+const $ = (id) => document.getElementById(id);
+function renderPanel() {
+  $('presets').innerHTML = Object.entries(PRESETS).map(([k, p]) =>
+    `<button data-p="${k}" class="${presetOn === k ? 'on' : ''}">${p.name}<small>${p.sub}</small></button>`).join('');
+  $('sliders').innerHTML = PARAMS.map(([k, label, min, max, step]) =>
+    `<div class="row"><label for="s-${k}">${label}</label><output id="o-${k}">${S[k]}</output>
+     <input type="range" id="s-${k}" min="${min}" max="${max}" step="${step}" value="${S[k]}"></div>`).join('');
+  $('fovKick').checked = S.fovKick; $('landDip').checked = S.landDip;
+}
+renderPanel();
+$('presets').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  presetOn = b.dataset.p; const { name, sub, ...vals } = PRESETS[presetOn]; Object.assign(S, vals); save(); renderPanel();
+});
+$('sliders').addEventListener('input', (e) => {
+  const k = e.target.id.slice(2); S[k] = parseFloat(e.target.value); $('o-' + k).textContent = S[k];
+  presetOn = null; document.querySelectorAll('#presets button').forEach((b) => b.classList.remove('on')); save();
+});
+$('fovKick').addEventListener('change', (e) => { S.fovKick = e.target.checked; save(); });
+$('landDip').addEventListener('change', (e) => { S.landDip = e.target.checked; save(); });
+$('reset').addEventListener('click', () => { presetOn = 'current'; const { name, sub, ...v } = PRESETS.current; Object.assign(S, v, { mouseSens: 1, fov: 90 }); save(); renderPanel(); });
+$('copy').addEventListener('click', async () => {
+  const out = {}; for (const [k] of PARAMS) out[k] = S[k];
+  out.fovKickOnSprint = S.fovKick; out.landingDip = S.landDip;
+  const text = JSON.stringify(out, null, 2);
+  try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Réglages copiés : colle-les dans la conversation.'; }
+  catch (err) { $('copied').textContent = 'Copie refusée par le navigateur. Réglages : ' + text.replace(/\s+/g, ' '); }
+});
+
+// ---------------- Scene ----------------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const effect = new OutlineEffect(renderer, { defaultThickness: 0.0032, defaultColor: [0.08, 0.08, 0.1] });
+const scene = new THREE.Scene();
+const sky = document.createElement('canvas'); sky.width = 2; sky.height = 256;
+{ const c = sky.getContext('2d'), g = c.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#3d9bff'); g.addColorStop(0.55, '#8ccaff'); g.addColorStop(1, '#d8efff'); c.fillStyle = g; c.fillRect(0, 0, 2, 256); }
+const skyTex = new THREE.CanvasTexture(sky); skyTex.colorSpace = THREE.SRGBColorSpace; scene.background = skyTex;
+scene.fog = new THREE.Fog(0xb9defd, 90, 260);
+scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x8a7a60, 1.6));
+const sun = new THREE.DirectionalLight(0xfff1d6, 2.2); sun.position.set(-30, 60, 25); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 200 });
+sun.shadow.bias = -0.0005; scene.add(sun); scene.add(sun.target); sun.target.position.set(0, 0, 40);
+const ramp = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 180, 180, 180, 255, 255, 255, 255, 255]), 3, 1);
+ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+const mat = (color) => new THREE.MeshToonMaterial({ color, gradientMap: ramp });
+function mesh(geo, color) { const m = new THREE.Mesh(geo, mat(color)); m.castShadow = m.receiveShadow = true; scene.add(m); return m; }
+
+// World = axis-aligned boxes [minX, minY, minZ, maxX, maxY, maxZ]; everything solid is one of them.
+const BOXES = [];
+const GRASS = 0x86cf6b, DIRT = 0x8a5532, ROCK = 0x9b8a78, WOOD = 0xb7794a, STONE = 0xe9e2d4;
+function box(x0, y0, z0, x1, y1, z1, color) {
+  BOXES.push([x0, y0, z0, x1, y1, z1]);
+  const m = mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), color); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return m;
+}
+function island(x0, z0, x1, z1, top = 0) {
+  box(x0, top - 0.8, z0, x1, top, z1, GRASS);
+  const dirt = mesh(new THREE.BoxGeometry(x1 - x0 + 0.3, 1.2, z1 - z0 + 0.3), DIRT); dirt.position.set((x0 + x1) / 2, top - 1.4, (z0 + z1) / 2);
+  const w = x1 - x0, d = z1 - z0, depth = Math.max(w, d) * 0.9;
+  const cone = new THREE.ConeGeometry(0.5, 1, 7, 2); cone.rotateX(Math.PI); cone.scale(w * 1.3, depth, d * 1.3);
+  const rock = mesh(cone, ROCK); rock.position.set((x0 + x1) / 2, top - 2 - depth / 2, (z0 + z1) / 2);
+}
+// Start island, bridge (4 m wide, no railings), training island.
+island(-10, -10, 10, 10);
+for (let z = 10; z < 30; z += 1.1) { const p = mesh(new THREE.BoxGeometry(4, 0.25, 0.95), (Math.round(z / 1.1) % 2) ? WOOD : 0xa86c40); p.position.set(0, -0.125, z + 0.5); }
+BOXES.push([-2, -0.25, 10, 2, 0, 30]);
+island(-9, 30, 9, 46);
+// Steps of 0.5 m (walked up without jumping), then a 2.5 m wall with a ramp beside it.
+box(-8, 0, 34, -4, 0.5, 38, STONE); box(-8, 0.5, 35, -4, 1.0, 38, STONE); box(-8, 1.0, 36, -4, 1.5, 38, STONE);
+box(2, 0, 36, 8, 2.5, 37, STONE);
+for (let i = 0; i < 10; i++) box(5.5, 0, 31 + i * 0.5, 8, (i + 1) * 0.25, 31.5 + i * 0.5, STONE); // stair-ramp up to the wall top
+// Jumps over the void: gaps of 2, 3, 4 and 5 m (the last ones need a sprint).
+const pads = [[48, 51], [54, 57], [61, 64]]; // gaps of 2, 3, 4 m, then 5 m to the last island
+for (const [a, b] of pads) island(-2, a, 2, b);
+island(-10, 69, 10, 87);
+// Low walls on the training island to practise edges and corners.
+box(-10, 0, 86.4, 10, 0.6, 87, STONE);
+// Decorative islets and clouds.
+for (const [x, y, z, r] of [[-30, -8, 20, 4], [28, 6, 60, 5], [-26, 10, 80, 3.5], [35, -10, 10, 4]]) {
+  const t = mesh(new THREE.CylinderGeometry(r, r, 0.8, 9), GRASS); t.position.set(x, y, z);
+  const c = new THREE.ConeGeometry(r, r * 2.2, 9); c.rotateX(Math.PI); const rk = mesh(c, ROCK); rk.position.set(x, y - 0.4 - r * 1.1, z);
+}
+for (let i = 0; i < 26; i++) {
+  const g = new THREE.Group(); g.position.set((Math.random() - .5) * 300, -40 - Math.random() * 25, Math.random() * 220 - 60); scene.add(g);
+  for (let j = 0; j < 5; j++) { const s = 4 + Math.random() * 5; const p = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), mat(0xffffff)); p.position.set((Math.random() - .5) * s * 3, 0, (Math.random() - .5) * s * 1.5); g.add(p); }
+}
+// Signs (simple coloured posts) marking start and finish of the timed run.
+for (const [z, c] of [[10.2, 0x3b82f6], [69.2, 0xf97316]]) for (const x of [-2.6, 2.6]) { const p = mesh(new THREE.CylinderGeometry(0.15, 0.15, 2.4, 6), c); p.position.set(x, 1.2, z); }
+
+// ---------------- Dummies (training targets) ----------------
+const DUMMIES = [];
+function dummy(x, z) {
+  const g = new THREE.Group(); scene.add(g);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.75, 3, 10), mat(0xf97316)); body.position.y = 0.85; body.castShadow = true; g.add(body);
+  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 1), mat(0xf3e3c8)); head.position.y = 1.83; head.castShadow = true; g.add(head);
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.44, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xb9c0ca)); helm.position.y = 1.87; g.add(helm);
+  const plume = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.1, 5, 12, Math.PI), mat(0xf97316)); plume.rotation.y = Math.PI / 2; plume.position.y = 2.25; plume.scale.y = 1.25; g.add(plume);
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), mat(0xffffff)); e.position.set(s * 0.15, 1.82, 0.33); g.add(e); const p = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), mat(0x111111)); p.position.set(s * 0.15, 1.8, 0.45); g.add(p); }
+  const d = { g, home: new THREE.Vector3(x, 0, z), pos: new THREE.Vector3(x, 0, z), vel: new THREE.Vector3(), out: 0 };
+  g.position.copy(d.pos); DUMMIES.push(d);
+}
+for (const [x, z] of [[-5, 76], [0, 78], [5, 76], [-3, 82], [4, 82]]) dummy(x, z);
+
+// ---------------- Player ----------------
+const camera = new THREE.PerspectiveCamera(S.fov, innerWidth / innerHeight, 0.05, 600);
+scene.add(camera);
+// First-person bat in a blue hand.
+const fp = new THREE.Group(); camera.add(fp); fp.position.set(0.42, -0.36, -0.62);
+const bat = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.018, 0.62, 7), mat(WOOD)); bat.rotation.set(-0.5, 0, -0.35); bat.position.y = 0.16; fp.add(bat);
+const hand = new THREE.Mesh(new THREE.IcosahedronGeometry(0.05, 1), mat(0x3b82f6)); hand.position.set(0.03, -0.08, 0.02); fp.add(hand);
+
+const HALF_W = 0.35, STAND_H = 1.8, CROUCH_H = 1.8 * 0.7, STEP = 0.5;
+const P = { pos: new THREE.Vector3(0, 0, 0), vel: new THREE.Vector3(), yaw: Math.PI, pitch: 0, grounded: false, crouch: false,
+  lastGrounded: 0, jumpPressedAt: -9, eye: 1.62, dip: 0, fovNow: S.fov, swing: 0, cooldown: 0, checkpoint: new THREE.Vector3(0, 0, 0) };
+const keys = new Set();
+let time = 0;
+
+function overlaps(px, py, pz, h) {
+  for (const b of BOXES) if (px + HALF_W > b[0] && px - HALF_W < b[3] && py + h > b[1] && py < b[4] && pz + HALF_W > b[2] && pz - HALF_W < b[5]) return b;
+  return null;
+}
+function supportUnder(px, py, pz) { // something to stand on just below the feet (crouch edge guard)
+  for (const b of BOXES) if (px + HALF_W > b[0] && px - HALF_W < b[3] && pz + HALF_W > b[2] && pz - HALF_W < b[5] && b[4] <= py + 0.01 && b[4] > py - 0.6) return true;
+  return false;
+}
+function moveHoriz(axis, d) {
+  if (d === 0) return;
+  const h = P.crouch ? CROUCH_H : STAND_H;
+  const old = P.pos[axis]; P.pos[axis] += d;
+  let hit = overlaps(P.pos.x, P.pos.y, P.pos.z, h);
+  if (hit) {
+    // Step up small ledges (0.5 m) instead of blocking.
+    const lift = hit[4] - P.pos.y;
+    if (P.grounded && lift > 0 && lift <= STEP + 1e-3 && !overlaps(P.pos.x, hit[4] + 1e-3, P.pos.z, h)) { P.pos.y = hit[4]; }
+    else { P.pos[axis] = old; P.vel[axis] = 0; return; }
+  }
+  if (P.crouch && P.grounded && !supportUnder(P.pos.x, P.pos.y, P.pos.z)) { P.pos[axis] = old; P.vel[axis] = 0; }
+}
+function moveVert(d) {
+  const h = P.crouch ? CROUCH_H : STAND_H;
+  P.pos.y += d;
+  const hit = overlaps(P.pos.x, P.pos.y, P.pos.z, h);
+  if (!hit) { P.grounded = false; return; }
+  if (d < 0) { // landed
+    const impact = -P.vel.y;
+    P.pos.y = hit[4]; P.vel.y = 0;
+    if (!P.grounded && S.landDip && impact > 6) P.dip = Math.min(0.12, (impact - 6) * 0.02 + 0.04);
+    P.grounded = true;
+  } else { P.pos.y = hit[1] - h - 1e-3; P.vel.y = 0; }
+}
+function approach(cur, target, maxDelta) {
+  const dx = target.x - cur.x, dz = target.z - cur.z, len = Math.hypot(dx, dz);
+  if (len <= maxDelta || len === 0) { cur.x = target.x; cur.z = target.z; } else { cur.x += dx / len * maxDelta; cur.z += dz / len * maxDelta; }
+}
+
+// Timed run: from leaving the start island to landing on the training island.
+let runStart = null, runTime = null, best = null;
+try { best = parseFloat(localStorage.getItem('bw-move-best')) || null; } catch (e) { }
+
+function step(dt) {
+  time += dt;
+  const fwd = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
+  const side = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
+  // Crouch: stand up only if there is room.
+  const wantCrouch = keys.has('KeyC') || keys.has('ControlLeft');
+  if (wantCrouch) P.crouch = true; else if (P.crouch && !overlaps(P.pos.x, P.pos.y, P.pos.z, STAND_H)) P.crouch = false;
+  const sprint = keys.has('ShiftLeft') && fwd > 0 && !P.crouch;
+  const speed = P.crouch ? S.crouchSpeed : sprint ? S.sprintSpeed : S.walkSpeed;
+  const sin = Math.sin(P.yaw), cos = Math.cos(P.yaw);
+  let wx = -sin * fwd + cos * side, wz = -cos * fwd - sin * side; const wl = Math.hypot(wx, wz);
+  if (wl > 0) { wx /= wl; wz /= wl; }
+  const target = { x: wx * speed, z: wz * speed };
+  if (P.grounded) {
+    const t = wl > 0 ? S.accelTimeSec : S.stopTimeSec;
+    // Constant rates: reaching full speed takes accelTimeSec, stopping from a sprint takes stopTimeSec.
+    approach(P.vel, target, t <= 0 ? 1e9 : ((wl > 0 ? speed : S.sprintSpeed) / t) * dt);
+  } else if (wl > 0) { // air: steer, never brake by itself
+    const t = Math.max(S.accelTimeSec, 0.05);
+    const cur = Math.hypot(P.vel.x, P.vel.z), tgt = Math.max(speed, cur);
+    approach(P.vel, { x: wx * tgt, z: wz * tgt }, (tgt / t) * S.airControl * dt * 0.35);
+  }
+  // Jump with coyote time and buffer.
+  if (P.grounded) P.lastGrounded = time;
+  const canJump = time - P.lastGrounded <= S.coyoteTimeSec;
+  if (time - P.jumpPressedAt <= S.jumpBufferSec && canJump && P.vel.y <= 0.01) {
+    P.vel.y = Math.sqrt(2 * S.gravity * S.jumpHeightM); P.grounded = false; P.lastGrounded = -9; P.jumpPressedAt = -9;
+  }
+  const g = S.gravity * (P.vel.y < 0 ? S.fallMultiplier : 1);
+  P.vel.y -= g * dt;
+  moveHoriz('x', P.vel.x * dt); moveHoriz('z', P.vel.z * dt);
+  const wasGrounded = P.grounded;
+  moveVert(P.vel.y * dt);
+  // Stay glued to the ground when walking down small steps.
+  if (wasGrounded && !P.grounded && P.vel.y <= 0) {
+    for (const b of BOXES) {
+      if (P.pos.x + HALF_W > b[0] && P.pos.x - HALF_W < b[3] && P.pos.z + HALF_W > b[2] && P.pos.z - HALF_W < b[5] && b[4] <= P.pos.y && b[4] >= P.pos.y - STEP) {
+        P.pos.y = b[4]; P.vel.y = 0; P.grounded = true; break;
+      }
+    }
+  }
+  if (P.grounded && P.pos.z < 10 && Math.abs(P.pos.x) < 10) P.checkpoint.set(0, 0, 0);
+  if (P.grounded && P.pos.z > 30 && P.pos.z < 46) P.checkpoint.set(0, 0, 40);
+  if (P.grounded && P.pos.z > 69) P.checkpoint.set(0, 0, 72);
+  if (P.pos.y < -30) respawn(false);
+  // Timer.
+  if (runStart === null && runTime === null && P.pos.z > 10.2) runStart = time;
+  if (runStart !== null && P.grounded && P.pos.z > 69.2) {
+    runTime = time - runStart; runStart = null;
+    if (!best || runTime < best) { best = runTime; try { localStorage.setItem('bw-move-best', String(best)); } catch (e) { } toast('Nouveau record !'); }
+  }
+  // Camera feel.
+  const eyeT = P.crouch ? 1.12 : 1.62; P.eye += (eyeT - P.eye) * Math.min(1, dt * 18);
+  P.dip += (0 - P.dip) * Math.min(1, dt * 10);
+  const fovT = S.fov + (S.fovKick && sprint && Math.hypot(P.vel.x, P.vel.z) > S.walkSpeed + 0.5 ? 6 : 0);
+  P.fovNow += (fovT - P.fovNow) * Math.min(1, dt * 8);
+  P.cooldown -= dt; P.swing = Math.max(0, P.swing - dt * 5);
+  // Dummies: simple ballistic flight, friction on the ground, respawn after falling.
+  for (const d of DUMMIES) {
+    if (d.out > 0) { d.out -= dt; if (d.out <= 0) { d.pos.copy(d.home); d.vel.set(0, 0, 0); } continue; }
+    d.vel.y -= S.gravity * dt; d.pos.addScaledVector(d.vel, dt);
+    let ground = -Infinity;
+    for (const b of BOXES) if (d.pos.x > b[0] && d.pos.x < b[3] && d.pos.z > b[2] && d.pos.z < b[5] && b[4] <= d.pos.y + 0.3) ground = Math.max(ground, b[4]);
+    if (d.pos.y <= ground) { d.pos.y = ground; d.vel.y = 0; d.vel.x *= Math.max(0, 1 - dt * 8); d.vel.z *= Math.max(0, 1 - dt * 8); }
+    if (d.pos.y < -30) { d.out = 2; d.pos.y = -999; toast('Dans le vide !'); }
+  }
+}
+function respawn(resetRun) {
+  P.pos.copy(resetRun ? new THREE.Vector3(0, 0, 0) : P.checkpoint); P.vel.set(0, 0, 0);
+  if (resetRun) { runStart = null; runTime = null; P.yaw = Math.PI; P.pitch = 0; P.checkpoint.set(0, 0, 0); }
+}
+
+// Bat hit: same rules as the game (HitResolver): headshot x1.5, knockback grows with momentum.
+function swing() {
+  if (P.cooldown > 0) return; P.cooldown = 0.6; P.swing = 1;
+  const eye = new THREE.Vector3(P.pos.x, P.pos.y + P.eye, P.pos.z);
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  let bestHit = null;
+  for (const d of DUMMIES) {
+    if (d.out > 0) continue;
+    const head = new THREE.Vector3(d.pos.x, d.pos.y + 1.83, d.pos.z), mid = new THREE.Vector3(d.pos.x, d.pos.y + 0.9, d.pos.z);
+    for (const [c, r, zone] of [[head, 0.44, 'head'], [mid, 0.55, 'body']]) {
+      const oc = c.clone().sub(eye), t = oc.dot(dir); if (t < 0 || t > 2.8) continue;
+      const dist = oc.addScaledVector(dir, -t).length();
+      const reach = zone === 'body' ? r + 0.25 : r; // a melee swing is a bit wider than a ray
+      if (dist < reach && (!bestHit || t < bestHit.t)) bestHit = { d, t, zone };
+    }
+  }
+  if (!bestHit) return;
+  const hs = Math.hypot(P.vel.x, P.vel.z), down = Math.max(0, -P.vel.y);
+  const speed = Math.hypot(hs, down), walk = 6, full = 9;
+  const k = Math.min(1, Math.max(0, (speed - walk) / (full - walk)));
+  const factor = 1 + k * 0.5, kb = 6 * factor, dmg = bestHit.zone === 'head' ? 30 : 20;
+  const flat = new THREE.Vector3(dir.x, 0, dir.z).normalize();
+  const flight = 2 * 5 / S.gravity; // time in the air for an upward kick of 5 m/s
+  bestHit.d.vel.set(flat.x * kb / flight, 5, flat.z * kb / flight);
+  toast(`${bestHit.zone === 'head' ? 'Tête ! ' : ''}${dmg} dégâts · élan ${k > 0 ? '+' + Math.round(k * 50) + ' %' : 'aucun'}`);
+}
+
+let toastTimer = 0;
+function toast(t) { const el = $('toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.style.opacity = 0, 1100); }
+
+// ---------------- Input ----------------
+const canvas = renderer.domElement;
+const menu = $('menu');
+let locked = false;
+$('play').addEventListener('click', async () => { try { await canvas.requestPointerLock({ unadjustedMovement: true }); } catch (e) { try { await canvas.requestPointerLock(); } catch (e2) { toast('Clique dans la scène pour capturer la souris'); menu.hidden = true; } } });
+canvas.addEventListener('click', () => { if (!locked) canvas.requestPointerLock()?.catch?.(() => {}); else swing(); });
+document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; menu.hidden = locked; if (!locked) keys.clear(); });
+document.addEventListener('mousemove', (e) => {
+  if (!locked) return;
+  const k = 0.0022 * S.mouseSens; P.yaw -= e.movementX * k; P.pitch = Math.max(-1.55, Math.min(1.55, P.pitch - e.movementY * k));
+});
+addEventListener('keydown', (e) => {
+  if (!locked) return;
+  if (['Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyC', 'ShiftLeft', 'ControlLeft'].includes(e.code)) e.preventDefault();
+  if (e.code === 'Space' && !e.repeat) P.jumpPressedAt = time;
+  if (e.code === 'KeyR') respawn(true);
+  keys.add(e.code);
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+// ---------------- Loop: fixed 240 Hz physics substeps, render every frame ----------------
+let last = performance.now(), acc = 0; const H = 1 / 240;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (locked || window.__autoplay) { acc += dt; while (acc >= H) { step(H); acc -= H; } }
+  camera.position.set(P.pos.x, P.pos.y + P.eye - P.dip, P.pos.z);
+  camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ');
+  if (Math.abs(camera.fov - P.fovNow) > 0.01) { camera.fov = P.fovNow; camera.updateProjectionMatrix(); }
+  bat.rotation.x = -0.5 - Math.sin(P.swing * Math.PI) * 1.3; bat.rotation.z = -0.35 + Math.sin(P.swing * Math.PI) * 0.6;
+  for (const d of DUMMIES) d.g.position.copy(d.pos);
+  const sp = Math.hypot(P.vel.x, P.vel.z);
+  $('stats').innerHTML = `Vitesse <b>${sp.toFixed(1)}</b> m/s${P.crouch ? ' · <b>accroupi</b>' : ''}${best ? ` · record <b>${best.toFixed(2)} s</b>` : ''}`;
+  $('timer').textContent = runStart !== null ? (time - runStart).toFixed(2) + ' s' : runTime !== null ? runTime.toFixed(2) + ' s' : '';
+  effect.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+$('loading').remove();
+requestAnimationFrame(frame);
+// Test hooks (used only by automated checks).
+window.__lab = { P, keys, step, S, swing, DUMMIES, BOXES, get time() { return time; }, set jump(v) { P.jumpPressedAt = time; } };
+}
+</script>
+</body>
+</html>

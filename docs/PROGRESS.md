@@ -7,7 +7,9 @@
 - Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
   `docs/TECH.md` (réseau, Steam, assets).
 - Règles du jeu écrites en C# sans Unity dans `unity/Assets/_Project/Scripts/Core/` : inclinaison du buste,
-  inventaire, boutique, phases de partie, générateurs d'or, configuration. 42 tests passent (`tests/`).
+  inventaire, boutique, phases de partie, générateurs d'or, configuration (M1), et en avance sur M3 à M5 :
+  PV, régénération, mort, réapparition, invulnérabilité, résistance des constructions, règles de pose,
+  objets rares, titres de fin de partie. 66 tests passent (`tests/`).
 - `unity/Assets/_Project/Config/balance.json` : fichier d'équilibrage unique.
 - Outils : `tools/balance_check.py` (calculs d'équilibrage), `tools/map_svg.py` (schéma de la carte).
 - Unity pas encore installé : le projet Unity lui-même (scènes, paramètres) n'existe pas encore.
@@ -62,3 +64,4 @@ Aucun (pas encore de code).
 - Plan du M1, plan de la carte avec schéma, recherches techniques (FishNet recommandé, licences des assets).
 - Règles du jeu en C# pur dans le projet Unity, compilées avec les limites de Unity, 42 tests qui passent.
 - Retours de l'utilisateur intégrés : déplacements fluides (GDD v1.7), puis une seule route fixe (GDD v1.9).
+- Règles des jalons M3 à M5 écrites en avance dans `Core` (combat, constructions, objets rares, titres), 66 tests.

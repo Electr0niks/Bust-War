@@ -15,7 +15,8 @@
     "tensionAtSec": 900,
     "suddenDeathAtSec": 1500,
     "startPlanksPerPlayer": 4,
-    "startGoldPerPlayer": 10
+    "startGoldPerPlayer": 10,
+    "endTitlesCount": 4
   },
   "bust": {
     "fallAngleDeg": 35,

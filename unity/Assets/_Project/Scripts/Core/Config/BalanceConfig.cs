@@ -42,6 +42,7 @@ namespace BustWars.Core.Config
         public float suddenDeathAtSec;
         public int startPlanksPerPlayer;
         public int startGoldPerPlayer;
+        public int endTitlesCount;
     }
 
     [Serializable]

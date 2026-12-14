@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.17 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.18 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -72,6 +72,7 @@ Les autres joueurs voient le choix de l'hôte et peuvent quitter à tout moment.
 | ZQSD | Se déplacer |
 | Espace | Sauter |
 | Maj | Sprinter |
+| Ctrl (maintenu) | S'accroupir |
 | E | Ramasser l'objet visé (sur une pile du même objet, sinon premier emplacement libre) |
 | 1 à 5 / molette | Choisir l'emplacement actif |
 | Clic gauche | Utiliser, frapper ou lancer l'objet en main |
@@ -86,6 +87,11 @@ Comme dans Counter-Strike ou le PvP de Minecraft, c'est le joueur qui fait la di
 - **Aucun hasard dans le combat** : pas de dispersion aléatoire, pas de coup critique aléatoire, pas de dégâts variables. Un même geste donne toujours le même résultat. (Le seul hasard du jeu reste le choix de l'objet rare qui apparaît au centre.)
 - **Ce qu'on voit est ce qu'on touche** : la zone de touche d'un joueur est une capsule pour le corps et une sphère pour la tête, collées à sa silhouette, identiques pour tous. Le plumet, la cape et les futurs éléments cosmétiques ne changent jamais la zone de touche.
 - **Coups lisibles** : chaque coup a une préparation visible et courte (le maillet est levé au-dessus de l'épaule avant de frapper). On peut lire l'attaque adverse et l'esquiver ; aucune animation ne bloque le déplacement ou la visée.
+- **Quatre mécaniques de skill** (valeurs dans `balance.json`, sections `combat` et `movement`) :
+  - **S'accroupir** : marche lente (2,5 m/s), zone de touche abaissée (70 % de la hauteur), et **on ne tombe pas du bord** en marchant accroupi. On peut ainsi construire au bord du vide et poser une planche sous ses pieds pour avancer au-dessus du vide. Sauter reste possible (et peut faire tomber).
+  - **Coup à la tête** : ×1,5 dégâts sur la sphère de la tête, pour les coups au corps à corps et les flèches. La projection ne change pas. Exemples : batte 30 au lieu de 20, flèche chargée 52,5 au lieu de 35 (jamais mortelle d'un seul coup).
+  - **Élan** : la projection d'un coup au corps à corps augmente avec la vitesse du frappeur : rien en marchant, jusqu'à +50 % en sprintant (9 m/s). La vitesse de chute compte aussi (pas la montée) : frapper en retombant d'un saut pousse plus fort. Exemple : maillet en sprint, 18 m au lieu de 12.
+  - **Pas d'avantage à sauter pour viser** : aucune dispersion, ni au sol ni en l'air, et l'arc ne se charge pas plus vite en l'air.
 - **Ressenti réseau honnête** : les déplacements sont prédits côté client (section 12) et l'hôte valide les coups en tenant compte de la latence (compensation de latence) : un coup qui touchait sur l'écran du tireur compte. Détails : `docs/TECH.md`.
 
 ### Sensations de déplacement
@@ -461,6 +467,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.18 (14/12/2026)** : quatre mécaniques de skill validées : s'accroupir sans tomber du bord, coup à la tête ×1,5, élan (projection selon la vitesse du frappeur), aucun avantage à viser en sautant (section 4).
 - **v1.17 (14/12/2026)** : principe « skill, fluide et lisible » (aucun hasard dans le combat, zone de touche identique à la silhouette, coups lisibles, compensation de latence) ; personnages en petits légionnaires (sections 4 et 11).
 - **v1.16 (14/12/2026)** : confort de construction : orientation automatique, accroche intelligente, aperçu vert ou rouge avec la raison ; pas d'annulation de pose (section 9).
 - **v1.15 (14/12/2026)** : histoire des Bustus jumeaux et statue du père au centre ; ciel qui suit les phases de la partie (section 11).

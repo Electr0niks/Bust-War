@@ -17,6 +17,7 @@ namespace BustWars.Core.Config
         public ShopConfig shop = new ShopConfig();
         public BuildingConfig building = new BuildingConfig();
         public StructureHpConfig structureHp = new StructureHpConfig();
+        public CombatConfig combat = new CombatConfig();
         public FeelConfig feel = new FeelConfig();
         public MovementConfig movement = new MovementConfig();
     }
@@ -211,6 +212,15 @@ namespace BustWars.Core.Config
         public float ramp;
     }
 
+    /// <summary>Skill rules shared by every weapon (GDD section 4). No randomness anywhere.</summary>
+    [Serializable]
+    public class CombatConfig
+    {
+        public float headshotMultiplier;  // damage factor on the head sphere (melee and arrows)
+        public float momentumMaxBonus;    // extra melee knockback at full momentum (0.5 = +50 %)
+        public float momentumFullSpeed;   // attacker speed (m/s) that gives the full bonus
+    }
+
     /// <summary>Game feel, applied locally on each client (never pauses the host simulation).</summary>
     [Serializable]
     public class FeelConfig
@@ -232,5 +242,7 @@ namespace BustWars.Core.Config
         public float airControl;     // 0..1, share of ground control kept in the air
         public float coyoteTimeSec;  // jump still allowed this long after leaving a ledge
         public float jumpBufferSec;  // jump pressed this long before landing still counts
+        public float crouchSpeed;        // crouched players never walk off a ledge
+        public float crouchHeightFactor; // hitbox height while crouched, relative to standing
     }
 }

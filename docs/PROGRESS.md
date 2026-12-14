@@ -14,14 +14,18 @@
   (`Core/Player/MovementModel`). 93 tests passent (`tests/`).
 - Scripts Unity du M1 écrits (assembly `BustWars.Game`) : `Config/BalanceLoader`, `Player/PlayerInputReader`,
   `PlayerLook`, `PlayerMotor`, `CameraFeel`, et l'outil d'éditeur **Bust Wars > Create Movement Test Scene**.
-  Compilation vérifiée hors Unity (assemblies de référence Unity) ; **pas encore lancés dans Unity**.
+- **Projet Unity créé** dans `unity/` : Unity **6000.7.0f1 LTS**, URP (modèle Universal 3D), projet local sans
+  Unity Cloud, Input System 6.7.0, package `com.unity.pipeline` (pilotage de l'éditeur par le CLI Unity).
+  Scène `Assets/_Project/Scenes/Movement_Test.unity` générée ; console à 0 erreur et 0 avertissement ; en Play,
+  `balance.json` se charge et le joueur est posé au sol. **Sensations pas encore testées à la main.**
 - Terrain d'essai des déplacements dans le navigateur : `tools/movement_lab/`.
 - Maquettes de la direction artistique : `tools/style_preview/`, images dans `docs/art/`.
 - `unity/Assets/_Project/Config/balance.json` : fichier d'équilibrage unique.
 - `unity/Assets/_Project/Localization/` : textes du jeu en français et en anglais (111 clés).
 - Outils : `tools/balance_check.py` (calculs d'équilibrage), `tools/map_svg.py` (schéma de la carte),
   `tools/hud_svg.py` (maquette de l'écran de jeu).
-- Unity pas encore installé : le projet Unity lui-même (scènes, paramètres) n'existe pas encore.
+- Outils installés sur le PC : CLI Unity 1.3.0 (`%LOCALAPPDATA%\Unity\bin\unity.exe`), éditeur 6000.7.0f1 avec
+  Windows Build Support (IL2CPP), licence Personal. Pas de SDK .NET sur ce PC (les tests `Core` tournent sur GitHub).
 
 ## Jalon en cours
 
@@ -30,12 +34,16 @@ M1 démarrera une fois Unity 6 installé et les points flous du GDD tranchés.
 
 ## Prochaine tâche
 
-Sur ton PC : suivre `docs/INSTALL_UNITY.md` (installer Unity 6, créer le projet dans `unity/`, générer la scène de
-test, jouer). Puis régler les déplacements à la main dans Unity (étape 3 du M1) et dérouler les autres étapes.
+Ouvrir `Movement_Test` dans Unity, appuyer sur Play et vérifier les sensations (liste de l'étape 6 de
+`docs/INSTALL_UNITY.md`), puis régler les déplacements à la main (étape 3 du M1) et dérouler les autres étapes.
+Installer le SDK .NET 8 pour relancer `dotnet test` en local.
 À confirmer en test : les 3 corrections d'équilibrage de la v1.6 (section 17 du GDD).
 En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTORM.md`).
 
 ## Décisions récentes
+
+- 14/12/2026 : Unity 6000.7.0f1 LTS retenu ; projet local (pas de lien Unity Cloud, pas de télémétrie) ; Cinemachine non ajouté (`CameraFeel` suffit).
+- 14/12/2026 : `Core` sans champs statiques (règle UAL0010 de Unity 6.7, qui exigerait un attribut Unity).
 
 - 14/12/2026 : M1 lancé côté code : modèle de déplacement en C# pur (93 tests), scripts Unity du joueur et scène de test générée automatiquement ; guide `docs/INSTALL_UNITY.md`.
 - 14/12/2026 : GDD v1.19. Déplacements « Vivant » (souples, légère inertie, caméra et arme vivantes, sons) repris dans `balance.json` ; la glissade reste à valider.
@@ -98,3 +106,12 @@ Aucun (pas encore de code).
 - Modèle de déplacement en C# pur (`Core/Player/MovementModel`), 93 tests.
 - Scripts Unity du joueur, outil qui génère la scène de test, guide `docs/INSTALL_UNITY.md`. Compilation vérifiée
   hors Unity ; reste à les lancer dans Unity.
+
+### 14/12/2026 (soir) : installation de Unity et création du projet
+- CLI Unity installé (script officiel relu avant exécution), connexion au compte Unity, licence Personal, éditeur 6000.7.0f1 + IL2CPP.
+- Piège rencontré : l'application Claude (MSIX) redirige les écritures dans `AppData` ; les commandes Unity qui
+  touchent au profil ont été lancées depuis le panneau Terminal. L'installation de l'éditeur demande l'autorisation administrateur Windows.
+- Projet URP local créé, réglages recopiés dans `unity/`, scène de test générée.
+- Unity 6.7 signalait 6 avertissements UAL0010/UAL0013 (champs statiques) : corrigés, console propre.
+- Vérifié par le CLI : compilation, chargement de `balance.json` en Play, joueur au sol. Non vérifié : les sensations
+  à la main, et `dotnet test` (pas de SDK .NET sur ce PC).

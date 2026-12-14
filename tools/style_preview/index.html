@@ -14,7 +14,7 @@
 <body>
 <script type="module">
 // Art direction mockup only (not game code). URL params:
-//   view = wide | base | bust | center | father     style = flat | toon     phase = day | dusk | storm
+//   view = wide | base | bust | center | father | chars     style = flat | toon     phase = day | dusk | storm
 import * as THREE from 'three';
 import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 
@@ -185,22 +185,82 @@ function bustus(color, x, facing, tiltDeg, mood) {
 bustus(BLUE, -58, Math.PI / 2, 4, 'haughty');
 const orangeBust = bustus(ORANGE, 58, -Math.PI / 2, VIEW === 'wide' ? 8 : 16, VIEW === 'wide' ? 'haughty' : 'worried');
 
-// ---------- Players (simple, a bit silly) ----------
-function player(color, x, z, rotY, item = null, lean = 0, y = 0) {
+// ---------- Players: little legionnaires, silly but readable ----------
+// Hitbox = body capsule + head sphere, identical for everyone; plume and cape are cosmetic only.
+const SKIN = 0xf3e3c8, METAL = 0xb9c0ca, LEATHER = 0x6b4226;
+function darker(c, k = 0.72) { return new THREE.Color(c).multiplyScalar(k); }
+function player(color, x, z, rotY, item = null, lean = 0, y = 0, opts = {}) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY; scene.add(g);
-  const body = mesh(new THREE.CapsuleGeometry(0.42, 0.7, 3, 8), color); body.position.y = 0.95; body.rotation.z = lean; g.add(body);
-  const head = mesh(new THREE.IcosahedronGeometry(0.42, 1), color); head.position.set(Math.sin(-lean) * 0.6, 1.85, 0); g.add(head);
-  for (const s of [-1, 1]) {
-    const white = mesh(new THREE.SphereGeometry(0.15, 10, 8), 0xffffff); white.position.set(s * 0.17, 1.92, 0.33); g.add(white);
-    const pupil = mesh(new THREE.SphereGeometry(0.07, 8, 6), 0x111111); pupil.position.set(s * 0.17 + (rand() - .5) * 0.06, 1.9, 0.46); g.add(pupil);
-    const leg = mesh(new THREE.CapsuleGeometry(0.12, 0.25, 2, 6), 0x374151); leg.position.set(s * 0.2, 0.22, 0); g.add(leg);
+  const crouch = !!opts.crouch;
+  const b = new THREE.Group(); b.rotation.x = crouch ? 0.35 : 0; b.rotation.z = lean; g.add(b);
+  const lift = crouch ? -0.28 : 0;
+  // Legs and sandals.
+  for (const sx of [-1, 1]) {
+    const leg = mesh(new THREE.CapsuleGeometry(0.12, crouch ? 0.1 : 0.28, 2, 6), 0x3f3f46); leg.position.set(sx * 0.19, crouch ? 0.16 : 0.26, crouch ? 0.12 : 0); g.add(leg);
+    const sandal = mesh(new THREE.BoxGeometry(0.2, 0.08, 0.32), LEATHER); sandal.position.set(sx * 0.19, 0.04, 0.05); g.add(sandal);
   }
-  if (item === 'mallet') {
-    const m = new THREE.Group(); m.position.set(0.55, 1.4, 0.2); m.rotation.z = -0.9; g.add(m);
-    const handle = mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.5, 6), WOOD_DARK); m.add(handle);
-    const hd = mesh(new THREE.BoxGeometry(0.75, 0.45, 0.45), 0x6b7280); hd.position.y = 0.8; m.add(hd);
+  const body = new THREE.Group(); body.position.y = lift; b.add(body);
+  const skirt = mesh(new THREE.CylinderGeometry(0.4, 0.5, 0.36, 8), darker(color)); skirt.position.y = 0.62; body.add(skirt);
+  const torso = mesh(new THREE.CapsuleGeometry(0.4, 0.42, 3, 10), color); torso.position.y = 1.08; body.add(torso);
+  const belt = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 12), LEATHER); belt.position.y = 0.8; body.add(belt);
+  const buckle = mesh(new THREE.BoxGeometry(0.16, 0.12, 0.05), GOLD); buckle.position.set(0, 0.8, 0.42); body.add(buckle);
+  const band = mesh(new THREE.CylinderGeometry(0.41, 0.41, 0.07, 12), METAL); band.position.y = 1.2; body.add(band);
+  const cape = mesh(new THREE.BoxGeometry(0.72, 1.05, 0.05), darker(color, 0.6)); cape.position.set(0, 0.95, -0.42); cape.rotation.x = 0.18; body.add(cape);
+  // Head with helmet and a big team-colored plume (readable from far away).
+  const head = new THREE.Group(); head.position.y = 1.83; body.add(head);
+  head.add(mesh(new THREE.IcosahedronGeometry(0.4, 1), SKIN));
+  const helm = mesh(new THREE.SphereGeometry(0.44, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), METAL); helm.position.y = 0.04; head.add(helm);
+  const brim = mesh(new THREE.TorusGeometry(0.44, 0.05, 4, 14), METAL); brim.rotation.x = Math.PI / 2; brim.position.y = 0.05; head.add(brim);
+  for (const sx of [-1, 1]) {
+    const cheek = mesh(new THREE.BoxGeometry(0.08, 0.3, 0.26), METAL); cheek.position.set(sx * 0.4, -0.12, 0.06); head.add(cheek);
+    const white = mesh(new THREE.SphereGeometry(0.14, 10, 8), 0xffffff); white.position.set(sx * 0.15, -0.02, 0.33); head.add(white);
+    const pupil = mesh(new THREE.SphereGeometry(0.065, 8, 6), 0x111111); pupil.position.set(sx * 0.15 + (rand() - .5) * 0.05, -0.04, 0.46); head.add(pupil);
+  }
+  const plume = mesh(new THREE.TorusGeometry(0.3, 0.1, 5, 12, Math.PI), color); plume.rotation.y = Math.PI / 2; plume.position.y = 0.42; plume.scale.set(1, 1.25, 1); head.add(plume);
+  const holder = mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.14, 6), GOLD); holder.position.y = 0.48; head.add(holder);
+  // Arms with mitten hands.
+  const arms = {};
+  for (const sx of [-1, 1]) {
+    const sh = new THREE.Group(); sh.position.set(sx * 0.46, 1.28, 0); body.add(sh);
+    const arm = mesh(new THREE.CapsuleGeometry(0.1, 0.32, 2, 6), color); arm.position.y = -0.24; sh.add(arm);
+    const hand = mesh(new THREE.IcosahedronGeometry(0.12, 1), SKIN); hand.position.y = -0.5; sh.add(hand);
+    sh.rotation.z = sx * 0.25; arms[sx] = sh;
+  }
+  const R = arms[1], L = arms[-1];
+  if (item === 'mallet') { // wind-up over the shoulder: the big swing is telegraphed
+    R.rotation.set(-2.4, 0, 0.3); L.rotation.set(-2.2, 0, -0.3);
+    const m = new THREE.Group(); m.position.y = -0.55; m.rotation.x = -0.4; R.add(m);
+    const h = mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.4, 6), WOOD_DARK); h.position.y = -0.55; m.add(h);
+    const hd = mesh(new THREE.BoxGeometry(0.7, 0.42, 0.42), 0x6b7280); hd.position.y = -1.25; m.add(hd);
+  } else if (item === 'bat') {
+    R.rotation.set(-1.2, 0, 0.6); L.rotation.set(-1.0, 0, -0.5);
+    const bat = mesh(new THREE.CylinderGeometry(0.09, 0.04, 1.0, 7), WOOD); bat.position.set(0, -0.9, 0); bat.rotation.x = 0.2; R.add(bat);
+  } else if (item === 'bow') { // left arm forward holding the bow, right hand drawing the string
+    L.rotation.set(-1.55, 0, -0.05); R.rotation.set(-0.2, 0, -1.25);
+    const bx = -0.46, by = 1.28, bz = -0.05; // bow arc centre, grip ends up in the left hand
+    const bow = mesh(new THREE.TorusGeometry(0.55, 0.035, 4, 16, Math.PI * 0.9), WOOD_DARK);
+    bow.position.set(bx, by, bz); bow.rotation.set(0, -Math.PI / 2, -0.45 * Math.PI); body.add(bow);
+    const nockZ = -0.32, tipZ = bz + 0.55 * Math.cos(0.45 * Math.PI), tipY = 0.55 * Math.sin(0.45 * Math.PI);
+    for (const sy of [-1, 1]) { // drawn string
+      const len = Math.hypot(tipZ - nockZ, tipY); const str = new THREE.Mesh(new THREE.BoxGeometry(0.015, len, 0.015), new THREE.MeshBasicMaterial({ color: 0xf5f5f4 }));
+      str.position.set(bx, by + sy * tipY / 2, (tipZ + nockZ) / 2); str.rotation.x = -sy * Math.atan2(tipZ - nockZ, tipY); str.userData.outlineParameters = { visible: false }; body.add(str);
+    }
+    const arrow = mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.0, 4), WOOD); arrow.rotation.x = Math.PI / 2; arrow.position.set(bx, by, nockZ + 0.5); body.add(arrow);
+    const tip = mesh(new THREE.ConeGeometry(0.05, 0.14, 4), METAL); tip.rotation.x = Math.PI / 2; tip.position.set(bx, by, nockZ + 1.05); body.add(tip);
+  } else if (item === 'plank') {
+    R.rotation.set(-0.9, 0, 0.1); L.rotation.set(-0.9, 0, -0.1);
+    const p = mesh(new THREE.BoxGeometry(1.1, 0.1, 0.35), WOOD); p.position.set(-0.46, 0.85, 0.65); body.add(p);
   } else if (item === 'crate') {
-    const c = crate(0.6); c.position.set(0, 1.5, 0.55); g.add(c);
+    R.rotation.set(-1.3, 0, 0.1); L.rotation.set(-1.3, 0, -0.1);
+    const c = crate(0.6); c.position.set(0, 1.2, 0.62); body.add(c);
+  }
+  if (opts.hitbox) { // what you see is what you hit
+    for (const [geo, py, col] of [[new THREE.CapsuleGeometry(0.47, 0.6, 3, 12), 0.77, 0x67e8f9], [new THREE.SphereGeometry(0.44, 12, 8), 1.83, 0xfde047]]) {
+      for (const [wf, op] of [[false, 0.22], [true, 0.95]]) {
+        const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, wireframe: wf, transparent: true, opacity: op, depthWrite: false }));
+        m.position.y = py; m.userData.outlineParameters = { visible: false }; g.add(m);
+      }
+    }
   }
   return g;
 }
@@ -404,12 +464,19 @@ for (const [x, z, y] of [[47, 3.5, 0.4], [-47, 5, 0.4], [-46, 6.3, 0.4], [-46.4,
 }
 
 // Players: blue team attacking orange, orange defending, a scuffle at the center.
-player(BLUE, 54.8, 2.2, -Math.PI / 2 - 0.4, 'mallet', -0.15);
+player(BLUE, 54.8, 2.2, -Math.PI / 2 - 0.4, 'mallet', -0.05);
 player(BLUE, 51.5, -3.2, -Math.PI / 2 + 0.5, 'crate');
 player(ORANGE, 55.5, -1.6, Math.PI / 2 + 0.9, null, 0.1);
-player(ORANGE, -3.5, 1.2, -1.9, 'mallet', 0, 2);
-player(BLUE, -6.5, -0.8, 1.4, null, 0.5, 2);
-player(BLUE, -8.5, 2.5, 1.9, 'crate', 0, 2);
+if (VIEW !== 'chars') {
+  player(ORANGE, -3.5, 1.2, -1.9, 'mallet', 0, 2);
+  player(BLUE, -6.5, -0.8, 1.4, null, 0.5, 2);
+  player(BLUE, -8.5, 2.5, 1.9, 'crate', 0, 2);
+} else {
+  player(BLUE, -7.6, -1, 0.45, 'mallet', 0, 2);
+  player(ORANGE, -5.4, -1.3, -0.15, 'bat', 0, 2, { hitbox: true });
+  player(BLUE, -3.3, -1.1, -1.05, 'bow', 0, 2);
+  player(ORANGE, -1.4, -0.4, -0.45, 'plank', 0, 2, { crouch: true });
+}
 player(ORANGE, -30, 0, 1.6, 'crate');
 
 // Clouds below and around the islands.
@@ -449,14 +516,15 @@ if (PHASE === 'storm') {
 }
 
 // ---------- Cameras ----------
-const camera = new THREE.PerspectiveCamera(VIEW === 'wide' ? 40 : VIEW === 'father' ? 42 : 70, innerWidth / innerHeight, 0.1, 1500);
+const camera = new THREE.PerspectiveCamera(VIEW === 'wide' ? 40 : VIEW === 'father' ? 42 : VIEW === 'chars' ? 45 : 70, innerWidth / innerHeight, 0.1, 1500);
 if (VIEW === 'wide') { camera.position.set(-10, 48, 92); camera.lookAt(0, -4, 0); }
 else if (VIEW === 'base') { camera.position.set(-30, 2.3, 3.6); camera.lookAt(-50, 3.0, -2.2); }
+else if (VIEW === 'chars') { camera.position.set(-4.4, 3.6, 5.3); camera.lookAt(-4.4, 3.0, -1.2); }
 else if (VIEW === 'father') { camera.position.set(-4, 15, 19); camera.lookAt(2.5, 3.0, -5); }
 else if (VIEW === 'center') { camera.position.set(-15.5, 4.6, 6.5); camera.lookAt(-1, 3.6, 1.5); }
 else { camera.position.set(48.2, 2.4, 1.2); camera.lookAt(58, 3.6, -1.0); }
 
-if (VIEW !== 'wide' && VIEW !== 'father') { // first-person hands holding the mallet
+if (VIEW !== 'wide' && VIEW !== 'father' && VIEW !== 'chars') { // first-person hands holding the mallet
   scene.add(camera);
   const fp = new THREE.Group(); fp.position.set(0.62, -0.5, -1.05); fp.rotation.set(0.2, -0.35, 0.75); fp.scale.setScalar(0.62); camera.add(fp);
   const handle = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.9, 6), WOOD_DARK); fp.add(handle);

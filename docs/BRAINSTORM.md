@@ -69,18 +69,24 @@ Retenus pour le lancement : voir « Idées validées » (GDD v1.3).
 - Même plan de jeu des deux côtés, décor différent : marbre blanc et lapis (bleu), grès et terre cuite (orange).
 - Centre = ancien forum en ruine (colonnes cassées, mosaïque violette). Ponts en planches inchangés.
 - Rendu cel-shading avec contours (style B).
+- v1.17, demandé par l'utilisateur : tout doit être skill et fluide (comme Minecraft ou Counter-Strike) ; personnages améliorés en petits légionnaires (casque à plumet aux couleurs de l'équipe).
 - v1.16, choisi par l'utilisateur : orientation automatique, accroche intelligente (cale automatique contre le socle), aperçu vert ou rouge avec la raison, achat une fois puis construction partout.
 - v1.15, choisi par l'utilisateur : Bustus jumeaux et statue du père en morceaux au centre ; ciel qui suit les phases.
 
 ### Direction artistique : pistes restantes (proposées le 14/12/2026)
 
 - La base a peur avec son Bustus : statues qui transpirent, fontaine qui tousse, bannières qui tremblent selon l'inclinaison.
-- Joueurs en légionnaires : casque à plumet aux couleurs de l'équipe, petite cape.
 - Têtes de statues décapitables par l'adversaire (cosmétique, à clipper).
 - Vie du décor : pigeons sur les statues, cascade de la fontaine par-dessus le bord, racines sous les îles.
 - Constructions dans le thème : mur en blocs de marbre, dalle de forum, cloche de verre en vitrine de musée.
 
-### Construction
+### Skill (proposé le 14/12/2026, inspiré de Counter-Strike et du PvP de Minecraft)
+
+- **S'accroupir** (Ctrl) : marche lente, silhouette plus basse, et on ne tombe pas du bord en marchant accroupi. Permet de construire au bord du vide sans peur, et de poser une planche sous ses pieds pour avancer au-dessus du vide (comme le « pont » de Minecraft).
+- **Coup à la tête** : ×1,5 dégâts sur la sphère de la tête (flèches et coups). Récompense la visée.
+- **Élan** : la projection d'un coup augmente avec la vitesse du frappeur (sprint, chute). Frapper en sprintant pousse plus loin ; c'est déterministe, il faut le timing.
+- **Pas de pénalité de visée en sautant** : aucune dispersion, mais l'arc ne se charge pas plus vite en l'air (pas de saut-tir abusif).
+
 
 - Pose en ligne : maintenir le clic et glisser pour poser une rangée de planches ou de plateformes. L'utilisateur n'est pas sûr : à essayer lors des tests de jeu (M3), si poser pièce par pièce s'avère pénible.
 

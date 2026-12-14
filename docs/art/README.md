@@ -40,3 +40,14 @@ avec les phases de la partie (`index.html?phase=day|dusk|storm`, vue `father` po
 | Début de partie | ![](phase_day_center.png) | ![](empire_wide.png) |
 | Montée en tension (15 min) | ![](phase_dusk_center.png) | ![](phase_dusk_wide.png) |
 | Mort subite (25 min) | ![](phase_storm_center.png) | ![](phase_storm_wide.png) |
+
+## Version 4 : les personnages jouables (GDD v1.17)
+
+Petits légionnaires : casque à plumet aux couleurs de l'équipe, tunique, cape, gros yeux. Sur l'image de
+présentation, l'orange à la batte montre sa zone de touche (capsule bleue pour le corps, sphère jaune pour
+la tête) : elle colle à la silhouette et ne dépend pas des éléments cosmétiques.
+
+| Vue | Image |
+| --- | --- |
+| Présentation (maillet en préparation, batte, arc, accroupi avec une planche) | ![](players_lineup.png) |
+| Attaque du buste orange | ![](players_attack.png) |

@@ -28,6 +28,13 @@ sans prédiction, un client sentirait un retard entre sa touche et son mouvement
 latence. Ce serait exactement l'effet « lourd » à éviter (GDD section 4). Avec la prédiction, le client
 bouge tout de suite et l'hôte corrige si besoin.
 
+**Compensation de latence** (GDD section 4, « ce qu'on voit est ce qu'on touche ») : quand un client frappe
+ou tire, l'hôte replace les zones de touche des autres joueurs là où le client les voyait au moment du
+clic, vérifie le coup, puis les remet en place. FishNet propose ce mécanisme (retour en arrière des
+collisions) : vérifier au M2 qu'il est disponible dans la version gratuite et qu'il couvre les coups au
+corps à corps comme les flèches. Limiter le retour en arrière (par exemple 200 ms) pour qu'un joueur très
+lagué ne touche pas quelqu'un déjà à l'abri depuis longtemps.
+
 Points d'attention relevés dans la documentation :
 - Steam refuse qu'une même machine se connecte à elle-même entre deux builds : pour tester à deux, il faut
   deux PC et deux comptes Steam. Un seul exécutable peut en revanche être hôte et client à la fois.

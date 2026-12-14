@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.16 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.17 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -79,6 +79,14 @@ Les autres joueurs voient le choix de l'hôte et peuvent quitter à tout moment.
 | G | Lâcher l'objet en main devant soi (un seul exemplaire de la pile) |
 | R | Pivoter une pièce en mode construction |
 | Clic gauche, main vide | Pousser / frapper (5 dégâts, faible projection) |
+
+### Principe : un jeu de skill, fluide et lisible
+
+Comme dans Counter-Strike ou le PvP de Minecraft, c'est le joueur qui fait la différence, jamais le hasard ni une animation pataude :
+- **Aucun hasard dans le combat** : pas de dispersion aléatoire, pas de coup critique aléatoire, pas de dégâts variables. Un même geste donne toujours le même résultat. (Le seul hasard du jeu reste le choix de l'objet rare qui apparaît au centre.)
+- **Ce qu'on voit est ce qu'on touche** : la zone de touche d'un joueur est une capsule pour le corps et une sphère pour la tête, collées à sa silhouette, identiques pour tous. Le plumet, la cape et les futurs éléments cosmétiques ne changent jamais la zone de touche.
+- **Coups lisibles** : chaque coup a une préparation visible et courte (le maillet est levé au-dessus de l'épaule avant de frapper). On peut lire l'attaque adverse et l'esquiver ; aucune animation ne bloque le déplacement ou la visée.
+- **Ressenti réseau honnête** : les déplacements sont prédits côté client (section 12) et l'hôte valide les coups en tenant compte de la latence (compensation de latence) : un coup qui touchait sur l'écran du tireur compte. Détails : `docs/TECH.md`.
 
 ### Sensations de déplacement
 
@@ -264,7 +272,7 @@ Règles :
 
   La lisibilité passe avant l'ambiance : même pendant l'orage, couleurs d'équipe, buste et joueurs restent bien éclairés.
 - Équipes : **bleu contre orange**. Tout ce qui appartient à une équipe (personnages, défenses, projectiles) porte sa couleur.
-- Personnages : silhouettes simples et un peu ridicules.
+- Personnages : **petits légionnaires** un peu ridicules (maquette : `docs/art/players_lineup.png`). Gros yeux exorbités, casque en métal avec un grand **plumet aux couleurs de l'équipe** (lisible de loin), tunique, cape et jupe d'équipe, ceinture de cuir, sandales. Même silhouette et même taille pour les deux équipes ; seules les couleurs changent. Le visage reste neutre (crème), l'équipe se lit au plumet, au torse et à la cape.
 - Buste : voir section 11.1.
 - Assets : packs gratuits (Kenney, Quaternius, KayKit, licence à vérifier) et modèles simples faits dans Blender. Éviter les assets générés par IA (déclaration obligatoire sur Steam).
 - Priorité visuelle aux **effets** : particules et léger tremblement d'écran à l'impact, traînées derrière les projectiles, ralenti sur la chute du buste, sons cartoon et cris exagérés en ragdoll.
@@ -453,6 +461,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.17 (14/12/2026)** : principe « skill, fluide et lisible » (aucun hasard dans le combat, zone de touche identique à la silhouette, coups lisibles, compensation de latence) ; personnages en petits légionnaires (sections 4 et 11).
 - **v1.16 (14/12/2026)** : confort de construction : orientation automatique, accroche intelligente, aperçu vert ou rouge avec la raison ; pas d'annulation de pose (section 9).
 - **v1.15 (14/12/2026)** : histoire des Bustus jumeaux et statue du père au centre ; ciel qui suit les phases de la partie (section 11).
 - **v1.14 (14/12/2026)** : direction artistique : thème « le petit empire de Bustus » en cel-shading avec contours (section 11, maquettes dans `docs/art/`).

@@ -1,0 +1,165 @@
+{
+  "player": {
+    "maxHp": 100,
+    "regenDelaySec": 5,
+    "regenPerSec": 5,
+    "respawnSec": 5,
+    "respawnInvulnSec": 2,
+    "ragdollSec": 1.5,
+    "friendlyDamage": false,
+    "inventorySlots": 5,
+    "maxStack": 99
+  },
+  "match": {
+    "prepSec": 120,
+    "tensionAtSec": 900,
+    "suddenDeathAtSec": 1500,
+    "startPlanksPerPlayer": 4,
+    "startGoldPerPlayer": 10
+  },
+  "bust": {
+    "fallAngleDeg": 35,
+    "recoverDelaySec": 20,
+    "recoverDegPerSec": 1,
+    "pushBackDegPerSec": 3,
+    "malletTopDeg": 7,
+    "malletBaseDeg": 4,
+    "bombDeg": 12,
+    "bombRangeM": 2,
+    "lightHitDeg": 2,
+    "handHitDeg": 0,
+    "reinforcedFactor": 0.7,
+    "wedgeFactor": 0.5,
+    "suddenDeathFactor": 2,
+    "safetyNetResetDeg": 20,
+    "moodThresholdsDeg": [
+      10,
+      20,
+      30
+    ]
+  },
+  "economy": {
+    "baseGenIntervalPerPlayerSec": 6,
+    "baseGenUpgradeFactor": 1.5,
+    "centerGenSpeedFactor": 1.5,
+    "tensionGenFactor": 1.5,
+    "rareSpawnSec": 90,
+    "rareSpawnTensionSec": 60
+  },
+  "weapons": {
+    "hand": {
+      "damage": 5,
+      "knockbackM": 2,
+      "cooldownSec": 0.4,
+      "structureDamage": 1,
+      "price": 0
+    },
+    "pickaxe": {
+      "damage": 10,
+      "knockbackM": 2,
+      "cooldownSec": 0.8,
+      "structureDamage": 15,
+      "price": 12
+    },
+    "bat": {
+      "damage": 20,
+      "knockbackM": 6,
+      "cooldownSec": 0.6,
+      "structureDamage": 3,
+      "price": 10
+    },
+    "mallet": {
+      "damage": 40,
+      "knockbackM": 12,
+      "cooldownSec": 1.5,
+      "structureDamage": 10,
+      "price": 25
+    },
+    "bow": {
+      "damageMin": 15,
+      "damageMax": 35,
+      "chargeSec": 1,
+      "knockbackM": 2,
+      "structureDamage": 2,
+      "price": 15
+    },
+    "brick": {
+      "damage": 10,
+      "structureDamage": 2,
+      "pricePer3": 3
+    },
+    "crate": {
+      "damage": 15,
+      "structureDamage": 2,
+      "price": 2
+    },
+    "bomb": {
+      "damage": 50,
+      "radiusM": 4,
+      "fuseSec": 3,
+      "structureDamage": 60
+    }
+  },
+  "rareItems": {
+    "pool": [
+      "bomb",
+      "bowlingBall",
+      "magnet",
+      "swapBall"
+    ],
+    "bowlingBall": {
+      "damage": 20,
+      "knockbackM": 8,
+      "structureDamage": 10,
+      "bustDeg": 6,
+      "despawnIdleSec": 10
+    },
+    "magnet": {
+      "durationSec": 5,
+      "radiusM": 10
+    },
+    "swapBall": {
+      "maxRangeM": 30
+    }
+  },
+  "shop": {
+    "planks4": 4,
+    "arrows5": 5,
+    "fan": 15,
+    "stoneWall": 12,
+    "teamDoor": 10,
+    "slipperyFloor": 8,
+    "trampoline": 15,
+    "glassBell": 20,
+    "safetyNet": 25,
+    "platform": 3,
+    "ramp": 4,
+    "baseGenUpgrade": 30,
+    "reinforcedPedestal": 20
+  },
+  "building": {
+    "maxPiecesPerTeam": 150,
+    "maxHeightM": 12,
+    "noBuildRadiusM": 3,
+    "plankHeightM": 1,
+    "stoneWallHeightM": 2.5
+  },
+  "structureHp": {
+    "plank": 10,
+    "stoneWall": 60,
+    "teamDoor": 30,
+    "slipperyFloor": 10,
+    "trampoline": 6,
+    "glassBell": 40,
+    "safetyNet": 20,
+    "fan": 15,
+    "platform": 10,
+    "ramp": 15
+  },
+  "movement": {
+    "walkSpeed": 5,
+    "sprintSpeed": 7.5,
+    "jumpHeightM": 1.2,
+    "stepHeightM": 0.5
+  }
+}

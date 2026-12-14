@@ -1,0 +1,110 @@
+using BustWars.Core.Inventory;
+
+namespace BustWars.Core.Tests;
+
+public class InventoryTests
+{
+    private static PlayerInventory NewInventory() => new(5, 99);
+
+    [Fact]
+    public void Stackables_merge_into_one_slot()
+    {
+        PlayerInventory inv = NewInventory();
+        inv.Add(ItemIds.Plank, 4);
+        inv.Add(ItemIds.Plank, 4);
+        Assert.Equal(new ItemStack(ItemIds.Plank, 8).ToString(), inv[0].ToString());
+        Assert.True(inv[1].IsEmpty);
+    }
+
+    [Fact]
+    public void Weapons_take_one_slot_each()
+    {
+        PlayerInventory inv = NewInventory();
+        Assert.Equal(2, inv.Add(ItemIds.Mallet, 2));
+        Assert.Equal(1, inv[0].Count);
+        Assert.Equal(1, inv[1].Count);
+    }
+
+    [Fact]
+    public void Stacks_overflow_into_a_new_slot_past_the_limit()
+    {
+        PlayerInventory inv = NewInventory();
+        inv.Add(ItemIds.Gold, 120);
+        Assert.Equal(99, inv[0].Count);
+        Assert.Equal(21, inv[1].Count);
+        Assert.Equal(120, inv.CountOf(ItemIds.Gold));
+    }
+
+    [Fact]
+    public void Full_inventory_leaves_the_rest_on_the_ground()
+    {
+        PlayerInventory inv = NewInventory();
+        inv.Add(ItemIds.Bat, 1);
+        inv.Add(ItemIds.Mallet, 1);
+        inv.Add(ItemIds.Bow, 1);
+        inv.Add(ItemIds.Pickaxe, 1);
+        inv.Add(ItemIds.Gold, 98);
+        Assert.Equal(0, inv.Add(ItemIds.Crate, 1));
+        Assert.Equal(1, inv.Add(ItemIds.Gold, 5)); // only room for one more coin
+    }
+
+    [Fact]
+    public void Drop_takes_one_unit_from_the_selected_slot()
+    {
+        PlayerInventory inv = NewInventory();
+        inv.Add(ItemIds.Brick, 3);
+        Assert.Equal(ItemIds.Brick, inv.TakeOneFromSelected());
+        Assert.Equal(2, inv.Selected.Count);
+        inv.Select(4);
+        Assert.Null(inv.TakeOneFromSelected());
+    }
+
+    [Fact]
+    public void Scroll_wraps_around()
+    {
+        PlayerInventory inv = NewInventory();
+        inv.Scroll(-1);
+        Assert.Equal(4, inv.SelectedIndex);
+        inv.Scroll(2);
+        Assert.Equal(1, inv.SelectedIndex);
+    }
+
+    [Fact]
+    public void Death_drops_every_stack_and_void_loses_everything()
+    {
+        PlayerInventory inv = NewInventory();
+        inv.Add(ItemIds.Gold, 30);
+        inv.Add(ItemIds.Mallet, 1);
+        List<ItemStack> dropped = inv.DropAll();
+        Assert.Equal(2, dropped.Count);
+        Assert.Equal(0, inv.CountOf(ItemIds.Gold));
+
+        inv.Add(ItemIds.Gold, 30);
+        inv.Clear();
+        Assert.Equal(0, inv.CountOf(ItemIds.Gold));
+    }
+
+    [Fact]
+    public void Shop_checks_gold_and_room()
+    {
+        PlayerInventory inv = NewInventory();
+        inv.Add(ItemIds.Gold, 10);
+        Assert.False(ShopRules.TryBuy(inv, ItemIds.Mallet, 1, 25));
+        Assert.True(ShopRules.TryBuy(inv, ItemIds.Bat, 1, 10));
+        Assert.Equal(0, inv.CountOf(ItemIds.Gold));
+        Assert.Equal(1, inv.CountOf(ItemIds.Bat));
+    }
+
+    [Fact]
+    public void Spending_all_gold_frees_its_slot_for_the_purchase()
+    {
+        PlayerInventory inv = NewInventory();
+        inv.Add(ItemIds.Bat, 1);
+        inv.Add(ItemIds.Bow, 1);
+        inv.Add(ItemIds.Pickaxe, 1);
+        inv.Add(ItemIds.Plank, 4);
+        inv.Add(ItemIds.Gold, 25);
+        Assert.True(ShopRules.TryBuy(inv, ItemIds.Mallet, 1, 25));
+        Assert.Equal(1, inv.CountOf(ItemIds.Mallet));
+    }
+}

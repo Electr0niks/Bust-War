@@ -345,6 +345,8 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
 
 ## 15. Valeurs d'équilibrage de départ
 
+**Depuis le M1, les valeurs vivent dans `unity/Assets/_Project/Config/balance.json`**, le seul fichier d'équilibrage du jeu. Le bloc ci-dessous garde les valeurs de départ comme référence de conception ; en cas d'écart, c'est `balance.json` qui fait foi. Un test automatique (`tests/`) vérifie que chaque clé du fichier correspond à un champ du code.
+
 ```json
 {
   "player": { "maxHp": 100, "regenDelaySec": 5, "regenPerSec": 5, "respawnSec": 5, "respawnInvulnSec": 2, "ragdollSec": 1.5, "friendlyDamage": false,
@@ -356,7 +358,7 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
   "economy": { "baseGenIntervalPerPlayerSec": 6, "baseGenUpgradeFactor": 1.5, "centerGenSpeedFactor": 1.5, "tensionGenFactor": 1.5,
                "rareSpawnSec": 90, "rareSpawnTensionSec": 60 },
   "weapons": {
-    "hand":   { "damage": 5,  "knockbackM": 2,  "cooldownSec": 0.4, "structureDamage": 1 },
+    "hand":   { "damage": 5,  "knockbackM": 2,  "cooldownSec": 0.4, "structureDamage": 1, "price": 0 },
     "pickaxe":{ "damage": 10, "knockbackM": 2,  "cooldownSec": 0.8, "structureDamage": 15, "price": 12 },
     "bat":    { "damage": 20, "knockbackM": 6,  "cooldownSec": 0.6, "structureDamage": 3, "price": 10 },
     "mallet": { "damage": 40, "knockbackM": 12, "cooldownSec": 1.5, "structureDamage": 10, "price": 25 },

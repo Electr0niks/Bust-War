@@ -24,9 +24,9 @@
 .gradle/
 ExportedObj/
 .consulo/
-*.csproj
+/unity/*.csproj
 *.unityproj
-*.sln
+/unity/*.sln
 *.suo
 *.tmp
 *.user
@@ -62,6 +62,13 @@ crashlytics-build.properties
 
 # Steamworks local test file
 steam_appid.txt
+
+# ---------------------------------------------------------------
+# .NET test projects (tests/)
+# ---------------------------------------------------------------
+/tests/**/bin/
+/tests/**/obj/
+/tests/**/TestResults/
 
 # ---------------------------------------------------------------
 # Blender backups

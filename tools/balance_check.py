@@ -1,28 +1,24 @@
 #!/usr/bin/env python3
 """Balance sanity check for Bust Wars.
 
-Reads the starting balance values from the JSON block in docs/GDD.md (section 15),
-so the GDD stays the single source of truth, then prints key derived numbers:
+Reads the game balance file (unity/Assets/_Project/Config/balance.json), the single
+source of balance values since M1, then prints key derived numbers:
 bust topple times, time-to-kill, structure break times and the gold economy.
 
-Usage: python3 tools/balance_check.py [path/to/GDD.md]
+Usage: python3 tools/balance_check.py [path/to/balance.json]
 """
 
 import json
 import math
-import re
 import sys
 from pathlib import Path
 
-DEFAULT_GDD = Path(__file__).resolve().parent.parent / "docs" / "GDD.md"
+DEFAULT_BALANCE = (Path(__file__).resolve().parent.parent
+                   / "unity" / "Assets" / "_Project" / "Config" / "balance.json")
 
 
-def load_balance(gdd_path):
-    """Extract the first ```json block found after the section 15 heading."""
-    text = Path(gdd_path).read_text(encoding="utf-8")
-    section = text.split("## 15.", 1)[1]
-    match = re.search(r"```json\n(.*?)\n```", section, re.S)
-    return json.loads(match.group(1))
+def load_balance(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def hits_to_reach(target, per_hit):
@@ -110,8 +106,8 @@ def economy_report(cfg):
 
 
 def main():
-    gdd = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_GDD
-    cfg = load_balance(gdd)
+    path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_BALANCE
+    cfg = load_balance(path)
     bust_report(cfg)
     ttk_report(cfg)
     structure_report(cfg)

@@ -1,0 +1,220 @@
+using System;
+
+namespace BustWars.Core.Config
+{
+    // Mirror of Config/balance.json. Field names must match the JSON keys exactly
+    // (Unity's JsonUtility maps public fields by name). No logic here.
+
+    [Serializable]
+    public class BalanceConfig
+    {
+        public PlayerConfig player = new PlayerConfig();
+        public MatchConfig match = new MatchConfig();
+        public BustConfig bust = new BustConfig();
+        public EconomyConfig economy = new EconomyConfig();
+        public WeaponsConfig weapons = new WeaponsConfig();
+        public RareItemsConfig rareItems = new RareItemsConfig();
+        public ShopConfig shop = new ShopConfig();
+        public BuildingConfig building = new BuildingConfig();
+        public StructureHpConfig structureHp = new StructureHpConfig();
+        public MovementConfig movement = new MovementConfig();
+    }
+
+    [Serializable]
+    public class PlayerConfig
+    {
+        public float maxHp;
+        public float regenDelaySec;
+        public float regenPerSec;
+        public float respawnSec;
+        public float respawnInvulnSec;
+        public float ragdollSec;
+        public bool friendlyDamage;
+        public int inventorySlots;
+        public int maxStack;
+    }
+
+    [Serializable]
+    public class MatchConfig
+    {
+        public float prepSec;
+        public float tensionAtSec;
+        public float suddenDeathAtSec;
+        public int startPlanksPerPlayer;
+        public int startGoldPerPlayer;
+    }
+
+    [Serializable]
+    public class BustConfig
+    {
+        public float fallAngleDeg;
+        public float recoverDelaySec;
+        public float recoverDegPerSec;
+        public float pushBackDegPerSec;
+        public float malletTopDeg;
+        public float malletBaseDeg;
+        public float bombDeg;
+        public float bombRangeM;
+        public float lightHitDeg;
+        public float handHitDeg;
+        public float reinforcedFactor;
+        public float wedgeFactor;
+        public float suddenDeathFactor;
+        public float safetyNetResetDeg;
+        public float[] moodThresholdsDeg = new float[0];
+    }
+
+    [Serializable]
+    public class EconomyConfig
+    {
+        public float baseGenIntervalPerPlayerSec;
+        public float baseGenUpgradeFactor;
+        public float centerGenSpeedFactor;
+        public float tensionGenFactor;
+        public float rareSpawnSec;
+        public float rareSpawnTensionSec;
+    }
+
+    [Serializable]
+    public class WeaponsConfig
+    {
+        public MeleeWeaponConfig hand = new MeleeWeaponConfig();
+        public MeleeWeaponConfig pickaxe = new MeleeWeaponConfig();
+        public MeleeWeaponConfig bat = new MeleeWeaponConfig();
+        public MeleeWeaponConfig mallet = new MeleeWeaponConfig();
+        public BowConfig bow = new BowConfig();
+        public BrickConfig brick = new BrickConfig();
+        public CrateConfig crate = new CrateConfig();
+        public BombConfig bomb = new BombConfig();
+    }
+
+    [Serializable]
+    public class MeleeWeaponConfig
+    {
+        public float damage;
+        public float knockbackM;
+        public float cooldownSec;
+        public float structureDamage;
+        public int price;
+    }
+
+    [Serializable]
+    public class BowConfig
+    {
+        public float damageMin;
+        public float damageMax;
+        public float chargeSec;
+        public float knockbackM;
+        public float structureDamage;
+        public int price;
+    }
+
+    [Serializable]
+    public class BrickConfig
+    {
+        public float damage;
+        public float structureDamage;
+        public int pricePer3;
+    }
+
+    [Serializable]
+    public class CrateConfig
+    {
+        public float damage;
+        public float structureDamage;
+        public int price;
+    }
+
+    [Serializable]
+    public class BombConfig
+    {
+        public float damage;
+        public float radiusM;
+        public float fuseSec;
+        public float structureDamage;
+    }
+
+    [Serializable]
+    public class RareItemsConfig
+    {
+        public string[] pool = new string[0];
+        public BowlingBallConfig bowlingBall = new BowlingBallConfig();
+        public MagnetConfig magnet = new MagnetConfig();
+        public SwapBallConfig swapBall = new SwapBallConfig();
+    }
+
+    [Serializable]
+    public class BowlingBallConfig
+    {
+        public float damage;
+        public float knockbackM;
+        public float structureDamage;
+        public float bustDeg;
+        public float despawnIdleSec;
+    }
+
+    [Serializable]
+    public class MagnetConfig
+    {
+        public float durationSec;
+        public float radiusM;
+    }
+
+    [Serializable]
+    public class SwapBallConfig
+    {
+        public float maxRangeM;
+    }
+
+    [Serializable]
+    public class ShopConfig
+    {
+        public int planks4;
+        public int arrows5;
+        public int fan;
+        public int stoneWall;
+        public int teamDoor;
+        public int slipperyFloor;
+        public int trampoline;
+        public int glassBell;
+        public int safetyNet;
+        public int platform;
+        public int ramp;
+        public int baseGenUpgrade;
+        public int reinforcedPedestal;
+    }
+
+    [Serializable]
+    public class BuildingConfig
+    {
+        public int maxPiecesPerTeam;
+        public float maxHeightM;
+        public float noBuildRadiusM;
+        public float plankHeightM;
+        public float stoneWallHeightM;
+    }
+
+    [Serializable]
+    public class StructureHpConfig
+    {
+        public float plank;
+        public float stoneWall;
+        public float teamDoor;
+        public float slipperyFloor;
+        public float trampoline;
+        public float glassBell;
+        public float safetyNet;
+        public float fan;
+        public float platform;
+        public float ramp;
+    }
+
+    [Serializable]
+    public class MovementConfig
+    {
+        public float walkSpeed;
+        public float sprintSpeed;
+        public float jumpHeightM;
+        public float stepHeightM;
+    }
+}

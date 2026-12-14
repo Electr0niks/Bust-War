@@ -14,7 +14,7 @@
 <body>
 <script type="module">
 // Art direction mockup only (not game code). URL params:
-//   view = wide | base | bust | center     style = flat | toon
+//   view = wide | base | bust | center | father     style = flat | toon     phase = day | dusk | storm
 import * as THREE from 'three';
 import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 
@@ -22,6 +22,13 @@ const params = new URLSearchParams(location.search);
 const VIEW = params.get('view') || 'wide';
 const STYLE = params.get('style') || 'flat';
 const TOON = STYLE === 'toon';
+const PHASE = params.get('phase') || 'day';
+// Sky follows the match phases (GDD 11): day, tension (dusk), sudden death (storm).
+const PH = {
+  day:   { sky: ['#3d9bff', '#8ccaff', '#d8efff'], fog: 0xb9defd, hemi: [0xcfe8ff, 0x8a7a60, 1.6], sun: [0xfff1d6, 2.2], sunPos: [-40, 80, 50], cloud: 0xffffff },
+  dusk:  { sky: ['#34408f', '#d9736b', '#ffc27a'], fog: 0xf2a77a, hemi: [0xb8a6ff, 0x7a4a3a, 1.35], sun: [0xffa860, 2.6], sunPos: [-110, 32, 30], cloud: 0xf3c2b0 },
+  storm: { sky: ['#151b27', '#2c3546', '#4d5870'], fog: 0x3b4558, hemi: [0x9fb2d6, 0x3a3a48, 1.5], sun: [0xc8d6ff, 1.5], sunPos: [-30, 80, 60], cloud: 0x6b7385 },
+}[PHASE];
 
 const BLUE = 0x3b82f6, ORANGE = 0xf97316;
 const MARBLE = 0xf1eee9, WOOD = 0xb7794a, WOOD_DARK = 0x8a5532, GRASS = 0x86cf6b;
@@ -69,16 +76,16 @@ function jitter(geo, amount) {
 // ---------- Sky (screen-space gradient) ----------
 const skyCanvas = document.createElement('canvas'); skyCanvas.width = 2; skyCanvas.height = 256;
 const sctx = skyCanvas.getContext('2d'); const grad = sctx.createLinearGradient(0, 0, 0, 256);
-grad.addColorStop(0, '#3d9bff'); grad.addColorStop(0.55, '#8ccaff'); grad.addColorStop(1, '#d8efff');
+grad.addColorStop(0, PH.sky[0]); grad.addColorStop(0.55, PH.sky[1]); grad.addColorStop(1, PH.sky[2]);
 sctx.fillStyle = grad; sctx.fillRect(0, 0, 2, 256);
 const skyTex = new THREE.CanvasTexture(skyCanvas); skyTex.colorSpace = THREE.SRGBColorSpace;
 scene.background = skyTex;
-scene.fog.color.set(0xb9defd);
+scene.fog.color.set(PH.fog);
 
 // ---------- Lights ----------
-scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x8a7a60, TOON ? 1.6 : 1.3));
-const sun = new THREE.DirectionalLight(0xfff1d6, TOON ? 2.2 : 2.8);
-sun.position.set(-40, 80, 50); sun.castShadow = true;
+scene.add(new THREE.HemisphereLight(PH.hemi[0], PH.hemi[1], PH.hemi[2] * (TOON ? 1 : 0.8)));
+const sun = new THREE.DirectionalLight(PH.sun[0], PH.sun[1] * (TOON ? 1 : 1.25));
+sun.position.set(...PH.sunPos); sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
 Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 60, bottom: -60, near: 1, far: 250 });
 sun.shadow.bias = -0.0005; scene.add(sun);
@@ -350,11 +357,28 @@ for (const s of [-1, 1]) {
 }
 
 // Center: rare item pedestal with glow, center generator, coins.
-const rarePed = mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.8, 8), STONE); rarePed.position.set(0, 2.4, -4); scene.add(rarePed);
-const bowling = mesh(new THREE.IcosahedronGeometry(0.55, 1), 0x7e22ce); bowling.position.set(0, 3.4, -4); scene.add(bowling);
+// The father of the twins, fallen in pieces. Weathered stone, gold laurels, a beard to tell him apart.
+const FATHER = 0xcfc8b8, FATHER_GOLD = 0xe0a91a;
+// His open hand rises from the ground and holds the rare item.
+const fHand = new THREE.Group(); fHand.position.set(0, 2, -4); fHand.rotation.y = 0.4; scene.add(fHand);
+const fArm = mesh(jitter(new THREE.CylinderGeometry(0.75, 0.95, 1.6, 8), 0.08), FATHER); fArm.position.set(-0.9, 0.5, 0); fArm.rotation.z = 0.5; fHand.add(fArm);
+const fPalm = mesh(new THREE.BoxGeometry(2.0, 0.55, 2.0), FATHER); fPalm.position.set(0, 1.0, 0); fHand.add(fPalm);
+for (let i = 0; i < 4; i++) {
+  const f = mesh(new THREE.BoxGeometry(1.1, 0.42, 0.42), FATHER); f.position.set(1.35, 1.32, -0.72 + i * 0.48); f.rotation.z = 0.75 + (i % 2) * 0.12; fHand.add(f);
+}
+const fThumb = mesh(new THREE.BoxGeometry(0.8, 0.42, 0.46), FATHER); fThumb.position.set(0.1, 1.4, 1.2); fThumb.rotation.set(0, -0.5, 0.7); fHand.add(fThumb);
+const bowling = mesh(new THREE.IcosahedronGeometry(0.55, 1), 0x7e22ce); bowling.position.set(0, 3.85, -4); scene.add(bowling);
+// His head lies on its side in the grass, half sunk; players can climb on it.
+const fHead = bustHead(FATHER_GOLD, 'haughty', FATHER); fHead.scale.setScalar(2.7);
+fHead.rotation.order = 'YXZ'; fHead.position.set(5.6, 3.0, -7.6); fHead.rotation.set(-0.95, -0.55, 0.25); scene.add(fHead);
+const beard = mesh(jitter(new THREE.BoxGeometry(1.7, 0.9, 0.9, 3, 2, 2), 0.12), FATHER); beard.position.set(0, -1.05, 0.45); fHead.add(beard);
+for (const [x, z, r] of [[3.6, -6.2, 0.5], [7.4, -9.2, 0.45], [4.2, -9.8, 0.4]]) { const m = mesh(jitter(new THREE.IcosahedronGeometry(r, 0), 0.1), 0x4f8f45); m.position.set(x, 2.15, z); scene.add(m); }
+// A broken forearm chunk and a toga fragment lying around.
+const fChunk = mesh(jitter(new THREE.CylinderGeometry(0.9, 1.0, 2.6, 8), 0.12), FATHER); fChunk.rotation.set(Math.PI / 2, 0, 0.9); fChunk.position.set(-6.2, 2.7, -6.4); scene.add(fChunk);
+const toga = mesh(jitter(new THREE.BoxGeometry(2.6, 1.1, 1.6, 3, 2, 2), 0.2), FATHER); toga.position.set(-3.5, 2.5, 8.6); toga.rotation.set(0.2, 0.6, 0.15); scene.add(toga);
 const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 14, 12, 1, true),
   new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
-beam.position.set(0, 9.5, -4); beam.userData.outlineParameters = { visible: false }; scene.add(beam);
+beam.position.set(0, 10.2, -4); beam.userData.outlineParameters = { visible: false }; scene.add(beam);
 const cgen = mesh(new THREE.CylinderGeometry(0.7, 0.9, 1.8, 6), STONE); cgen.position.set(0, 2.9, 4); scene.add(cgen);
 const cgem = mesh(new THREE.OctahedronGeometry(0.55), GOLD, TOON ? {} : { emissive: 0x806000 }); cgem.position.set(0, 4.3, 4); scene.add(cgem);
 for (let i = 0; i < 7; i++) coin((rand() - .5) * 6, 2.05, 4 + (rand() - .5) * 5);
@@ -363,7 +387,7 @@ const arena = mesh(new THREE.CylinderGeometry(8.2, 8.2, 0.08, 22), 0xe2ddd2); ar
 const arenaRing = mesh(new THREE.CylinderGeometry(6.6, 6.6, 0.1, 22), 0x8b5cf6); arenaRing.position.set(0, 2.05, 0); scene.add(arenaRing);
 const arenaIn = mesh(new THREE.CylinderGeometry(6.0, 6.0, 0.12, 22), 0xe9e4da); arenaIn.position.set(0, 2.06, 0); scene.add(arenaIn);
 const ruins = new THREE.Group(); ruins.position.y = 2; scene.add(ruins);
-for (const [deg, h, br] of [[40, 4, false], [75, 3, true], [130, 4, false], [222, 3.4, true], [262, 4, false], [312, 2.6, true]]) {
+for (const [deg, h, br] of [[40, 4, false], [75, 3, true], [130, 4, false], [222, 3.4, true], [262, 4, false], [340, 2.6, true]]) {
   const a = THREE.MathUtils.degToRad(deg); column(ruins, Math.cos(a) * 10.4, Math.sin(a) * 10.4, h, 0xe9e4da, 0.4, br);
 }
 const fallen = mesh(new THREE.CylinderGeometry(0.4, 0.4, 3, 8), 0xe9e4da); fallen.rotation.set(Math.PI / 2, 0, 0.7); fallen.position.set(6.5, 2.4, -6); scene.add(fallen);
@@ -392,21 +416,47 @@ player(ORANGE, -30, 0, 1.6, 'crate');
 function cloud(x, y, z, s) {
   const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
   for (let i = 0; i < 6; i++) {
-    const p = new THREE.Mesh(new THREE.IcosahedronGeometry(s * (0.6 + rand() * 0.6), 0), mat(0xffffff, TOON ? {} : { roughness: 1, emissive: 0x8090a0 }));
+    const p = new THREE.Mesh(new THREE.IcosahedronGeometry(s * (0.6 + rand() * 0.6), 0), mat(PH.cloud, TOON ? {} : { roughness: 1, emissive: 0x8090a0 }));
     p.position.set((rand() - .5) * s * 3, (rand() - .5) * s * 0.6, (rand() - .5) * s * 1.5); g.add(p);
   }
 }
 for (let i = 0; i < 30; i++) cloud((rand() - .5) * 360, -45 - rand() * 30, -40 - rand() * 200, 5 + rand() * 7);
 for (let i = 0; i < 8; i++) cloud((rand() - .5) * 360, 25 + rand() * 25, -120 - rand() * 100, 6 + rand() * 6);
 
+if (PHASE === 'storm') {
+  const boltMat = new THREE.MeshBasicMaterial({ color: 0xfff6c2 });
+  function bolt(x, z, top, bottom) {
+    let px = x, py = top;
+    while (py > bottom) {
+      const nx = px + (rand() - .5) * 6, ny = py - 4 - rand() * 4;
+      const len = Math.hypot(nx - px, ny - py);
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(0.5, len, 0.5), boltMat);
+      seg.position.set((px + nx) / 2, (py + ny) / 2, z); seg.rotation.z = Math.atan2(px - nx, ny - py) ; seg.userData.outlineParameters = { visible: false };
+      scene.add(seg); px = nx; py = ny;
+    }
+  }
+  bolt(70, -140, 70, -20); bolt(-95, -120, 60, 0);
+  const rainMat = new THREE.MeshBasicMaterial({ color: 0xb8c4dc, transparent: true, opacity: 0.35, depthWrite: false });
+  for (let i = 0; i < 900; i++) {
+    const r = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.6, 0.04), rainMat);
+    r.position.set((rand() - .5) * 160, rand() * 40 - 5, (rand() - .5) * 90); r.rotation.z = 0.15; r.userData.outlineParameters = { visible: false }; scene.add(r);
+  }
+  // Rock chunks breaking off under the islands.
+  for (const [cx, cz] of [[-50, 0], [50, 0], [0, 0]]) for (let i = 0; i < 6; i++) {
+    const c = mesh(jitter(new THREE.IcosahedronGeometry(0.6 + rand() * 1.1, 0), 0.3), ROCK_DARK);
+    c.position.set(cx + (rand() - .5) * 18, -10 - rand() * 22, cz + (rand() - .5) * 18); c.rotation.set(rand() * 3, rand() * 3, 0); scene.add(c);
+  }
+}
+
 // ---------- Cameras ----------
-const camera = new THREE.PerspectiveCamera(VIEW === 'wide' ? 40 : 70, innerWidth / innerHeight, 0.1, 1500);
+const camera = new THREE.PerspectiveCamera(VIEW === 'wide' ? 40 : VIEW === 'father' ? 42 : 70, innerWidth / innerHeight, 0.1, 1500);
 if (VIEW === 'wide') { camera.position.set(-10, 48, 92); camera.lookAt(0, -4, 0); }
 else if (VIEW === 'base') { camera.position.set(-30, 2.3, 3.6); camera.lookAt(-50, 3.0, -2.2); }
-else if (VIEW === 'center') { camera.position.set(-15.5, 4.4, 5.5); camera.lookAt(-2, 3.2, -0.5); }
+else if (VIEW === 'father') { camera.position.set(-4, 15, 19); camera.lookAt(2.5, 3.0, -5); }
+else if (VIEW === 'center') { camera.position.set(-15.5, 4.6, 6.5); camera.lookAt(-1, 3.6, 1.5); }
 else { camera.position.set(48.2, 2.4, 1.2); camera.lookAt(58, 3.6, -1.0); }
 
-if (VIEW !== 'wide') { // first-person hands holding the mallet
+if (VIEW !== 'wide' && VIEW !== 'father') { // first-person hands holding the mallet
   scene.add(camera);
   const fp = new THREE.Group(); fp.position.set(0.62, -0.5, -1.05); fp.rotation.set(0.2, -0.35, 0.75); fp.scale.setScalar(0.62); camera.add(fp);
   const handle = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.9, 6), WOOD_DARK); fp.add(handle);

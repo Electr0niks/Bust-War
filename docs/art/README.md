@@ -28,3 +28,15 @@ différent : marbre blanc et lapis pour le bleu, grès et terre cuite pour l'ora
 
 Les images de la version 1 (`wide_*`, `bust_*`, `center_*`) ont été faites avec l'ancienne scène,
 visible dans l'historique Git.
+
+## Version 3 : la statue du père et le ciel des phases (GDD v1.15)
+
+Au centre, la statue géante du père des jumeaux est tombée en morceaux : sa main ouverte tient l'objet rare,
+sa tête est couchée dans l'herbe, un morceau de bras et un pan de toge traînent autour. Le ciel change
+avec les phases de la partie (`index.html?phase=day|dusk|storm`, vue `father` pour le centre).
+
+| Phase | Centre | Vue d'ensemble |
+| --- | --- | --- |
+| Début de partie | ![](phase_day_center.png) | ![](empire_wide.png) |
+| Montée en tension (15 min) | ![](phase_dusk_center.png) | ![](phase_dusk_wide.png) |
+| Mort subite (25 min) | ![](phase_storm_center.png) | ![](phase_storm_wide.png) |

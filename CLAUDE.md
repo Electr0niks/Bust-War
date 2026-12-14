@@ -34,6 +34,7 @@ performances tenues, cas limites essayés, tests `Core` au vert. Revue de code a
 
 - **Code, noms et commentaires : en anglais** (commentaires courts).
 - **Documentation (`docs/`, ce fichier, messages à l'utilisateur) : en français.**
+- **Textes du jeu** : jamais en dur dans le code, toujours une clé dans `Localization/fr.json` et `en.json`.
 - Moteur : Unity 6, C#. Le projet Unity vivra dans `unity/` (pas encore créé).
 - Organisation du code conseillée (GDD section 12) : `Scripts/Player`, `Scripts/Inventory`,
   `Scripts/Combat`, `Scripts/Bust`, `Scripts/Economy`, `Scripts/Building`, `Scripts/Match`,

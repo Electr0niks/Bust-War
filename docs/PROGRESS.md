@@ -3,15 +3,16 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.12), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.13), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
   `docs/TECH.md` (réseau, Steam, assets), `docs/QUALITY.md` (charte qualité), `docs/AUDIO_VFX.md` (sons et effets
   de chaque action), `docs/UI.md` + `docs/hud_mockup.svg` (interface).
 - Règles du jeu écrites en C# sans Unity dans `unity/Assets/_Project/Scripts/Core/` : inclinaison du buste,
   inventaire, boutique, phases de partie, générateurs d'or, configuration (M1), et en avance sur M3 à M5 :
   PV, régénération, mort, réapparition, invulnérabilité, résistance des constructions, règles de pose,
-  objets rares, titres de fin de partie. 66 tests passent (`tests/`).
+  objets rares, titres de fin de partie, traduction. 73 tests passent (`tests/`).
 - `unity/Assets/_Project/Config/balance.json` : fichier d'équilibrage unique.
+- `unity/Assets/_Project/Localization/` : textes du jeu en français et en anglais (111 clés).
 - Outils : `tools/balance_check.py` (calculs d'équilibrage), `tools/map_svg.py` (schéma de la carte),
   `tools/hud_svg.py` (maquette de l'écran de jeu).
 - Unity pas encore installé : le projet Unity lui-même (scènes, paramètres) n'existe pas encore.
@@ -29,6 +30,7 @@ que les scripts de `Core` compilent dans Unity, puis dérouler les étapes du M1
 
 ## Décisions récentes
 
+- 14/12/2026 : GDD v1.13. Français et anglais au lancement ; textes dans des tables de traduction testées.
 - 14/12/2026 : GDD v1.11. Exigence de qualité : définition de « terminé », budgets de performance, sensations
   de jeu, sessions de test (`docs/QUALITY.md`) ; tests lancés automatiquement sur GitHub.
 - 14/12/2026 : GDD v1.10. Objets rares non cumulables sur le piédestal ; on peut casser ses propres pièces.
@@ -72,3 +74,4 @@ Aucun (pas encore de code).
 - Règles des jalons M3 à M5 écrites en avance dans `Core` (combat, constructions, objets rares, titres), 66 tests.
 - Charte qualité (`docs/QUALITY.md`), critères de qualité par jalon, journal des tests (`docs/PLAYTESTS.md`), tests automatiques sur GitHub.
 - Liste des sons et effets de chaque action, spécification de l'interface et maquette de l'écran de jeu.
+- Traduction français / anglais : tables de textes, système de traduction et tests (73 tests au total).

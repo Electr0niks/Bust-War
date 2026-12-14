@@ -25,6 +25,7 @@
   <ItemGroup>
     <!-- The real game balance file, checked by BalanceConfigTests. -->
     <None Include="../../unity/Assets/_Project/Config/balance.json" Link="balance.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../unity/Assets/_Project/Localization/*.json" LinkBase="Localization" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

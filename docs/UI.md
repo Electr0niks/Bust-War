@@ -45,5 +45,13 @@ S'ouvre en interagissant (E) avec le comptoir de sa base ; on reste vulnérable 
 
 ## Langues
 
-À décider (voir question ouverte dans le GDD, section 17) : recommandation de lancer en **français et anglais**,
-avec tous les textes dans des tables de traduction dès le M5 (aucun texte écrit en dur dans le code).
+Français et anglais au lancement (GDD section 2). Langue par défaut : celle du client Steam si c'est l'une des
+deux, sinon l'anglais ; modifiable dans les réglages.
+
+- Les textes sont dans `unity/Assets/_Project/Localization/fr.json` et `en.json` (une clé, un texte).
+- Le code n'écrit jamais un texte visible : il demande une clé à `LocalizationTable`
+  (par exemple `shop.missingGold` → « Il manque {0} or » / « {0} gold short »).
+- Les tests vérifient que les deux langues ont les mêmes clés et les mêmes `{0}`, et qu'aucun message prévu
+  par le code (résultats de pose, titres, phases, objets) n'est sans texte.
+- Prévoir des textes anglais souvent plus courts et des textes français plus longs : les boutons doivent
+  tenir les deux.

@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.12 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.13 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -44,6 +44,7 @@ Bust Wars est un party game multijoueur compétitif en **première personne**, e
 | Équipe en difficulté | Aucune aide (pas de bonus d'or ni de rattrapage) : jeu purement compétitif |
 | Thème | Aucun thème narratif : arène stylisée low poly, bleu contre orange |
 | Parties au lancement | Entre amis uniquement (lobbies privés Steam) |
+| Langues | **Français et anglais** au lancement. Langue par défaut : celle de Steam si c'est l'une des deux, sinon l'anglais ; modifiable dans les réglages. Aucun texte en dur dans le code : tout passe par `unity/Assets/_Project/Localization/` |
 | Titre | **Bust Wars**, gardé. Aucun jeu de ce nom sur Steam au 14/12/2026. Jeux voisins à ne pas imiter : Bust Buddies (sculpture de bustes en marbre), Clash of Busts. Revérifier avant de créer la page Steam. |
 
 ## 3. Déroulement d'une partie
@@ -422,7 +423,6 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 17. Questions encore ouvertes
 
-- **Langues au lancement** : à décider. Recommandation : français et anglais, avec tous les textes dans des tables de traduction (aucun texte en dur dans le code).
 - Idées proposées, pas encore validées : progression par expérience débloquant les skins (retirée du jalon M5 en v1.1).
 - Points d'équilibrage corrigés en v1.6, à confirmer en test (`tools/balance_check.py`) :
   - socle renforcé à 20 or : une équipe peut l'acheter dès la préparation (2 × 10 or en 2v2), et il faut alors 8 coups de maillet au lieu de 5 ;
@@ -431,6 +431,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.13 (14/12/2026)** : langues au lancement : français et anglais, textes dans des tables de traduction testées.
 - **v1.12 (14/12/2026)** : retours visuels et sonores de chaque action (`docs/AUDIO_VFX.md`), interface et maquette de l'écran de jeu (`docs/UI.md`) ; question des langues ajoutée (section 17).
 - **v1.11 (14/12/2026)** : exigence de qualité (section 0 et `docs/QUALITY.md`) ; critères de qualité pour chaque jalon (section 13) ; hôte qui quitte ; réglages des sensations de jeu (`feel`).
 - **v1.10 (14/12/2026)** : objets rares qui ne s'accumulent pas sur le piédestal ; on peut casser ses propres pièces ; nombre de titres de fin de partie dans la configuration.

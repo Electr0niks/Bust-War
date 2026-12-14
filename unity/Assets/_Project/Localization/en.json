@@ -1,0 +1,449 @@
+{
+  "language": "en",
+  "entries": [
+    {
+      "key": "menu.play",
+      "text": "Play"
+    },
+    {
+      "key": "menu.training",
+      "text": "Training"
+    },
+    {
+      "key": "menu.settings",
+      "text": "Settings"
+    },
+    {
+      "key": "menu.quit",
+      "text": "Quit"
+    },
+    {
+      "key": "lobby.title",
+      "text": "Lobby"
+    },
+    {
+      "key": "lobby.teamBlue",
+      "text": "Blue team"
+    },
+    {
+      "key": "lobby.teamOrange",
+      "text": "Orange team"
+    },
+    {
+      "key": "lobby.format",
+      "text": "Format"
+    },
+    {
+      "key": "lobby.inviteFriends",
+      "text": "Invite friends"
+    },
+    {
+      "key": "lobby.switchTeam",
+      "text": "Switch team"
+    },
+    {
+      "key": "lobby.ready",
+      "text": "Ready"
+    },
+    {
+      "key": "lobby.notReady",
+      "text": "Not ready"
+    },
+    {
+      "key": "lobby.start",
+      "text": "Start match"
+    },
+    {
+      "key": "lobby.waitingForPlayers",
+      "text": "Waiting for players…"
+    },
+    {
+      "key": "pause.resume",
+      "text": "Resume"
+    },
+    {
+      "key": "pause.leaveMatch",
+      "text": "Leave match"
+    },
+    {
+      "key": "settings.sensitivity",
+      "text": "Mouse sensitivity"
+    },
+    {
+      "key": "settings.fov",
+      "text": "Field of view"
+    },
+    {
+      "key": "settings.keys",
+      "text": "Controls"
+    },
+    {
+      "key": "settings.volumeMaster",
+      "text": "Master volume"
+    },
+    {
+      "key": "settings.volumeSfx",
+      "text": "Sound effects"
+    },
+    {
+      "key": "settings.volumeMusic",
+      "text": "Music"
+    },
+    {
+      "key": "settings.volumeBustus",
+      "text": "Bustus voice"
+    },
+    {
+      "key": "settings.reduceCameraEffects",
+      "text": "Reduce camera effects"
+    },
+    {
+      "key": "settings.graphicsQuality",
+      "text": "Graphics quality"
+    },
+    {
+      "key": "settings.displayMode",
+      "text": "Display mode"
+    },
+    {
+      "key": "settings.fullscreen",
+      "text": "Fullscreen"
+    },
+    {
+      "key": "settings.windowed",
+      "text": "Windowed"
+    },
+    {
+      "key": "settings.language",
+      "text": "Language"
+    },
+    {
+      "key": "hud.yourBust",
+      "text": "Your bust {0}°"
+    },
+    {
+      "key": "hud.enemyBust",
+      "text": "Enemy bust {0}°"
+    },
+    {
+      "key": "hud.hp",
+      "text": "{0} HP"
+    },
+    {
+      "key": "hud.respawnIn",
+      "text": "Back in {0}"
+    },
+    {
+      "key": "hud.preparationTimer",
+      "text": "Preparation {0}"
+    },
+    {
+      "key": "phase.Preparation",
+      "text": "Preparation"
+    },
+    {
+      "key": "phase.Midgame",
+      "text": "Let the battle begin!"
+    },
+    {
+      "key": "phase.Tension",
+      "text": "Rising tension: gold is flowing!"
+    },
+    {
+      "key": "phase.SuddenDeath",
+      "text": "Sudden death: pedestals are crumbling!"
+    },
+    {
+      "key": "alert.enemyOnPedestal",
+      "text": "An enemy is touching your pedestal!"
+    },
+    {
+      "key": "alert.rareItem",
+      "text": "Rare item at the center: {0}"
+    },
+    {
+      "key": "alert.safetyNet",
+      "text": "The net saved {0}!"
+    },
+    {
+      "key": "feed.knockedIntoVoid",
+      "text": "{0} sent {1} into the void"
+    },
+    {
+      "key": "feed.fellIntoVoid",
+      "text": "{0} fell into the void"
+    },
+    {
+      "key": "feed.killed",
+      "text": "{0} knocked out {1}"
+    },
+    {
+      "key": "feed.playerLeft",
+      "text": "{0} left the match"
+    },
+    {
+      "key": "error.hostLeft",
+      "text": "The host left the match."
+    },
+    {
+      "key": "item.gold",
+      "text": "Gold"
+    },
+    {
+      "key": "item.arrow",
+      "text": "Arrows"
+    },
+    {
+      "key": "item.brick",
+      "text": "Bricks"
+    },
+    {
+      "key": "item.crate",
+      "text": "Crate"
+    },
+    {
+      "key": "item.plank",
+      "text": "Planks"
+    },
+    {
+      "key": "item.fan",
+      "text": "Fan"
+    },
+    {
+      "key": "item.bat",
+      "text": "Bat"
+    },
+    {
+      "key": "item.mallet",
+      "text": "Giant mallet"
+    },
+    {
+      "key": "item.pickaxe",
+      "text": "Pickaxe"
+    },
+    {
+      "key": "item.bow",
+      "text": "Bow"
+    },
+    {
+      "key": "item.bomb",
+      "text": "Time bomb"
+    },
+    {
+      "key": "item.bowlingBall",
+      "text": "Giant bowling ball"
+    },
+    {
+      "key": "item.magnet",
+      "text": "Giant magnet"
+    },
+    {
+      "key": "item.swapBall",
+      "text": "Swap ball"
+    },
+    {
+      "key": "item.stoneWall",
+      "text": "Stone wall"
+    },
+    {
+      "key": "item.teamDoor",
+      "text": "Team door"
+    },
+    {
+      "key": "item.slipperyFloor",
+      "text": "Slippery floor"
+    },
+    {
+      "key": "item.trampoline",
+      "text": "Ejector trampoline"
+    },
+    {
+      "key": "item.glassBell",
+      "text": "Glass bell"
+    },
+    {
+      "key": "item.safetyNet",
+      "text": "Safety net"
+    },
+    {
+      "key": "item.platform",
+      "text": "Platform"
+    },
+    {
+      "key": "item.ramp",
+      "text": "Ramp"
+    },
+    {
+      "key": "item.baseGenUpgrade",
+      "text": "Upgraded generator"
+    },
+    {
+      "key": "item.reinforcedPedestal",
+      "text": "Reinforced pedestal"
+    },
+    {
+      "key": "shop.tabWeapons",
+      "text": "Weapons"
+    },
+    {
+      "key": "shop.tabItems",
+      "text": "Items"
+    },
+    {
+      "key": "shop.tabDefenses",
+      "text": "Defenses"
+    },
+    {
+      "key": "shop.tabTeam",
+      "text": "Team"
+    },
+    {
+      "key": "shop.price",
+      "text": "{0} gold"
+    },
+    {
+      "key": "shop.missingGold",
+      "text": "{0} gold short"
+    },
+    {
+      "key": "shop.inventoryFull",
+      "text": "Inventory full"
+    },
+    {
+      "key": "shop.alreadyBought",
+      "text": "Already bought"
+    },
+    {
+      "key": "shop.desc.bat",
+      "text": "Fast, good knockback."
+    },
+    {
+      "key": "shop.desc.mallet",
+      "text": "Slow and devastating. A bust's worst enemy."
+    },
+    {
+      "key": "shop.desc.pickaxe",
+      "text": "Breaks buildings three times faster."
+    },
+    {
+      "key": "shop.desc.bow",
+      "text": "Ranged, stronger when charged. Arrows sold separately."
+    },
+    {
+      "key": "shop.desc.reinforcedPedestal",
+      "text": "Your bust tilts 30% less from every hit."
+    },
+    {
+      "key": "shop.desc.baseGenUpgrade",
+      "text": "Your base generator produces 50% faster."
+    },
+    {
+      "key": "placement.Ok",
+      "text": ""
+    },
+    {
+      "key": "placement.TooCloseToProtectedPoint",
+      "text": "Too close to a spawn, shop or launch pad"
+    },
+    {
+      "key": "placement.TooHigh",
+      "text": "Too high"
+    },
+    {
+      "key": "placement.TeamPieceLimitReached",
+      "text": "150 piece limit reached"
+    },
+    {
+      "key": "placement.OutsideOwnBaseDuringPreparation",
+      "text": "During preparation, you can only build in your base"
+    },
+    {
+      "key": "results.victory",
+      "text": "Victory!"
+    },
+    {
+      "key": "results.defeat",
+      "text": "Defeat…"
+    },
+    {
+      "key": "results.teamWins",
+      "text": "{0} team wins!"
+    },
+    {
+      "key": "results.rematch",
+      "text": "Rematch"
+    },
+    {
+      "key": "results.rematchShuffle",
+      "text": "Rematch, shuffled teams"
+    },
+    {
+      "key": "results.backToLobby",
+      "text": "Back to lobby"
+    },
+    {
+      "key": "title.FinishingBlow",
+      "text": "Finishing Blow"
+    },
+    {
+      "key": "title.TravelAgent",
+      "text": "Travel Agent"
+    },
+    {
+      "key": "title.SkydiverNoChute",
+      "text": "Skydiver Without a Parachute"
+    },
+    {
+      "key": "title.BustusPhysio",
+      "text": "Bustus's Physio"
+    },
+    {
+      "key": "title.Sculptor",
+      "text": "Sculptor"
+    },
+    {
+      "key": "title.Architect",
+      "text": "Architect"
+    },
+    {
+      "key": "title.Demolisher",
+      "text": "Demolisher"
+    },
+    {
+      "key": "title.Banker",
+      "text": "Banker"
+    },
+    {
+      "key": "title.DubiousFriend",
+      "text": "Dubious Friend"
+    },
+    {
+      "key": "title.Pacifist",
+      "text": "Pacifist"
+    },
+    {
+      "key": "tip.pickaxe",
+      "text": "The pickaxe breaks walls three times faster than the mallet."
+    },
+    {
+      "key": "tip.push",
+      "text": "Push your bust to straighten it: pushing can never topple it."
+    },
+    {
+      "key": "tip.wedge",
+      "text": "A plank wedged against the pedestal halves hits from that side."
+    },
+    {
+      "key": "tip.void",
+      "text": "Falling into the void loses your whole inventory. Dying in a fight drops it on the ground."
+    },
+    {
+      "key": "tip.teammates",
+      "text": "Your hits push teammates without hurting them. Mind the edge."
+    },
+    {
+      "key": "tip.detour",
+      "text": "Center blocked? Build your own bridge over the void."
+    }
+  ]
+}

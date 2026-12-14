@@ -11,6 +11,7 @@ Une fonctionnalité n'est terminée que si **tous** ces points sont vrais :
 1. Elle marche en jeu et un humain l'a testée manette en main (clavier et souris).
 2. Sa logique est dans `Core` quand c'est possible, couverte par des tests qui passent (`cd tests && dotnet test`).
 3. Ses valeurs sont dans `balance.json`, aucune valeur d'équilibrage n'est en dur dans le code.
+   Ses textes visibles sont dans les tables de traduction, en français **et** en anglais, jamais en dur dans le code.
 4. Elle a un **retour visuel et sonore** : au minimum un son provisoire et un effet simple. Une action
    silencieuse ou sans effet à l'écran n'est pas finie.
 5. La console Unity n'affiche **aucune erreur ni avertissement**.

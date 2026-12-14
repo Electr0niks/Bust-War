@@ -1,0 +1,449 @@
+{
+  "language": "fr",
+  "entries": [
+    {
+      "key": "menu.play",
+      "text": "Jouer"
+    },
+    {
+      "key": "menu.training",
+      "text": "Entraînement"
+    },
+    {
+      "key": "menu.settings",
+      "text": "Réglages"
+    },
+    {
+      "key": "menu.quit",
+      "text": "Quitter"
+    },
+    {
+      "key": "lobby.title",
+      "text": "Lobby"
+    },
+    {
+      "key": "lobby.teamBlue",
+      "text": "Équipe bleue"
+    },
+    {
+      "key": "lobby.teamOrange",
+      "text": "Équipe orange"
+    },
+    {
+      "key": "lobby.format",
+      "text": "Format"
+    },
+    {
+      "key": "lobby.inviteFriends",
+      "text": "Inviter des amis"
+    },
+    {
+      "key": "lobby.switchTeam",
+      "text": "Changer d'équipe"
+    },
+    {
+      "key": "lobby.ready",
+      "text": "Prêt"
+    },
+    {
+      "key": "lobby.notReady",
+      "text": "Pas prêt"
+    },
+    {
+      "key": "lobby.start",
+      "text": "Lancer la partie"
+    },
+    {
+      "key": "lobby.waitingForPlayers",
+      "text": "En attente des joueurs…"
+    },
+    {
+      "key": "pause.resume",
+      "text": "Reprendre"
+    },
+    {
+      "key": "pause.leaveMatch",
+      "text": "Quitter la partie"
+    },
+    {
+      "key": "settings.sensitivity",
+      "text": "Sensibilité de la souris"
+    },
+    {
+      "key": "settings.fov",
+      "text": "Champ de vision"
+    },
+    {
+      "key": "settings.keys",
+      "text": "Touches"
+    },
+    {
+      "key": "settings.volumeMaster",
+      "text": "Volume général"
+    },
+    {
+      "key": "settings.volumeSfx",
+      "text": "Effets sonores"
+    },
+    {
+      "key": "settings.volumeMusic",
+      "text": "Musique"
+    },
+    {
+      "key": "settings.volumeBustus",
+      "text": "Voix de Bustus"
+    },
+    {
+      "key": "settings.reduceCameraEffects",
+      "text": "Réduire les effets de caméra"
+    },
+    {
+      "key": "settings.graphicsQuality",
+      "text": "Qualité graphique"
+    },
+    {
+      "key": "settings.displayMode",
+      "text": "Affichage"
+    },
+    {
+      "key": "settings.fullscreen",
+      "text": "Plein écran"
+    },
+    {
+      "key": "settings.windowed",
+      "text": "Fenêtré"
+    },
+    {
+      "key": "settings.language",
+      "text": "Langue"
+    },
+    {
+      "key": "hud.yourBust",
+      "text": "Ton buste {0}°"
+    },
+    {
+      "key": "hud.enemyBust",
+      "text": "Buste adverse {0}°"
+    },
+    {
+      "key": "hud.hp",
+      "text": "{0} PV"
+    },
+    {
+      "key": "hud.respawnIn",
+      "text": "Retour dans {0}"
+    },
+    {
+      "key": "hud.preparationTimer",
+      "text": "Préparation {0}"
+    },
+    {
+      "key": "phase.Preparation",
+      "text": "Préparation"
+    },
+    {
+      "key": "phase.Midgame",
+      "text": "Que la bataille commence !"
+    },
+    {
+      "key": "phase.Tension",
+      "text": "Montée en tension : l'or coule à flots !"
+    },
+    {
+      "key": "phase.SuddenDeath",
+      "text": "Mort subite : les socles s'effritent !"
+    },
+    {
+      "key": "alert.enemyOnPedestal",
+      "text": "Un adversaire touche ton socle !"
+    },
+    {
+      "key": "alert.rareItem",
+      "text": "Objet rare au centre : {0}"
+    },
+    {
+      "key": "alert.safetyNet",
+      "text": "Le filet a sauvé {0} !"
+    },
+    {
+      "key": "feed.knockedIntoVoid",
+      "text": "{0} a envoyé {1} dans le vide"
+    },
+    {
+      "key": "feed.fellIntoVoid",
+      "text": "{0} est tombé dans le vide"
+    },
+    {
+      "key": "feed.killed",
+      "text": "{0} a assommé {1}"
+    },
+    {
+      "key": "feed.playerLeft",
+      "text": "{0} a quitté la partie"
+    },
+    {
+      "key": "error.hostLeft",
+      "text": "L'hôte a quitté la partie."
+    },
+    {
+      "key": "item.gold",
+      "text": "Or"
+    },
+    {
+      "key": "item.arrow",
+      "text": "Flèches"
+    },
+    {
+      "key": "item.brick",
+      "text": "Briques"
+    },
+    {
+      "key": "item.crate",
+      "text": "Caisse"
+    },
+    {
+      "key": "item.plank",
+      "text": "Planches"
+    },
+    {
+      "key": "item.fan",
+      "text": "Ventilateur"
+    },
+    {
+      "key": "item.bat",
+      "text": "Batte"
+    },
+    {
+      "key": "item.mallet",
+      "text": "Maillet géant"
+    },
+    {
+      "key": "item.pickaxe",
+      "text": "Pioche"
+    },
+    {
+      "key": "item.bow",
+      "text": "Arc"
+    },
+    {
+      "key": "item.bomb",
+      "text": "Bombe à retardement"
+    },
+    {
+      "key": "item.bowlingBall",
+      "text": "Boule de bowling géante"
+    },
+    {
+      "key": "item.magnet",
+      "text": "Aimant géant"
+    },
+    {
+      "key": "item.swapBall",
+      "text": "Boule d'échange"
+    },
+    {
+      "key": "item.stoneWall",
+      "text": "Mur en pierre"
+    },
+    {
+      "key": "item.teamDoor",
+      "text": "Porte d'équipe"
+    },
+    {
+      "key": "item.slipperyFloor",
+      "text": "Sol glissant"
+    },
+    {
+      "key": "item.trampoline",
+      "text": "Trampoline éjecteur"
+    },
+    {
+      "key": "item.glassBell",
+      "text": "Cloche de verre"
+    },
+    {
+      "key": "item.safetyNet",
+      "text": "Filet de sécurité"
+    },
+    {
+      "key": "item.platform",
+      "text": "Plateforme"
+    },
+    {
+      "key": "item.ramp",
+      "text": "Rampe"
+    },
+    {
+      "key": "item.baseGenUpgrade",
+      "text": "Générateur amélioré"
+    },
+    {
+      "key": "item.reinforcedPedestal",
+      "text": "Socle renforcé"
+    },
+    {
+      "key": "shop.tabWeapons",
+      "text": "Armes"
+    },
+    {
+      "key": "shop.tabItems",
+      "text": "Objets"
+    },
+    {
+      "key": "shop.tabDefenses",
+      "text": "Défenses"
+    },
+    {
+      "key": "shop.tabTeam",
+      "text": "Équipe"
+    },
+    {
+      "key": "shop.price",
+      "text": "{0} or"
+    },
+    {
+      "key": "shop.missingGold",
+      "text": "Il manque {0} or"
+    },
+    {
+      "key": "shop.inventoryFull",
+      "text": "Inventaire plein"
+    },
+    {
+      "key": "shop.alreadyBought",
+      "text": "Déjà acheté"
+    },
+    {
+      "key": "shop.desc.bat",
+      "text": "Rapide, bonne projection."
+    },
+    {
+      "key": "shop.desc.mallet",
+      "text": "Lent et dévastateur. Le meilleur ami contre un buste."
+    },
+    {
+      "key": "shop.desc.pickaxe",
+      "text": "Casse les constructions trois fois plus vite."
+    },
+    {
+      "key": "shop.desc.bow",
+      "text": "Tir à distance, plus fort une fois chargé. Flèches à part."
+    },
+    {
+      "key": "shop.desc.reinforcedPedestal",
+      "text": "Ton buste penche 30 % moins à chaque coup."
+    },
+    {
+      "key": "shop.desc.baseGenUpgrade",
+      "text": "Le générateur de ta base produit 50 % plus vite."
+    },
+    {
+      "key": "placement.Ok",
+      "text": ""
+    },
+    {
+      "key": "placement.TooCloseToProtectedPoint",
+      "text": "Trop près d'une réapparition, d'une boutique ou d'un tremplin"
+    },
+    {
+      "key": "placement.TooHigh",
+      "text": "Trop haut"
+    },
+    {
+      "key": "placement.TeamPieceLimitReached",
+      "text": "Limite de 150 pièces atteinte"
+    },
+    {
+      "key": "placement.OutsideOwnBaseDuringPreparation",
+      "text": "Pendant la préparation, on construit seulement dans sa base"
+    },
+    {
+      "key": "results.victory",
+      "text": "Victoire !"
+    },
+    {
+      "key": "results.defeat",
+      "text": "Défaite…"
+    },
+    {
+      "key": "results.teamWins",
+      "text": "L'équipe {0} gagne !"
+    },
+    {
+      "key": "results.rematch",
+      "text": "Revanche"
+    },
+    {
+      "key": "results.rematchShuffle",
+      "text": "Revanche, équipes mélangées"
+    },
+    {
+      "key": "results.backToLobby",
+      "text": "Retour au lobby"
+    },
+    {
+      "key": "title.FinishingBlow",
+      "text": "Coup de grâce"
+    },
+    {
+      "key": "title.TravelAgent",
+      "text": "Agent de voyage"
+    },
+    {
+      "key": "title.SkydiverNoChute",
+      "text": "Parachutiste sans parachute"
+    },
+    {
+      "key": "title.BustusPhysio",
+      "text": "Kiné de Bustus"
+    },
+    {
+      "key": "title.Sculptor",
+      "text": "Sculpteur"
+    },
+    {
+      "key": "title.Architect",
+      "text": "Architecte"
+    },
+    {
+      "key": "title.Demolisher",
+      "text": "Démolisseur"
+    },
+    {
+      "key": "title.Banker",
+      "text": "Banquier"
+    },
+    {
+      "key": "title.DubiousFriend",
+      "text": "Ami douteux"
+    },
+    {
+      "key": "title.Pacifist",
+      "text": "Pacifiste"
+    },
+    {
+      "key": "tip.pickaxe",
+      "text": "La pioche casse les murs trois fois plus vite que le maillet."
+    },
+    {
+      "key": "tip.push",
+      "text": "Pousse ton buste pour le redresser, ça ne peut jamais le faire tomber."
+    },
+    {
+      "key": "tip.wedge",
+      "text": "Une planche calée contre le socle divise par deux les coups venant de ce côté."
+    },
+    {
+      "key": "tip.void",
+      "text": "Tomber dans le vide fait perdre tout son inventaire. Mourir au combat le laisse au sol."
+    },
+    {
+      "key": "tip.teammates",
+      "text": "Tes coups poussent tes coéquipiers sans les blesser. Attention au bord."
+    },
+    {
+      "key": "tip.detour",
+      "text": "Le centre est bloqué ? Construis ton propre pont dans le vide."
+    }
+  ]
+}

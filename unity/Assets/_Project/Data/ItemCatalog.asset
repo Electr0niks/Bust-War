@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b65671a43b368b54c9b3f5205b190411, type: 3}
+  m_Name: ItemCatalog
+  m_EditorClassIdentifier: BustWars.Game::BustWars.Game.Inventory.ItemCatalog
+  entries:
+  - itemId: crate
+    prefab: {fileID: 8792369641501968743, guid: 07113e16628600248a76cbf435a67fb0, type: 3}
+    iconColor: {r: 0.72, g: 0.52, b: 0.3, a: 1}
+  - itemId: plank
+    prefab: {fileID: 1373041596532289081, guid: 567392e30560ac041910b59e2e7a6c56, type: 3}
+    iconColor: {r: 0.86, g: 0.72, b: 0.48, a: 1}
+  - itemId: brick
+    prefab: {fileID: 7351669330409430342, guid: 5f3cecb4f9de39e4181d3c96a2ba5fd9, type: 3}
+    iconColor: {r: 0.72, g: 0.33, b: 0.24, a: 1}

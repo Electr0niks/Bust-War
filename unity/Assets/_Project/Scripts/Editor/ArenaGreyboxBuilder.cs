@@ -51,7 +51,18 @@ namespace BustWars.Editor
             CreateCenter(arena, mats);
 
             // The player starts on the blue spawn, facing the center (east).
-            PlayerRigBuilder.CreateWithSpawn(new Vector3(-50f, 0f, -9f), 90f);
+            PlayerRigBuilder.Rig rig = PlayerRigBuilder.CreateWithSpawn(new Vector3(-50f, 0f, -9f), 90f);
+
+            // M1 props: both busts on their pedestals (the orange one is the target), a dummy, item piles.
+            Material marble = GetMaterial("Greybox_Marble", new Color(0.93f, 0.92f, 0.88f));
+            var props = new GameObject("Props").transform;
+            PropBuilder.CreateBust(props, "Bust_Blue", new Vector3(-58f, 1f, 0f), marble, mats.Blue);
+            var target = PropBuilder.CreateBust(props, "Bust_Orange", new Vector3(58f, 1f, 0f), marble, mats.Orange);
+            PropBuilder.CreateDummy(props, new Vector3(-5f, CenterTopY, -7f), mats.Block, marble);
+            PropBuilder.CreatePile(props, "Pile_BlueBase", rig.Holder.Catalog, new Vector3(-48f, 0f, -4f), 12, 6, 6);
+            PropBuilder.CreatePile(props, "Pile_Center", rig.Holder.Catalog, new Vector3(-2f, CenterTopY, 7.5f), 12, 3, 3);
+            PropBuilder.CreatePile(props, "Pile_OrangeFront", rig.Holder.Catalog, new Vector3(40f, 0f, -12f), 12, 0, 6);
+            PlayerRigBuilder.CreateHud(rig, target);
 
             System.IO.Directory.CreateDirectory(Root + "/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);

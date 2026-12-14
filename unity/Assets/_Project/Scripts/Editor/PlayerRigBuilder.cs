@@ -1,30 +1,77 @@
+using BustWars.Game.Audio;
+using BustWars.Game.Bust;
+using BustWars.Game.Combat;
 using BustWars.Game.Config;
+using BustWars.Game.DebugTools;
 using BustWars.Game.Feel;
+using BustWars.Game.Inventory;
 using BustWars.Game.Player;
+using BustWars.Game.UI;
 using UnityEditor;
 using UnityEngine;
 
 namespace BustWars.Editor
 {
-    /// <summary>Builds the balance loader, a spawn point and a fully wired first-person player.</summary>
+    /// <summary>Builds the scene services, a spawn point, a fully wired first-person player and the HUD.</summary>
     public static class PlayerRigBuilder
     {
-        /// <summary>Adds the BalanceLoader, the spawn point and the player standing on it.</summary>
-        public static GameObject CreateWithSpawn(Vector3 feet, float yawDeg)
+        public sealed class Rig
         {
-            var balance = AssetDatabase.LoadAssetAtPath<TextAsset>(GreyboxKit.BalancePath);
-            var loader = new GameObject("BalanceLoader").AddComponent<BalanceLoader>();
-            GreyboxKit.SetRef(loader, "balanceJson", balance);
+            public GameObject Player;
+            public PlayerInventoryHolder Holder;
+            public ItemThrower Thrower;
+        }
+
+        /// <summary>Adds the services (config, texts, sounds, effects), the spawn point and the player on it.</summary>
+        public static Rig CreateWithSpawn(Vector3 feet, float yawDeg)
+        {
+            CreateServices();
+            ItemCatalog catalog = ItemPrefabBuilder.BuildAll();
 
             var spawn = new GameObject("SpawnPoint").transform;
             spawn.SetPositionAndRotation(feet, Quaternion.Euler(0f, yawDeg, 0f));
             // Small white smoke burst on arrival (docs/AUDIO_VFX.md: "petit nuage").
             ParticleSystem puff = GreyboxKit.CreateBurst(spawn, "ArrivalPuff", new Color(1f, 1f, 1f, 0.8f), 24, 1.5f, 3f);
 
-            return CreatePlayer(spawn, puff);
+            return CreatePlayer(spawn, puff, catalog);
         }
 
-        private static GameObject CreatePlayer(Transform spawn, ParticleSystem puff)
+        /// <summary>HUD: hotbar, crosshair, messages, and when a target bust is given, its gauge and the debug overlay.</summary>
+        public static void CreateHud(Rig rig, BustController enemyBust)
+        {
+            var hud = new GameObject("HUD");
+            var hotbar = hud.AddComponent<HotbarView>();
+            GreyboxKit.SetRef(hotbar, "holder", rig.Holder);
+            var crosshair = hud.AddComponent<CrosshairView>();
+            GreyboxKit.SetRef(crosshair, "thrower", rig.Thrower);
+            GreyboxKit.SetRef(crosshair, "holder", rig.Holder);
+            var messages = hud.AddComponent<MessageView>();
+            GreyboxKit.SetRef(messages, "holder", rig.Holder);
+            if (enemyBust != null) GreyboxKit.SetRef(messages, "enemyBust", enemyBust);
+            if (enemyBust != null)
+            {
+                var gauge = hud.AddComponent<TiltGaugeView>();
+                GreyboxKit.SetRef(gauge, "bust", enemyBust);
+            }
+            var overlay = hud.AddComponent<DebugOverlay>();
+            GreyboxKit.SetRef(overlay, "holder", rig.Holder);
+            if (enemyBust != null) GreyboxKit.SetRef(overlay, "bust", enemyBust);
+        }
+
+        private static void CreateServices()
+        {
+            var services = new GameObject("Services");
+            var loader = services.AddComponent<BalanceLoader>();
+            GreyboxKit.SetRef(loader, "balanceJson", AssetDatabase.LoadAssetAtPath<TextAsset>(GreyboxKit.BalancePath));
+            var localizer = services.AddComponent<Localizer>();
+            GreyboxKit.SetRef(localizer, "french", AssetDatabase.LoadAssetAtPath<TextAsset>(GreyboxKit.Root + "/Localization/fr.json"));
+            GreyboxKit.SetRef(localizer, "english", AssetDatabase.LoadAssetAtPath<TextAsset>(GreyboxKit.Root + "/Localization/en.json"));
+            services.AddComponent<SfxPlayer>();
+            services.AddComponent<ImpactFx>();
+            services.AddComponent<HitStop>();
+        }
+
+        private static Rig CreatePlayer(Transform spawn, ParticleSystem puff, ItemCatalog catalog)
         {
             var player = new GameObject("Player");
             player.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
@@ -65,7 +112,36 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(respawn, "arrivalPuff", puff);
             GreyboxKit.SetRef(respawn, "audioSource", audio);
             AddLaunchEffects(player, motor);
-            return player;
+            camGo.AddComponent<CameraShake>();
+
+            // M1 steps 5 to 8: hotbar, throwing, bare hand, pushing busts, own sounds.
+            var holder = player.AddComponent<PlayerInventoryHolder>();
+            GreyboxKit.SetRef(holder, "input", input);
+            GreyboxKit.SetRef(holder, "view", camGo.transform);
+            GreyboxKit.SetRef(holder, "catalog", catalog);
+
+            var tensionGo = new GameObject("ThrowTension");
+            tensionGo.transform.SetParent(player.transform, false);
+            var tension = tensionGo.AddComponent<AudioSource>();
+            var thrower = player.AddComponent<ItemThrower>();
+            GreyboxKit.SetRef(thrower, "input", input);
+            GreyboxKit.SetRef(thrower, "holder", holder);
+            GreyboxKit.SetRef(thrower, "motor", motor);
+            GreyboxKit.SetRef(thrower, "view", camGo.transform);
+            GreyboxKit.SetRef(thrower, "tensionSource", tension);
+
+            var hand = player.AddComponent<HandAttack>();
+            GreyboxKit.SetRef(hand, "input", input);
+            GreyboxKit.SetRef(hand, "motor", motor);
+            GreyboxKit.SetRef(hand, "thrower", thrower);
+            GreyboxKit.SetRef(hand, "view", camGo.transform);
+
+            player.AddComponent<BustPusher>();
+            var sounds = player.AddComponent<PlayerSounds>();
+            GreyboxKit.SetRef(sounds, "motor", motor);
+            GreyboxKit.SetRef(sounds, "cameraFeel", feel);
+
+            return new Rig { Player = player, Holder = holder, Thrower = thrower };
         }
 
         // Launch pad flight: wind sound and a wind trail (docs/AUDIO_VFX.md).

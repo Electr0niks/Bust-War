@@ -20,6 +20,16 @@ namespace BustWars.Core.Config
         public CombatConfig combat = new CombatConfig();
         public FeelConfig feel = new FeelConfig();
         public MovementConfig movement = new MovementConfig();
+        public ArenaConfig arena = new ArenaConfig();
+    }
+
+    /// <summary>Map values (docs/MAP.md).</summary>
+    [Serializable]
+    public class ArenaConfig
+    {
+        public float deathHeightY;    // falling below this height (into the void) sends the player back
+        public float fallFadeOutSec;  // screen fade to black before the teleport
+        public float fallFadeInSec;   // fade back in at the spawn point
     }
 
     [Serializable]

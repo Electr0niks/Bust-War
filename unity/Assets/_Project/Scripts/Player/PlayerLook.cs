@@ -41,6 +41,15 @@ namespace BustWars.Game.Player
             pitchPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
         }
 
+        /// <summary>Points the view along a yaw, level with the horizon (respawn).</summary>
+        public void Face(float yawDeg)
+        {
+            _yaw = yawDeg;
+            _pitch = 0f;
+            transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
+            pitchPivot.localRotation = Quaternion.identity;
+        }
+
         private static void LockCursor(bool locked)
         {
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;

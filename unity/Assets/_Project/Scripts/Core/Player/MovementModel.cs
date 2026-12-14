@@ -82,6 +82,26 @@ namespace BustWars.Core.Player
             VerticalVelocity -= gravity * dt;
         }
 
+        /// <summary>
+        /// Teleport (respawn): drops all speed, slide, buffered jump and coyote time. The body is airborne until
+        /// the next ground report, so a teleport can never trigger a jump or a landing from the old position.
+        /// </summary>
+        public void Stop()
+        {
+            HorizontalVelocity = FlatVector.Zero;
+            VerticalVelocity = 0f;
+            SlideRemaining = 0f;
+            Grounded = false;
+            Crouched = false;
+            Sprinting = false;
+            _sprintingLastTick = false;
+            _jumpBuffer = 0f;
+            _timeSinceGrounded = float.MaxValue;
+            JumpedThisTick = false;
+            SlideStartedThisTick = false;
+            LandedThisTick = false;
+        }
+
         /// <summary>Called after the body moved: ground contact, ceiling hit and the real horizontal speed.</summary>
         public void ReportCollisions(bool grounded, bool hitCeiling, FlatVector actualHorizontalVelocity)
         {

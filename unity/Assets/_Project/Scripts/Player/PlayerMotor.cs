@@ -66,6 +66,18 @@ namespace BustWars.Game.Player
             SetHeight(standHeight);
         }
 
+        /// <summary>Moves the feet to a point and drops all speed (respawn).</summary>
+        public void Teleport(Vector3 feet, Quaternion facing)
+        {
+            // The CharacterController overrides transform changes while enabled.
+            _cc.enabled = false;
+            transform.SetPositionAndRotation(feet, facing);
+            _cc.enabled = true;
+            Model.Stop();
+            SetHeight(standHeight);
+            _stepDelta = 0f;
+        }
+
         private void Update()
         {
             float dt = Time.deltaTime;

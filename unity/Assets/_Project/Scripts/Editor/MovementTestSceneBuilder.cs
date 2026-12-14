@@ -1,9 +1,8 @@
-using BustWars.Game.Config;
-using BustWars.Game.Player;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using static BustWars.Editor.GreyboxKit;
 
 namespace BustWars.Editor
 {
@@ -13,18 +12,13 @@ namespace BustWars.Editor
     /// </summary>
     public static class MovementTestSceneBuilder
     {
-        private const string Root = "Assets/_Project";
         private const string ScenePath = Root + "/Scenes/Movement_Test.unity";
-        private const string BalancePath = Root + "/Config/balance.json";
-        private const string MaterialDir = Root + "/Materials";
 
         [MenuItem("Bust Wars/Create Movement Test Scene")]
         public static void Create()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-
-            var balance = AssetDatabase.LoadAssetAtPath<TextAsset>(BalancePath);
-            if (balance == null)
+            if (AssetDatabase.LoadAssetAtPath<TextAsset>(BalancePath) == null)
             {
                 Debug.LogError($"Movement test scene: {BalancePath} not found.");
                 return;
@@ -36,49 +30,14 @@ namespace BustWars.Editor
             Material block = GetMaterial("Greybox_Block", new Color(0.78f, 0.76f, 0.72f));
             Material accent = GetMaterial("Greybox_Accent", new Color(0.29f, 0.47f, 0.85f));
 
-            CreateLight();
+            CreateSun();
             CreateCourse(floor, block, accent);
-
-            var loader = new GameObject("BalanceLoader").AddComponent<BalanceLoader>();
-            SetRef(loader, "balanceJson", balance);
-
-            CreatePlayer(new Vector3(0f, 0f, -4f));
+            PlayerRigBuilder.CreateWithSpawn(new Vector3(0f, 0f, -4f), 0f);
 
             System.IO.Directory.CreateDirectory(Root + "/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings(ScenePath);
             Debug.Log($"Movement test scene created: {ScenePath}. Press Play.");
-        }
-
-        private static void CreatePlayer(Vector3 position)
-        {
-            var player = new GameObject("Player");
-            player.transform.position = position;
-            player.AddComponent<CharacterController>();
-            var input = player.AddComponent<PlayerInputReader>();
-            var motor = player.AddComponent<PlayerMotor>();
-            var look = player.AddComponent<PlayerLook>();
-
-            var rig = new GameObject("CameraRig");
-            rig.transform.SetParent(player.transform, false);
-            rig.transform.localPosition = new Vector3(0f, 1.62f, 0f);
-            var feel = rig.AddComponent<CameraFeel>();
-
-            var pivot = new GameObject("PitchPivot");
-            pivot.transform.SetParent(rig.transform, false);
-
-            var camGo = new GameObject("Main Camera");
-            camGo.tag = "MainCamera";
-            camGo.transform.SetParent(pivot.transform, false);
-            var cam = camGo.AddComponent<Camera>();
-            cam.nearClipPlane = 0.05f;
-            camGo.AddComponent<AudioListener>();
-
-            SetRef(motor, "input", input);
-            SetRef(look, "input", input);
-            SetRef(look, "pitchPivot", pivot.transform);
-            SetRef(feel, "motor", motor);
-            SetRef(feel, "view", cam);
         }
 
         private static void CreateCourse(Material floor, Material block, Material accent)
@@ -117,64 +76,6 @@ namespace BustWars.Editor
             // Long straight for sprint and stop tests, with 10 m markers.
             for (int i = 0; i <= 3; i++)
                 Box(course, $"Marker_{i * 10}m", new Vector3(14f, 0.02f, 65f + i * 10f), new Vector3(4f, 0.04f, 0.3f), accent);
-        }
-
-        private static void CreateLight()
-        {
-            var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.intensity = 1.2f;
-            sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.62f, 0.72f, 0.88f);
-            RenderSettings.ambientEquatorColor = new Color(0.5f, 0.5f, 0.5f);
-            RenderSettings.ambientGroundColor = new Color(0.3f, 0.28f, 0.25f);
-        }
-
-        private static void Box(Transform parent, string name, Vector3 center, Vector3 size, Material mat)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = name;
-            go.isStatic = true;
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = center;
-            go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = mat;
-        }
-
-        private static Material GetMaterial(string name, Color color)
-        {
-            string path = $"{MaterialDir}/{name}.mat";
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (mat != null) return mat;
-
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            mat = new Material(shader) { color = color };
-            System.IO.Directory.CreateDirectory(MaterialDir);
-            AssetDatabase.CreateAsset(mat, path);
-            return mat;
-        }
-
-        private static void SetRef(Object target, string field, Object value)
-        {
-            var so = new SerializedObject(target);
-            SerializedProperty p = so.FindProperty(field);
-            if (p == null)
-            {
-                Debug.LogError($"Movement test scene: field '{field}' not found on {target.GetType().Name}.");
-                return;
-            }
-            p.objectReferenceValue = value;
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void AddToBuildSettings(string path)
-        {
-            var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            if (scenes.Exists(s => s.path == path)) return;
-            scenes.Insert(0, new EditorBuildSettingsScene(path, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
         }
     }
 }

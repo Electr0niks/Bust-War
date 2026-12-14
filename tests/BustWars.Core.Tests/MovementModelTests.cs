@@ -230,4 +230,23 @@ public class MovementModelTests
         Assert.False(s.Model.Sliding);
         Assert.InRange(s.Z - z0, 6f, 9.5f);
     }
+
+    [Fact]
+    public void Stop_clears_speed_and_buffered_jump_for_a_respawn()
+    {
+        var s = new Sim(_cfg);
+        s.Run(1f, Forward(sprint: true));
+        var j = Forward(sprint: true); j.JumpPressed = true;
+        s.Run(Dt, j);
+        s.Model.Stop();
+
+        Assert.Equal(0f, Speed(s));
+        Assert.Equal(0f, s.Model.VerticalVelocity);
+        Assert.False(s.Model.Grounded);
+
+        // Jump pressed just before the teleport must not fire on arrival (no buffer, no coyote time).
+        s.Model.Tick(new MovementInput { CanStand = true, JumpPressed = false }, Dt);
+        Assert.False(s.Model.JumpedThisTick);
+        Assert.True(s.Model.VerticalVelocity < 0f);
+    }
 }

@@ -195,5 +195,10 @@
     "slideEndSpeed": 2.8,
     "crouchSpeed": 2.5,
     "crouchHeightFactor": 0.7
+  },
+  "arena": {
+    "deathHeightY": -30,
+    "fallFadeOutSec": 0.35,
+    "fallFadeInSec": 0.25
   }
 }

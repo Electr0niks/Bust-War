@@ -1,4 +1,5 @@
 using BustWars.Game.Inventory;
+using BustWars.Game.Network;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,9 +11,6 @@ namespace BustWars.Game.UI
     /// </summary>
     public sealed class CrosshairView : MonoBehaviour
     {
-        [SerializeField] private ItemThrower thrower;
-        [SerializeField] private PlayerInventoryHolder holder;
-
         private Image _dot;
         private Image _charge;
         private Image _pickupHint;
@@ -45,6 +43,10 @@ namespace BustWars.Game.UI
 
         private void Update()
         {
+            ItemThrower thrower = LocalPlayer.Thrower;
+            PlayerInventoryHolder holder = LocalPlayer.Holder;
+            _dot.enabled = thrower != null;
+            if (thrower == null) { _charge.enabled = false; _pickupHint.enabled = false; return; }
             float charge = thrower.Charge01;
             _charge.enabled = charge > 0f;
             _charge.fillAmount = charge;

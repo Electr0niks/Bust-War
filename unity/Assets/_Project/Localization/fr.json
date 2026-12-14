@@ -464,6 +464,26 @@
     {
       "key": "debug.help",
       "text": "F5 : 50 caisses  F6 : reset du buste  F1 : masquer"
+    },
+    {
+      "key": "net.host",
+      "text": "Héberger une partie"
+    },
+    {
+      "key": "net.join",
+      "text": "Rejoindre"
+    },
+    {
+      "key": "net.address",
+      "text": "Adresse de l'hôte"
+    },
+    {
+      "key": "net.connecting",
+      "text": "Connexion…"
+    },
+    {
+      "key": "net.disconnected",
+      "text": "Déconnecté"
     }
   ]
 }

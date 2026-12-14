@@ -18,10 +18,10 @@ namespace BustWars.Game.Player
         [SerializeField] private PlayerMotor motor;
         [SerializeField] private PlayerLook look;
         [SerializeField] private ScreenFade fade;
-        [SerializeField] private Transform spawnPoint;
-        [SerializeField] private ParticleSystem arrivalPuff;
         [SerializeField] private AudioSource audioSource;
 
+        private Transform _spawnPoint;
+        private ParticleSystem _arrivalPuff;
         private ArenaConfig _arena;
         private float _pitchVariation;
         private AudioClip _whistle;
@@ -35,7 +35,11 @@ namespace BustWars.Game.Player
         private void Awake()
         {
             BalanceConfig balance = BalanceLoader.Current;
-            if (balance == null || spawnPoint == null || motor == null || look == null || fade == null)
+            // The spawn point the player starts on is its home (a networked prefab cannot reference it).
+            SpawnPoint home = SpawnPoint.Nearest(transform.position);
+            _spawnPoint = home != null ? home.transform : null;
+            _arrivalPuff = home != null ? home.ArrivalPuff : null;
+            if (balance == null || _spawnPoint == null || motor == null || look == null || fade == null)
             {
                 Debug.LogError("FallRespawn: needs a BalanceLoader in the scene and all its references.", this);
                 enabled = false;
@@ -81,18 +85,18 @@ namespace BustWars.Game.Player
 
         private void Respawn()
         {
-            motor.Teleport(spawnPoint.position, Quaternion.Euler(0f, spawnPoint.eulerAngles.y, 0f));
-            look.Face(spawnPoint.eulerAngles.y);
+            motor.Teleport(_spawnPoint.position, Quaternion.Euler(0f, _spawnPoint.eulerAngles.y, 0f));
+            look.Face(_spawnPoint.eulerAngles.y);
             RespawnCount++;
 
             _state = State.FadingIn;
             _timer = _arena.fallFadeInSec;
             fade.FadeIn(_arena.fallFadeInSec);
             Play(_pop);
-            if (arrivalPuff != null)
+            if (_arrivalPuff != null)
             {
-                arrivalPuff.transform.position = spawnPoint.position;
-                arrivalPuff.Play();
+                _arrivalPuff.transform.position = _spawnPoint.position;
+                _arrivalPuff.Play();
             }
         }
 

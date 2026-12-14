@@ -32,9 +32,12 @@ namespace BustWars.Editor
 
             CreateSun();
             CreateCourse(floor, block, accent);
-            PlayerRigBuilder.Rig rig = PlayerRigBuilder.CreateWithSpawn(new Vector3(0f, 0f, -4f), 0f);
-            PlayerRigBuilder.CreateHud(rig, null);
-            PropBuilder.CreatePile(null, "Pile", rig.Holder.Catalog, new Vector3(-16f, 0f, -2f), 6, 3, 3);
+            // Offline scene: tuning the movement needs no network.
+            var catalog = PlayerRigBuilder.CreateServices();
+            Transform spawn = PlayerRigBuilder.CreateSpawnPoint("SpawnPoint", new Vector3(0f, 0f, -4f), 0f);
+            PlayerRigBuilder.CreateOfflinePlayer(spawn, catalog);
+            PlayerRigBuilder.CreateHud(null);
+            PropBuilder.CreatePile(null, "Pile", catalog, new Vector3(-16f, 0f, -2f), 6, 3, 3);
 
             System.IO.Directory.CreateDirectory(Root + "/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);

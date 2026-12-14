@@ -464,6 +464,26 @@
     {
       "key": "debug.help",
       "text": "F5: 50 crates  F6: reset bust  F1: hide"
+    },
+    {
+      "key": "net.host",
+      "text": "Host a game"
+    },
+    {
+      "key": "net.join",
+      "text": "Join"
+    },
+    {
+      "key": "net.address",
+      "text": "Host address"
+    },
+    {
+      "key": "net.connecting",
+      "text": "Connecting…"
+    },
+    {
+      "key": "net.disconnected",
+      "text": "Disconnected"
     }
   ]
 }

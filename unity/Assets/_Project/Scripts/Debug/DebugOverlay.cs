@@ -2,6 +2,7 @@ using BustWars.Core.Bust;
 using BustWars.Core.Inventory;
 using BustWars.Game.Bust;
 using BustWars.Game.Inventory;
+using BustWars.Game.Network;
 using BustWars.Game.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -17,7 +18,6 @@ namespace BustWars.Game.DebugTools
     public sealed class DebugOverlay : MonoBehaviour
     {
         [SerializeField] private BustController bust;
-        [SerializeField] private PlayerInventoryHolder holder;
         [SerializeField] private Vector3 crateDropCenter = new Vector3(0f, 12f, 0f);
         [SerializeField] private float refreshSec = 0.25f;
 
@@ -114,7 +114,7 @@ namespace BustWars.Game.DebugTools
             {
                 int x = i % side, z = i / side;
                 Vector3 p = crateDropCenter + new Vector3((x - side * 0.5f) * 1.1f, (i % 3) * 1.2f, (z - side * 0.5f) * 1.1f);
-                holder.Spawn(ItemIds.Crate, p, Quaternion.Euler(0f, i * 17f, 0f));
+                LocalPlayer.Holder?.Spawn(ItemIds.Crate, p, Quaternion.Euler(0f, i * 17f, 0f));
             }
         }
     }

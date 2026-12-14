@@ -1,5 +1,6 @@
 using BustWars.Game.Bust;
 using BustWars.Game.Inventory;
+using BustWars.Game.Network;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,13 +9,13 @@ namespace BustWars.Game.UI
     /// <summary>Short reason messages ("Inventaire plein") and the big "Victoire !" banner when the bust falls.</summary>
     public sealed class MessageView : MonoBehaviour
     {
-        [SerializeField] private PlayerInventoryHolder holder;
         [SerializeField] private BustController enemyBust;
         [SerializeField] private float toastSec = 1.5f;
 
         private Text _toast;
         private Text _banner;
         private float _toastUntil;
+        private PlayerInventoryHolder _holder;
 
         private void Start()
         {
@@ -25,7 +26,8 @@ namespace BustWars.Game.UI
             _toast.text = string.Empty;
             _banner.text = string.Empty;
 
-            if (holder != null) holder.Denied += ShowToast;
+            LocalPlayer.Changed += BindPlayer;
+            BindPlayer();
             if (enemyBust != null)
             {
                 enemyBust.Fallen += ShowVictory;
@@ -35,12 +37,20 @@ namespace BustWars.Game.UI
 
         private void OnDestroy()
         {
-            if (holder != null) holder.Denied -= ShowToast;
+            LocalPlayer.Changed -= BindPlayer;
+            if (_holder != null) _holder.Denied -= ShowToast;
             if (enemyBust != null)
             {
                 enemyBust.Fallen -= ShowVictory;
                 enemyBust.WasReset -= HideBanner;
             }
+        }
+
+        private void BindPlayer()
+        {
+            if (_holder != null) _holder.Denied -= ShowToast;
+            _holder = LocalPlayer.Holder;
+            if (_holder != null) _holder.Denied += ShowToast;
         }
 
         private void ShowToast(string key)

@@ -1,5 +1,7 @@
 using BustWars.Core.Inventory;
+using BustWars.Game.Config;
 using BustWars.Game.Inventory;
+using BustWars.Game.Network;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,7 +13,6 @@ namespace BustWars.Game.UI
     /// </summary>
     public sealed class HotbarView : MonoBehaviour
     {
-        [SerializeField] private PlayerInventoryHolder holder;
         [SerializeField] private float slotSize = 72f;
         [SerializeField] private float spacing = 10f;
 
@@ -22,11 +23,12 @@ namespace BustWars.Game.UI
         private float[] _pulse;
         private string[] _shownIds;
         private int[] _shownCounts;
+        private PlayerInventoryHolder holder;
 
         private void Start()
         {
             Canvas canvas = UiFactory.CreateCanvas(transform, "HotbarCanvas", 10);
-            int n = holder.Inventory.SlotCount;
+            int n = BalanceLoader.Current != null ? BalanceLoader.Current.player.inventorySlots : 5;
             _frames = new Image[n];
             _icons = new Image[n];
             _counts = new Text[n];
@@ -51,22 +53,41 @@ namespace BustWars.Game.UI
             _name = UiFactory.Text(canvas.transform, "SelectedName", bottom, new Vector2(0f, 60f + slotSize * 0.5f + 34f),
                 new Vector2(400f, 30f), 22);
 
+            LocalPlayer.Changed += Bind;
+            Bind();
+        }
+
+        // Follows the local player: it only exists once this machine has joined a game.
+        private void Bind()
+        {
+            Unbind();
+            holder = LocalPlayer.Holder;
+            if (holder == null || holder.Inventory == null) { holder = null; return; }
             holder.Changed += Refresh;
             holder.SlotFilled += OnSlotFilled;
+            for (int i = 0; i < _shownIds.Length; i++) { _shownIds[i] = null; _shownCounts[i] = -1; }
             Refresh();
         }
 
-        private void OnDestroy()
+        private void Unbind()
         {
             if (holder == null) return;
             holder.Changed -= Refresh;
             holder.SlotFilled -= OnSlotFilled;
+            holder = null;
+        }
+
+        private void OnDestroy()
+        {
+            LocalPlayer.Changed -= Bind;
+            Unbind();
         }
 
         private void OnSlotFilled(int index) => _pulse[index] = 1f;
 
         private void Refresh()
         {
+            if (holder == null) return;
             PlayerInventory inv = holder.Inventory;
             for (int i = 0; i < inv.SlotCount; i++)
             {
@@ -86,6 +107,7 @@ namespace BustWars.Game.UI
 
         private void Update()
         {
+            if (holder == null) return;
             int selected = holder.Inventory.SelectedIndex;
             for (int i = 0; i < _frames.Length; i++)
             {

@@ -5,60 +5,30 @@ using BustWars.Game.Config;
 using BustWars.Game.DebugTools;
 using BustWars.Game.Feel;
 using BustWars.Game.Inventory;
+using BustWars.Game.Network;
 using BustWars.Game.Player;
 using BustWars.Game.UI;
+using FishNet.Component.Spawning;
+using FishNet.Component.Transforming;
+using FishNet.Managing;
+using FishNet.Object;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 namespace BustWars.Editor
 {
-    /// <summary>Builds the scene services, a spawn point, a fully wired first-person player and the HUD.</summary>
+    /// <summary>
+    /// Builds the scene services, spawn points, the first-person player and the HUD. Offline scenes get a
+    /// player placed in the scene; networked scenes get a player prefab spawned per connection (M2).
+    /// </summary>
     public static class PlayerRigBuilder
     {
-        public sealed class Rig
-        {
-            public GameObject Player;
-            public PlayerInventoryHolder Holder;
-            public ItemThrower Thrower;
-        }
+        private const string PlayerPrefabPath = GreyboxKit.Root + "/Prefabs/Player.prefab";
 
-        /// <summary>Adds the services (config, texts, sounds, effects), the spawn point and the player on it.</summary>
-        public static Rig CreateWithSpawn(Vector3 feet, float yawDeg)
-        {
-            CreateServices();
-            ItemCatalog catalog = ItemPrefabBuilder.BuildAll();
-
-            var spawn = new GameObject("SpawnPoint").transform;
-            spawn.SetPositionAndRotation(feet, Quaternion.Euler(0f, yawDeg, 0f));
-            // Small white smoke burst on arrival (docs/AUDIO_VFX.md: "petit nuage").
-            ParticleSystem puff = GreyboxKit.CreateBurst(spawn, "ArrivalPuff", new Color(1f, 1f, 1f, 0.8f), 24, 1.5f, 3f);
-
-            return CreatePlayer(spawn, puff, catalog);
-        }
-
-        /// <summary>HUD: hotbar, crosshair, messages, and when a target bust is given, its gauge and the debug overlay.</summary>
-        public static void CreateHud(Rig rig, BustController enemyBust)
-        {
-            var hud = new GameObject("HUD");
-            var hotbar = hud.AddComponent<HotbarView>();
-            GreyboxKit.SetRef(hotbar, "holder", rig.Holder);
-            var crosshair = hud.AddComponent<CrosshairView>();
-            GreyboxKit.SetRef(crosshair, "thrower", rig.Thrower);
-            GreyboxKit.SetRef(crosshair, "holder", rig.Holder);
-            var messages = hud.AddComponent<MessageView>();
-            GreyboxKit.SetRef(messages, "holder", rig.Holder);
-            if (enemyBust != null) GreyboxKit.SetRef(messages, "enemyBust", enemyBust);
-            if (enemyBust != null)
-            {
-                var gauge = hud.AddComponent<TiltGaugeView>();
-                GreyboxKit.SetRef(gauge, "bust", enemyBust);
-            }
-            var overlay = hud.AddComponent<DebugOverlay>();
-            GreyboxKit.SetRef(overlay, "holder", rig.Holder);
-            if (enemyBust != null) GreyboxKit.SetRef(overlay, "bust", enemyBust);
-        }
-
-        private static void CreateServices()
+        /// <summary>Services, item catalog and a spawn point; returns the catalog for item piles.</summary>
+        public static ItemCatalog CreateServices()
         {
             var services = new GameObject("Services");
             var loader = services.AddComponent<BalanceLoader>();
@@ -69,12 +39,93 @@ namespace BustWars.Editor
             services.AddComponent<SfxPlayer>();
             services.AddComponent<ImpactFx>();
             services.AddComponent<HitStop>();
+            return ItemPrefabBuilder.BuildAll();
         }
 
-        private static Rig CreatePlayer(Transform spawn, ParticleSystem puff, ItemCatalog catalog)
+        /// <summary>A spawn point with its arrival puff (docs/AUDIO_VFX.md: "petit nuage").</summary>
+        public static Transform CreateSpawnPoint(string name, Vector3 feet, float yawDeg)
+        {
+            var spawn = new GameObject(name).transform;
+            spawn.SetPositionAndRotation(feet, Quaternion.Euler(0f, yawDeg, 0f));
+            ParticleSystem puff = GreyboxKit.CreateBurst(spawn, "ArrivalPuff", new Color(1f, 1f, 1f, 0.8f), 24, 1.5f, 3f);
+            var point = spawn.gameObject.AddComponent<SpawnPoint>();
+            GreyboxKit.SetRef(point, "arrivalPuff", puff);
+            return spawn;
+        }
+
+        /// <summary>Offline scene: the player stands on the spawn point and is the local player.</summary>
+        public static void CreateOfflinePlayer(Transform spawn, ItemCatalog catalog)
+        {
+            GameObject player = BuildPlayer(catalog);
+            player.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
+            player.AddComponent<OfflinePlayer>();
+        }
+
+        /// <summary>
+        /// Networked scene (M2): the player prefab, a NetworkManager that spawns it for each connection on
+        /// the given spawn points (taken in turn), the connection menu and the UI event system.
+        /// </summary>
+        public static void CreateNetworking(ItemCatalog catalog, Transform[] spawns)
+        {
+            GameObject built = BuildPlayer(catalog);
+            built.AddComponent<NetworkObject>();
+            var nt = built.AddComponent<NetworkTransform>();
+            var so = new SerializedObject(nt);
+            so.FindProperty("_clientAuthoritative").boolValue = true; // owner moves, others follow
+            so.FindProperty("_sendToOwner").boolValue = false;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            built.AddComponent<NetworkPlayer>();
+            System.IO.Directory.CreateDirectory(GreyboxKit.Root + "/Prefabs");
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(built, PlayerPrefabPath);
+            Object.DestroyImmediate(built);
+
+            var netGo = new GameObject("NetworkManager");
+            var manager = netGo.AddComponent<NetworkManager>();
+            // FishNet keeps every NetworkObject prefab of the project in this generated list.
+            var prefabs = AssetDatabase.LoadAssetAtPath<FishNet.Managing.Object.PrefabObjects>("Assets/DefaultPrefabObjects.asset");
+            if (prefabs == null) Debug.LogError("Arena greybox: Assets/DefaultPrefabObjects.asset not found (FishNet generates it).");
+            var managerSo = new SerializedObject(manager);
+            managerSo.FindProperty("_spawnablePrefabs").objectReferenceValue = prefabs;
+            managerSo.ApplyModifiedPropertiesWithoutUndo();
+            var spawner = netGo.AddComponent<PlayerSpawner>();
+            spawner.SetPlayerPrefab(prefab.GetComponent<NetworkObject>());
+            var spawnerSo = new SerializedObject(spawner);
+            SerializedProperty spawnsProp = spawnerSo.FindProperty("Spawns");
+            spawnsProp.arraySize = spawns.Length;
+            for (int i = 0; i < spawns.Length; i++) spawnsProp.GetArrayElementAtIndex(i).objectReferenceValue = spawns[i];
+            spawnerSo.FindProperty("_playerPrefab").objectReferenceValue = prefab.GetComponent<NetworkObject>();
+            spawnerSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var menu = new GameObject("ConnectionMenu").AddComponent<ConnectionMenu>();
+            GreyboxKit.SetRef(menu, "network", manager);
+
+            var events = new GameObject("EventSystem");
+            events.AddComponent<EventSystem>();
+            events.AddComponent<InputSystemUIInputModule>();
+        }
+
+        /// <summary>HUD: hotbar, crosshair, messages and the debug overlay; with a target bust, its gauge too.</summary>
+        public static void CreateHud(BustController enemyBust)
+        {
+            var hud = new GameObject("HUD");
+            hud.AddComponent<HotbarView>();
+            hud.AddComponent<CrosshairView>();
+            var messages = hud.AddComponent<MessageView>();
+            if (enemyBust != null) GreyboxKit.SetRef(messages, "enemyBust", enemyBust);
+            if (enemyBust != null)
+            {
+                var gauge = hud.AddComponent<TiltGaugeView>();
+                GreyboxKit.SetRef(gauge, "bust", enemyBust);
+            }
+            var overlay = hud.AddComponent<DebugOverlay>();
+            if (enemyBust != null) GreyboxKit.SetRef(overlay, "bust", enemyBust);
+        }
+
+        // The full player, saved in its "someone else's player" state: PlayerRigToggle switches the
+        // local-only parts on for the player controlled on this machine.
+        private static GameObject BuildPlayer(ItemCatalog catalog)
         {
             var player = new GameObject("Player");
-            player.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
             player.AddComponent<CharacterController>();
             var input = player.AddComponent<PlayerInputReader>();
             var motor = player.AddComponent<PlayerMotor>();
@@ -85,20 +136,36 @@ namespace BustWars.Editor
             audio.spatialBlend = 0f; // the player's own sounds are not positioned
             var respawn = player.AddComponent<FallRespawn>();
 
+            // Body seen by the others: a capsule with a visor, so the facing direction reads.
+            Material bodyMat = GreyboxKit.GetMaterial("Player_Body", new Color(0.85f, 0.85f, 0.9f));
+            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.name = "Body";
+            body.transform.SetParent(player.transform, false);
+            body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            body.transform.localScale = new Vector3(0.7f, 0.9f, 0.7f);
+            body.GetComponent<Renderer>().sharedMaterial = bodyMat;
+            var visor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.DestroyImmediate(visor.GetComponent<Collider>());
+            visor.name = "Visor";
+            visor.transform.SetParent(player.transform, false);
+            visor.transform.localPosition = new Vector3(0f, 1.55f, 0.3f);
+            visor.transform.localScale = new Vector3(0.5f, 0.15f, 0.12f);
+            visor.GetComponent<Renderer>().sharedMaterial = GreyboxKit.GetMaterial("Player_Visor", new Color(0.15f, 0.15f, 0.2f));
+
             var rig = new GameObject("CameraRig");
             rig.transform.SetParent(player.transform, false);
             rig.transform.localPosition = new Vector3(0f, 1.62f, 0f);
             var feel = rig.AddComponent<CameraFeel>();
-
             var pivot = new GameObject("PitchPivot");
             pivot.transform.SetParent(rig.transform, false);
-
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";
             camGo.transform.SetParent(pivot.transform, false);
             var cam = camGo.AddComponent<Camera>();
             cam.nearClipPlane = 0.05f;
             camGo.AddComponent<AudioListener>();
+            camGo.AddComponent<CameraShake>();
 
             GreyboxKit.SetRef(motor, "input", input);
             GreyboxKit.SetRef(look, "input", input);
@@ -108,11 +175,8 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(respawn, "motor", motor);
             GreyboxKit.SetRef(respawn, "look", look);
             GreyboxKit.SetRef(respawn, "fade", fade);
-            GreyboxKit.SetRef(respawn, "spawnPoint", spawn);
-            GreyboxKit.SetRef(respawn, "arrivalPuff", puff);
             GreyboxKit.SetRef(respawn, "audioSource", audio);
-            AddLaunchEffects(player, motor);
-            camGo.AddComponent<CameraShake>();
+            LaunchEffects launchFx = AddLaunchEffects(player, motor, out GameObject windGo);
 
             // M1 steps 5 to 8: hotbar, throwing, bare hand, pushing busts, own sounds.
             var holder = player.AddComponent<PlayerInventoryHolder>();
@@ -136,18 +200,34 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(hand, "thrower", thrower);
             GreyboxKit.SetRef(hand, "view", camGo.transform);
 
-            player.AddComponent<BustPusher>();
+            var pusher = player.AddComponent<BustPusher>();
             var sounds = player.AddComponent<PlayerSounds>();
             GreyboxKit.SetRef(sounds, "motor", motor);
             GreyboxKit.SetRef(sounds, "cameraFeel", feel);
 
-            return new Rig { Player = player, Holder = holder, Thrower = thrower };
+            // Saved as someone else's player; the local one is switched on at runtime.
+            Behaviour[] localOnly = { input, motor, look, fade, respawn, launchFx, holder, thrower, hand, pusher, sounds };
+            foreach (Behaviour b in localOnly) b.enabled = false;
+            rig.SetActive(false);
+            var toggle = player.AddComponent<PlayerRigToggle>();
+            var toggleSo = new SerializedObject(toggle);
+            SetArray(toggleSo.FindProperty("localOnlyBehaviours"), localOnly);
+            SetArray(toggleSo.FindProperty("localOnlyObjects"), new Object[] { rig, windGo, tensionGo });
+            SetArray(toggleSo.FindProperty("bodyRenderers"), new Object[] { body.GetComponent<Renderer>(), visor.GetComponent<Renderer>() });
+            toggleSo.ApplyModifiedPropertiesWithoutUndo();
+            return player;
+        }
+
+        private static void SetArray(SerializedProperty prop, Object[] values)
+        {
+            prop.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
         }
 
         // Launch pad flight: wind sound and a wind trail (docs/AUDIO_VFX.md).
-        private static void AddLaunchEffects(GameObject player, PlayerMotor motor)
+        private static LaunchEffects AddLaunchEffects(GameObject player, PlayerMotor motor, out GameObject windGo)
         {
-            var windGo = new GameObject("WindAudio");
+            windGo = new GameObject("WindAudio");
             windGo.transform.SetParent(player.transform, false);
             var wind = windGo.AddComponent<AudioSource>();
             wind.playOnAwake = false;
@@ -166,6 +246,7 @@ namespace BustWars.Editor
                 new[] { new GradientAlphaKey(0.5f, 0f), new GradientAlphaKey(0f, 1f) });
             trail.colorGradient = gradient;
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            trail.emitting = false;
             var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
             if (pipeline != null) trail.sharedMaterial = pipeline.defaultParticleMaterial;
 
@@ -173,6 +254,7 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(fx, "motor", motor);
             GreyboxKit.SetRef(fx, "windSource", wind);
             GreyboxKit.SetRef(fx, "trail", trail);
+            return fx;
         }
     }
 }

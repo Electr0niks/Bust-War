@@ -63,6 +63,44 @@ namespace BustWars.Game.UI
             return text;
         }
 
+        /// <summary>Clickable button with a centered label.</summary>
+        public static Button Button(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, string label)
+        {
+            Image bg = Image(parent, name, anchor, position, size, new Color(1f, 0.85f, 0.3f, 0.9f));
+            bg.raycastTarget = true;
+            var button = bg.gameObject.AddComponent<Button>();
+            button.targetGraphic = bg;
+            Text text = Text(bg.transform, "Label", new Vector2(0.5f, 0.5f), Vector2.zero, size, 22);
+            text.color = new Color(0.1f, 0.1f, 0.1f);
+            text.text = label;
+            Object.Destroy(text.GetComponent<Shadow>());
+            return button;
+        }
+
+        /// <summary>One-line text field with a grey placeholder.</summary>
+        public static InputField InputField(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size,
+            string value, string placeholder)
+        {
+            Image bg = Image(parent, name, anchor, position, size, new Color(1f, 1f, 1f, 0.9f));
+            bg.raycastTarget = true;
+            var field = bg.gameObject.AddComponent<InputField>();
+            Text text = Text(bg.transform, "Text", new Vector2(0.5f, 0.5f), Vector2.zero, size - new Vector2(16f, 0f), 20,
+                TextAnchor.MiddleLeft);
+            text.color = Color.black;
+            text.supportRichText = false;
+            Object.Destroy(text.GetComponent<Shadow>());
+            Text hint = Text(bg.transform, "Placeholder", new Vector2(0.5f, 0.5f), Vector2.zero, size - new Vector2(16f, 0f), 20,
+                TextAnchor.MiddleLeft);
+            hint.color = new Color(0f, 0f, 0f, 0.4f);
+            hint.text = placeholder;
+            Object.Destroy(hint.GetComponent<Shadow>());
+            field.textComponent = text;
+            field.placeholder = hint;
+            field.targetGraphic = bg;
+            field.text = value;
+            return field;
+        }
+
         /// <summary>White anti-aliased disc (inner = 0) or ring sprite; destroy the texture with its owner.</summary>
         public static Sprite RoundSprite(int size, float innerRadius01)
         {

@@ -50,8 +50,11 @@ namespace BustWars.Editor
             CreateBase(arena, +1, mats.Orange, mats);
             CreateCenter(arena, mats);
 
-            // The player starts on the blue spawn, facing the center (east).
-            PlayerRigBuilder.Rig rig = PlayerRigBuilder.CreateWithSpawn(new Vector3(-50f, 0f, -9f), 90f);
+            // M2: players join over the network and appear on the blue then the orange spawn, facing the center.
+            var catalog = PlayerRigBuilder.CreateServices();
+            Transform blueSpawn = PlayerRigBuilder.CreateSpawnPoint("SpawnPoint_Blue", new Vector3(-50f, 0f, -9f), 90f);
+            Transform orangeSpawn = PlayerRigBuilder.CreateSpawnPoint("SpawnPoint_Orange", new Vector3(50f, 0f, -9f), -90f);
+            PlayerRigBuilder.CreateNetworking(catalog, new[] { blueSpawn, orangeSpawn });
 
             // M1 props: both busts on their pedestals (the orange one is the target), a dummy, item piles.
             Material marble = GetMaterial("Greybox_Marble", new Color(0.93f, 0.92f, 0.88f));
@@ -59,10 +62,10 @@ namespace BustWars.Editor
             PropBuilder.CreateBust(props, "Bust_Blue", new Vector3(-58f, 1f, 0f), marble, mats.Blue);
             var target = PropBuilder.CreateBust(props, "Bust_Orange", new Vector3(58f, 1f, 0f), marble, mats.Orange);
             PropBuilder.CreateDummy(props, new Vector3(-5f, CenterTopY, -7f), mats.Block, marble);
-            PropBuilder.CreatePile(props, "Pile_BlueBase", rig.Holder.Catalog, new Vector3(-48f, 0f, -4f), 12, 6, 6);
-            PropBuilder.CreatePile(props, "Pile_Center", rig.Holder.Catalog, new Vector3(-2f, CenterTopY, 7.5f), 12, 3, 3);
-            PropBuilder.CreatePile(props, "Pile_OrangeFront", rig.Holder.Catalog, new Vector3(40f, 0f, -12f), 12, 0, 6);
-            PlayerRigBuilder.CreateHud(rig, target);
+            PropBuilder.CreatePile(props, "Pile_BlueBase", catalog, new Vector3(-48f, 0f, -4f), 12, 6, 6);
+            PropBuilder.CreatePile(props, "Pile_Center", catalog, new Vector3(-2f, CenterTopY, 7.5f), 12, 3, 3);
+            PropBuilder.CreatePile(props, "Pile_OrangeFront", catalog, new Vector3(40f, 0f, -12f), 12, 0, 6);
+            PlayerRigBuilder.CreateHud(target);
 
             System.IO.Directory.CreateDirectory(Root + "/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);

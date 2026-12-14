@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.15 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.16 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -222,7 +222,12 @@ Règles :
 - Les défenses et pièces achetées vont dans l'inventaire (empilées par type) et se posent depuis la barre.
 - Construction possible à tout moment et **partout sur la carte** : ponts vers la base adverse, tours au centre, rampes pour atteindre le buste ennemi, **murs autour du buste adverse** (tactique voulue : elle se contre au maillet ou à la bombe).
 - Trois garde-fous seulement : pas de construction à moins de 3 m d'un point de réapparition ou d'une boutique ; hauteur maximale de 12 m au-dessus des îles ; 150 pièces posées au maximum par équipe (performances réseau).
-- Pose : sélectionner la pièce dans la barre, aperçu transparent aligné sur une grille, R pour pivoter, clic gauche pour poser.
+- Pose : sélectionner la pièce dans la barre (pas de mode construction séparé), aperçu transparent, clic gauche pour poser ; la pose est instantanée. Pour que construire ne soit jamais pénible :
+  - **orientation automatique** : la pièce se tourne d'elle-même face au joueur, une rampe se tourne vers le haut de la surface visée ; R ne sert qu'à corriger ;
+  - **accroche intelligente** : l'aperçu s'aligne sur la grille et sur les bords des pièces voisines, sans trou ni chevauchement ; une planche posée contre le socle d'un buste se place d'elle-même en cale ;
+  - **aperçu clair** : vert si la pose est possible, rouge sinon, avec la raison sous le viseur (`docs/UI.md`) ;
+  - **pas d'aller-retour** : les pièces s'empilent dans l'inventaire (jusqu'à 99) ; on achète une fois à la boutique de sa base, puis on construit n'importe où.
+- Une pièce posée est définitive : pas d'annulation ni de remboursement (pour la reprendre, il faut la casser).
 - Les défenses sont **statiques** tant qu'elles tiennent ; elles ne deviennent des morceaux physiques qu'en cassant (allège le réseau).
 - Les bases ne sont jamais remises à zéro pendant la partie.
 
@@ -448,6 +453,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.16 (14/12/2026)** : confort de construction : orientation automatique, accroche intelligente, aperçu vert ou rouge avec la raison ; pas d'annulation de pose (section 9).
 - **v1.15 (14/12/2026)** : histoire des Bustus jumeaux et statue du père au centre ; ciel qui suit les phases de la partie (section 11).
 - **v1.14 (14/12/2026)** : direction artistique : thème « le petit empire de Bustus » en cel-shading avec contours (section 11, maquettes dans `docs/art/`).
 - **v1.13 (14/12/2026)** : langues au lancement : français et anglais, textes dans des tables de traduction testées.

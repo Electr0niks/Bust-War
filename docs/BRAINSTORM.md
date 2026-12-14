@@ -69,6 +69,7 @@ Retenus pour le lancement : voir « Idées validées » (GDD v1.3).
 - Même plan de jeu des deux côtés, décor différent : marbre blanc et lapis (bleu), grès et terre cuite (orange).
 - Centre = ancien forum en ruine (colonnes cassées, mosaïque violette). Ponts en planches inchangés.
 - Rendu cel-shading avec contours (style B).
+- v1.16, choisi par l'utilisateur : orientation automatique, accroche intelligente (cale automatique contre le socle), aperçu vert ou rouge avec la raison, achat une fois puis construction partout.
 - v1.15, choisi par l'utilisateur : Bustus jumeaux et statue du père en morceaux au centre ; ciel qui suit les phases.
 
 ### Direction artistique : pistes restantes (proposées le 14/12/2026)
@@ -78,6 +79,10 @@ Retenus pour le lancement : voir « Idées validées » (GDD v1.3).
 - Têtes de statues décapitables par l'adversaire (cosmétique, à clipper).
 - Vie du décor : pigeons sur les statues, cascade de la fontaine par-dessus le bord, racines sous les îles.
 - Constructions dans le thème : mur en blocs de marbre, dalle de forum, cloche de verre en vitrine de musée.
+
+### Construction
+
+- Pose en ligne : maintenir le clic et glisser pour poser une rangée de planches ou de plateformes. L'utilisateur n'est pas sûr : à essayer lors des tests de jeu (M3), si poser pièce par pièce s'avère pénible.
 
 ## Idées validées
 
@@ -137,6 +142,7 @@ Toutes reportées dans le GDD v1.1 (14/12/2026).
 
 ## Idées rejetées (ne pas reproposer)
 
+- Annuler une pose dans les 3 s avec remboursement : une pièce posée est définitive
 - Thème chantier
 - Thème jouets
 - Styles de base à choisir dans un menu

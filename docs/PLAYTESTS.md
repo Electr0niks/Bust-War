@@ -15,6 +15,25 @@ Une entrée par session (voir `docs/QUALITY.md`, section 6). Chaque retour devie
 - **Performances** (images/s, latence) :
 - **Décisions** :
 
+## Liste à vérifier : fin du M1 (scène `Arena_Greybox`)
+
+À cocher manette en main (clavier et souris). F1 affiche les mesures en haut à gauche.
+
+- [ ] Déplacements : départ et arrêt quasi immédiats, saut tolérant, escaliers, accroupi au bord (scène `Movement_Test`).
+- [ ] Chute dans le vide : sifflement, fondu, retour au départ lisible et pas frustrant.
+- [ ] Tremplin (devant la base bleue) : vol d'environ 2 s, arrivée lisible sur le disque vert.
+- [ ] Ramasser (E) une caisse, une planche, une brique ; la barre « pulse » ; changer d'emplacement (1-5, molette).
+- [ ] Lâcher (G) un exemplaire devant soi.
+- [ ] **Critère 1** : lancer une caisse est satisfaisant (clic gauche rapide, clic droit maintenu = chargé).
+- [ ] Main nue (emplacement vide + clic gauche) : le mannequin recule d'environ 2 m, « paf ».
+- [ ] Caisse lancée chargée sur le mannequin : ragdoll 1,5 s, cri, il se relève.
+- [ ] Buste orange : chaque caisse le fait pencher, la jauge suit, clignote au-dessus de 30°.
+- [ ] S'appuyer sur le buste le redresse ; seul, il se redresse après 20 s sans coup.
+- [ ] **Critère 2** : le faire tomber seul prend 1 à 2 minutes (chrono dans les mesures, du 1er coup à la chute). F6 le remet debout.
+- [ ] **Critère 3** : F5 (50 caisses) ; les images/s restent au-dessus de 60, les caisses passent « en veille ».
+- [ ] Console Unity : aucune erreur ni avertissement pendant toute la session.
+- [ ] Alt-Tab, fenêtre, plein écran ; AZERTY et QWERTY ; spam des touches (E, G, clics).
+
 ## Sessions
 
-_(aucune pour l'instant : la première aura lieu à la fin du M1)_
+_(aucune pour l'instant : la première aura lieu à la fin du M1, avec la liste ci-dessus)_

@@ -11,7 +11,7 @@
   inventaire, boutique, phases de partie, générateurs d'or, configuration (M1), et en avance sur M3 à M5 :
   PV, régénération, mort, réapparition, invulnérabilité, résistance des constructions, règles de pose,
   objets rares, titres de fin de partie, traduction, résolution des coups (tête, élan) et modèle de déplacement
-  (`Core/Player/MovementModel`). 94 tests passent (`tests/`, sur GitHub).
+  (`Core/Player/MovementModel`), tremplins (`LaunchArc`) et lancer (`ThrowRules`). 110 tests passent (`tests/`, sur GitHub).
 - Scripts Unity du M1 écrits (assembly `BustWars.Game`) : `Config/BalanceLoader`, `Player/PlayerInputReader`,
   `PlayerLook`, `PlayerMotor`, `CameraFeel`, et l'outil d'éditeur **Bust Wars > Create Movement Test Scene**.
 - **Projet Unity créé** dans `unity/` : Unity **6000.7.0f1 LTS**, URP (modèle Universal 3D), projet local sans
@@ -25,10 +25,20 @@
   retour au départ, « pop » et nuage (sons provisoires générés par `Audio/ProceduralSfx`). Vérifié par le CLI
   (sol continu sur toute la route, retour au départ dans les deux scènes, 0 erreur / 0 avertissement).
   **Reste à tester à la main** : sensation du fondu et des sons, temps de course réels (MAP.md).
+- **M1 étape 3b** (tremplins) : `Player/LaunchPad` + `Core/Player/LaunchArc` ; vol en cloche de 2 s sans contrôle
+  (`arena.launchFlightSec`), « boing », vent, traînée, champ de vision élargi. Vérifié : atterrissage à 0,4 m du disque vert.
+- **M1 étapes 4 à 10** écrites et vérifiées par le CLI dans `Arena_Greybox` :
+  caisses, planches, briques physiques (`Inventory/WorldItem`, mise en veille) ; inventaire (E ramasser, 1-5 et
+  molette, G lâcher) et barre d'objets ; lancer (clic gauche rapide, clic droit chargé, anneau de charge) ;
+  main nue (pousse le mannequin de 2,15 m), mannequin en ragdoll 1,5 s sur un lancer chargé ; buste orange
+  (+2° par caisse, poussée qui le redresse, chute à 35° après 19 caisses, « Victoire ! ») ; jauge ; micro-arrêt
+  et tremblement ; sons et effets provisoires générés par le code ; interface de mesure (F1, F5 : 50 caisses,
+  F6 : buste remis debout). Mesure : 111 objets physiques, 480 à 540 images/s dans l'éditeur, 110 en veille.
+  **Rien n'a encore été testé à la main** (critères 1 et 2 : sensation du lancer, temps réel pour faire tomber le buste).
 - Terrain d'essai des déplacements dans le navigateur : `tools/movement_lab/`.
 - Maquettes de la direction artistique : `tools/style_preview/`, images dans `docs/art/`.
 - `unity/Assets/_Project/Config/balance.json` : fichier d'équilibrage unique.
-- `unity/Assets/_Project/Localization/` : textes du jeu en français et en anglais (111 clés).
+- `unity/Assets/_Project/Localization/` : textes du jeu en français et en anglais (116 clés).
 - Outils : `tools/balance_check.py` (calculs d'équilibrage), `tools/map_svg.py` (schéma de la carte),
   `tools/hud_svg.py` (maquette de l'écran de jeu).
 - Outils installés sur le PC : CLI Unity 1.3.0 (`%LOCALAPPDATA%\Unity\bin\unity.exe`), éditeur 6000.7.0f1 avec
@@ -36,18 +46,25 @@
 
 ## Jalon en cours
 
-**M1 : prototype solo** (`docs/M1_PLAN.md`). Étapes 1 et 2 faites (en attente de ton test en jeu), étape 3
-(déplacements) écrite et en attente de réglage à la main.
+**M1 : prototype solo** (`docs/M1_PLAN.md`). Toutes les étapes (1 à 10) sont écrites et vérifiées par le CLI.
+Reste la **fin du M1** : test à la main, réglages, profileur, session de test notée dans `docs/PLAYTESTS.md`,
+validation humaine des 3 critères.
 
 ## Prochaine tâche
 
-Toi : jouer `Movement_Test` puis `Arena_Greybox` (Play), donner ton avis sur les sensations et la chute.
-Ensuite : étape 3b (tremplins, `Player/LaunchPad`), puis étape 4 (caisses et planches physiques).
+Toi : jouer `Arena_Greybox` (Play) avec la liste de `docs/PLAYTESTS.md` (session M1) : déplacements, tremplin,
+ramasser / lancer, mannequin, faire tomber le buste orange en chronométrant (critère 2), F5 pour les 50 caisses
+(critère 3). Noter ce qui est mou, trop fort, pas lisible : on règle dans `balance.json`.
 Installer le SDK .NET 8 pour relancer `dotnet test` en local.
 À confirmer en test : les 3 corrections d'équilibrage de la v1.6 (section 17 du GDD).
 En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTORM.md`).
 
 ## Décisions récentes
+
+- 14/12/2026 : M1 sans assets : sons provisoires synthétisés par le code, effets en particules simples, interface uGUI générée par le code (vraie interface au M6).
+- 14/12/2026 : épaules du buste plus larges que le socle (3,6 × 3,4 m) pour pouvoir le pousser depuis le sol ; à revoir avec le modèle de Bustus.
+- 14/12/2026 : micro-arrêt par ralenti du temps local, valable en solo seulement ; au M2 il devra devenir un arrêt d'image côté client.
+- 14/12/2026 : lancer rapide 9 m/s (portée ~5 m à plat), lancer chargé jusqu'à 22 m/s ; ragdoll dès 14 m/s.
 
 - 14/12/2026 : chute dans le vide au M1 = retour immédiat au départ avec fondu (pas de mort ni de délai, les PV arrivent au M3) ; section `arena` ajoutée à `balance.json`.
 

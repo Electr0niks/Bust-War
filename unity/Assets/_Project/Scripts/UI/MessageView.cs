@@ -1,0 +1,68 @@
+using BustWars.Game.Bust;
+using BustWars.Game.Inventory;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace BustWars.Game.UI
+{
+    /// <summary>Short reason messages ("Inventaire plein") and the big "Victoire !" banner when the bust falls.</summary>
+    public sealed class MessageView : MonoBehaviour
+    {
+        [SerializeField] private PlayerInventoryHolder holder;
+        [SerializeField] private BustController enemyBust;
+        [SerializeField] private float toastSec = 1.5f;
+
+        private Text _toast;
+        private Text _banner;
+        private float _toastUntil;
+
+        private void Start()
+        {
+            Canvas canvas = UiFactory.CreateCanvas(transform, "MessageCanvas", 20);
+            _toast = UiFactory.Text(canvas.transform, "Toast", new Vector2(0.5f, 0f), new Vector2(0f, 190f), new Vector2(600f, 32f), 24);
+            _banner = UiFactory.Text(canvas.transform, "Banner", new Vector2(0.5f, 0.5f), new Vector2(0f, 140f), new Vector2(900f, 120f), 96);
+            _banner.color = new Color(1f, 0.85f, 0.3f);
+            _toast.text = string.Empty;
+            _banner.text = string.Empty;
+
+            if (holder != null) holder.Denied += ShowToast;
+            if (enemyBust != null)
+            {
+                enemyBust.Fallen += ShowVictory;
+                enemyBust.WasReset += HideBanner;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (holder != null) holder.Denied -= ShowToast;
+            if (enemyBust != null)
+            {
+                enemyBust.Fallen -= ShowVictory;
+                enemyBust.WasReset -= HideBanner;
+            }
+        }
+
+        private void ShowToast(string key)
+        {
+            _toast.text = Localizer.Get(key);
+            _toastUntil = Time.unscaledTime + toastSec;
+        }
+
+        private void ShowVictory()
+        {
+            _banner.text = Localizer.Get("results.victory");
+            _banner.rectTransform.localScale = Vector3.one * 1.6f;
+        }
+
+        private void HideBanner() => _banner.text = string.Empty;
+
+        private void Update()
+        {
+            if (_toast.text.Length > 0 && Time.unscaledTime >= _toastUntil) _toast.text = string.Empty;
+            // Banner pops in, then settles.
+            Transform b = _banner.rectTransform;
+            if (b.localScale.x > 1f) b.localScale = Vector3.one * Mathf.MoveTowards(b.localScale.x, 1f, Time.unscaledDeltaTime * 3f);
+        }
+    }
+}

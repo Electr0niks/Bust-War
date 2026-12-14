@@ -1,0 +1,149 @@
+using UnityEngine;
+
+namespace BustWars.Game.Audio
+{
+    /// <summary>Every placeholder sound of M1 (docs/AUDIO_VFX.md), generated once in code.</summary>
+    public enum Sfx
+    {
+        Pop,          // pick up, respawn arrival
+        Plop,         // drop
+        Denied,       // inventory full
+        Whoosh,       // throw (volume grows with the charge)
+        KnockWood,    // crate / plank impact
+        KnockStone,   // brick impact
+        Paf,          // bare hand hit
+        Swing,        // bare hand miss
+        Bonk,         // bust hit
+        Scream,       // ragdoll
+        Crash,        // bust falls
+        Jingle,       // victory
+        Step,
+        Hop,          // jump
+        Thud,         // landing
+    }
+
+    /// <summary>Builds the clips of <see cref="Sfx"/>. Keep one instance and destroy it with its owner.</summary>
+    public sealed class SfxBank
+    {
+        private const int Rate = 44100;
+        private readonly AudioClip[] _clips;
+
+        public SfxBank()
+        {
+            var values = (Sfx[])System.Enum.GetValues(typeof(Sfx));
+            _clips = new AudioClip[values.Length];
+            foreach (Sfx s in values) _clips[(int)s] = Build(s);
+        }
+
+        public AudioClip this[Sfx s] => _clips[(int)s];
+
+        public void Destroy()
+        {
+            foreach (AudioClip c in _clips) Object.Destroy(c);
+        }
+
+        private static AudioClip Build(Sfx s)
+        {
+            switch (s)
+            {
+                case Sfx.Pop: return ProceduralSfx.Pop();
+                case Sfx.Plop: return Tone("Plop", 0.1f, 300f, 120f, 0.1f, 0.5f);
+                case Sfx.Denied: return Tone("Denied", 0.18f, 180f, 160f, 0f, 0.35f, square: true);
+                case Sfx.Whoosh: return Noise("Whoosh", 0.3f, 0.12f, 0.6f, attack: 0.4f);
+                case Sfx.KnockWood: return Tone("KnockWood", 0.12f, 220f, 140f, 0.6f, 0.7f);
+                case Sfx.KnockStone: return Tone("KnockStone", 0.1f, 900f, 500f, 0.8f, 0.5f);
+                case Sfx.Paf: return Tone("Paf", 0.09f, 400f, 150f, 0.9f, 0.8f);
+                case Sfx.Swing: return Noise("Swing", 0.15f, 0.2f, 0.25f, attack: 0.5f);
+                case Sfx.Bonk: return Tone("Bonk", 0.3f, 700f, 330f, 0.15f, 0.7f);
+                case Sfx.Scream: return Wobble("Scream", 0.8f, 900f, 450f, 0.35f);
+                case Sfx.Crash: return Noise("Crash", 1.2f, 0.5f, 0.9f, attack: 0.01f);
+                case Sfx.Jingle: return Arpeggio("Jingle", new[] { 523f, 659f, 784f, 1047f }, 0.14f);
+                case Sfx.Step: return Noise("Step", 0.06f, 0.15f, 0.25f, attack: 0.05f);
+                case Sfx.Hop: return Tone("Hop", 0.08f, 250f, 420f, 0.2f, 0.25f);
+                case Sfx.Thud: return Tone("Thud", 0.12f, 120f, 60f, 0.5f, 0.6f);
+                default: return Tone(s.ToString(), 0.1f, 440f, 440f, 0f, 0.3f);
+            }
+        }
+
+        // Pitch sweep with an optional noise share (0..1) and a fast decay.
+        private static AudioClip Tone(string name, float sec, float fromHz, float toHz, float noise, float volume, bool square = false)
+        {
+            int n = Mathf.CeilToInt(sec * Rate);
+            var d = new float[n];
+            var rng = new System.Random(name.Length * 31 + n);
+            double phase = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / n;
+                phase += 2.0 * System.Math.PI * Mathf.Lerp(fromHz, toHz, t) / Rate;
+                float tone = (float)System.Math.Sin(phase);
+                if (square) tone = tone >= 0f ? 0.6f : -0.6f;
+                float hiss = (float)(rng.NextDouble() * 2.0 - 1.0);
+                float env = Mathf.Min(1f, t * 80f) * (1f - t) * (1f - t);
+                d[i] = (tone * (1f - noise) + hiss * noise) * env * volume;
+            }
+            return Make(name, d);
+        }
+
+        // Low-passed noise burst: whooshes, steps, crashes. Smoothness 0..1 (higher = darker).
+        private static AudioClip Noise(string name, float sec, float smoothness, float volume, float attack)
+        {
+            int n = Mathf.CeilToInt(sec * Rate);
+            var d = new float[n];
+            var rng = new System.Random(name.Length * 17 + n);
+            float low = 0f;
+            float k = Mathf.Lerp(0.6f, 0.02f, smoothness);
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / n;
+                low += ((float)(rng.NextDouble() * 2.0 - 1.0) - low) * k;
+                float env = (attack > 0f ? Mathf.Min(1f, t / attack) : 1f) * (1f - t);
+                d[i] = low * env * volume * 2f;
+            }
+            return Make(name, d);
+        }
+
+        // Cartoon voice: vibrato on a falling pitch.
+        private static AudioClip Wobble(string name, float sec, float fromHz, float toHz, float volume)
+        {
+            int n = Mathf.CeilToInt(sec * Rate);
+            var d = new float[n];
+            double phase = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / n;
+                float hz = Mathf.Lerp(fromHz, toHz, t) * (1f + 0.06f * Mathf.Sin(t * 70f));
+                phase += 2.0 * System.Math.PI * hz / Rate;
+                float s = (float)(System.Math.Sin(phase) + 0.4 * System.Math.Sin(phase * 2.0) + 0.2 * System.Math.Sin(phase * 3.0));
+                float env = Mathf.Min(1f, t * 20f) * (1f - t * t);
+                d[i] = s * env * volume * 0.6f;
+            }
+            return Make(name, d);
+        }
+
+        private static AudioClip Arpeggio(string name, float[] notesHz, float noteSec)
+        {
+            int per = Mathf.CeilToInt(noteSec * Rate);
+            var d = new float[per * notesHz.Length + per * 2];
+            for (int k = 0; k < notesHz.Length; k++)
+            {
+                bool last = k == notesHz.Length - 1;
+                int len = last ? per * 3 : per;
+                for (int i = 0; i < len; i++)
+                {
+                    float t = (float)i / len;
+                    float env = Mathf.Min(1f, t * 40f) * (1f - t);
+                    d[k * per + i] += (float)System.Math.Sin(2.0 * System.Math.PI * notesHz[k] * i / Rate) * env * 0.35f;
+                }
+            }
+            return Make(name, d);
+        }
+
+        private static AudioClip Make(string name, float[] data)
+        {
+            var clip = AudioClip.Create(name, data.Length, 1, Rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+    }
+}

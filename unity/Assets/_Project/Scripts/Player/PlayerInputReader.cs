@@ -15,7 +15,13 @@ namespace BustWars.Game.Player
         private InputAction _sprint;
         private InputAction _crouch;
         private InputAction _attack;
+        private InputAction _charge;
+        private InputAction _interact;
+        private InputAction _drop;
+        private InputAction _scroll;
         private InputAction _cancel;
+        private readonly InputAction[] _slots = new InputAction[5];
+        private InputAction[] _all;
 
         public Vector2 Move => _move.ReadValue<Vector2>();
         public Vector2 LookDelta => _look.ReadValue<Vector2>();
@@ -24,7 +30,32 @@ namespace BustWars.Game.Player
         public bool CrouchHeld => _crouch.IsPressed();
         public bool CrouchPressed => _crouch.WasPressedThisFrame();
         public bool AttackPressed => _attack.WasPressedThisFrame();
+        public bool ChargeHeld => _charge.IsPressed();
+        public bool ChargeReleased => _charge.WasReleasedThisFrame();
+        public bool InteractPressed => _interact.WasPressedThisFrame();
+        public bool DropPressed => _drop.WasPressedThisFrame();
         public bool CancelPressed => _cancel.WasPressedThisFrame();
+
+        /// <summary>-1, 0 or +1 notches of the mouse wheel this frame (down = next slot).</summary>
+        public int ScrollSteps
+        {
+            get
+            {
+                float y = _scroll.ReadValue<Vector2>().y;
+                return y > 0.01f ? -1 : y < -0.01f ? 1 : 0;
+            }
+        }
+
+        /// <summary>Slot key pressed this frame (0..4), or -1.</summary>
+        public int SlotPressed
+        {
+            get
+            {
+                for (int i = 0; i < _slots.Length; i++)
+                    if (_slots[i].WasPressedThisFrame()) return i;
+                return -1;
+            }
+        }
 
         private void Awake()
         {
@@ -42,25 +73,32 @@ namespace BustWars.Game.Player
             _crouch = new InputAction("Crouch", InputActionType.Button, "<Keyboard>/leftCtrl");
             _crouch.AddBinding("<Keyboard>/c");
             _attack = new InputAction("Attack", InputActionType.Button, "<Mouse>/leftButton");
+            _charge = new InputAction("Charge", InputActionType.Button, "<Mouse>/rightButton");
+            _interact = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
+            _drop = new InputAction("Drop", InputActionType.Button, "<Keyboard>/g");
+            _scroll = new InputAction("Scroll", InputActionType.Value, "<Mouse>/scroll");
             _cancel = new InputAction("Cancel", InputActionType.Button, "<Keyboard>/escape");
+            // Number row by physical position: "1" on QWERTY is "&" on AZERTY, same key.
+            for (int i = 0; i < _slots.Length; i++)
+                _slots[i] = new InputAction($"Slot{i + 1}", InputActionType.Button, $"<Keyboard>/{i + 1}");
+
+            _all = new[] { _move, _look, _jump, _sprint, _crouch, _attack, _charge, _interact, _drop, _scroll, _cancel,
+                _slots[0], _slots[1], _slots[2], _slots[3], _slots[4] };
         }
 
         private void OnEnable()
         {
-            _move.Enable(); _look.Enable(); _jump.Enable(); _sprint.Enable();
-            _crouch.Enable(); _attack.Enable(); _cancel.Enable();
+            foreach (InputAction a in _all) a.Enable();
         }
 
         private void OnDisable()
         {
-            _move.Disable(); _look.Disable(); _jump.Disable(); _sprint.Disable();
-            _crouch.Disable(); _attack.Disable(); _cancel.Disable();
+            foreach (InputAction a in _all) a.Disable();
         }
 
         private void OnDestroy()
         {
-            _move.Dispose(); _look.Dispose(); _jump.Dispose(); _sprint.Dispose();
-            _crouch.Dispose(); _attack.Dispose(); _cancel.Dispose();
+            foreach (InputAction a in _all) a.Dispose();
         }
     }
 }

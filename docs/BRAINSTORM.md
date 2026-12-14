@@ -59,6 +59,17 @@ Retenus pour le lancement : voir « Idées validées » (GDD v1.3).
 
 - Progression par expérience débloquant les skins (retirée du jalon M5 en GDD v1.1)
 
+### Direction artistique v2 : « le petit empire de Bustus » (maquette `docs/art/empire_*.png`)
+
+- Chaque base est le petit empire d'un empereur vaniteux : forum pavé en ruine, colonnade autour du buste
+  (à moitié écroulée), mosaïque d'équipe sous le socle, bannières.
+- Générateur d'or = fontaine où un petit Bustus crache des pièces ; réapparition = petit temple rond à
+  coupole ; boutique = étal de marché à auvent rayé avec amphores ; porte d'entrée du pont surmontée de
+  deux têtes de Bustus ; tremplin = main de pierre géante de l'empereur.
+- Même plan de jeu des deux côtés, décor différent : marbre blanc et lapis (bleu), grès et terre cuite (orange).
+- Centre = ancien forum en ruine (colonnes cassées, mosaïque violette). Ponts en planches inchangés.
+- Rendu cel-shading avec contours (style B).
+
 ## Idées validées
 
 Toutes reportées dans le GDD v1.1 (14/12/2026).

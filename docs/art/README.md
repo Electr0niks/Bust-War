@@ -12,3 +12,19 @@ Blender, avec les mêmes couleurs et la même ambiance.
 
 Régénérer les images : `cd tools/style_preview && npm install`, servir le dossier (`python3 -m http.server`),
 puis ouvrir `index.html?view=wide|bust|center&style=flat|toon` dans un navigateur.
+
+## Version 2 : « le petit empire de Bustus » (à valider)
+
+Retour de l'utilisateur : la première version manquait de caractère, surtout les bases ; les ponts plaisent.
+Chaque base devient le petit empire vaniteux de son Bustus, même plan de jeu des deux côtés, décor
+différent : marbre blanc et lapis pour le bleu, grès et terre cuite pour l'orange.
+
+| Vue | Image |
+| --- | --- |
+| Vue d'ensemble | ![](empire_wide.png) |
+| Arrivée dans la base bleue depuis le pont | ![](empire_base.png) |
+| Attaque du buste orange | ![](empire_bust.png) |
+| Centre (ancien forum en ruine) | ![](empire_center.png) |
+
+Les images de la version 1 (`wide_*`, `bust_*`, `center_*`) ont été faites avec l'ancienne scène,
+visible dans l'historique Git.

@@ -14,7 +14,7 @@
 <body>
 <script type="module">
 // Art direction mockup only (not game code). URL params:
-//   view = wide | bust | center     style = flat | toon
+//   view = wide | base | bust | center     style = flat | toon
 import * as THREE from 'three';
 import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 
@@ -107,8 +107,8 @@ function roundIsland(x, z, r, rockDepth, y) {
   scene.add(g); return g;
 }
 
-island(-50, 0, 24, 30, 26, 0, BLUE);
-island(50, 0, 24, 30, 26, 0, ORANGE);
+island(-50, 0, 24, 30, 26, 0);
+island(50, 0, 24, 30, 26, 0);
 roundIsland(0, 0, 12, 22, 2);
 // Small decorative islets for depth.
 for (const [x, y, z, r] of [[-20, -14, -45, 3], [-85, 10, 30, 3.5], [88, -6, -35, 3], [30, 10, -110, 5]]) {
@@ -131,44 +131,48 @@ function bridge(x0, x1) {
 bridge(-38, -12); bridge(38, 12);
 
 // ---------- Bustus ----------
-function bustus(color, x, facing, tiltDeg, mood) {
-  const root = new THREE.Group(); root.position.set(x, 0, 0); root.rotation.y = facing; scene.add(root);
-  const ped = mesh(new THREE.CylinderGeometry(1.5, 1.75, 1.1, 8), MARBLE); ped.position.y = 0.55; root.add(ped);
-  const band = mesh(new THREE.CylinderGeometry(1.56, 1.56, 0.22, 8), color); band.position.y = 0.85; root.add(band);
-
-  const bust = new THREE.Group(); bust.position.y = 1.1; bust.rotation.z = -THREE.MathUtils.degToRad(tiltDeg); root.add(bust);
-  // Chest and shoulders.
-  const chestGeo = new THREE.CylinderGeometry(1.25, 1.75, 1.5, 6); chestGeo.scale(1, 1, 0.62);
-  const chest = mesh(chestGeo, MARBLE); chest.position.y = 0.75; bust.add(chest);
-  const toga = mesh(new THREE.BoxGeometry(0.5, 1.9, 1.15), color);
-  toga.position.set(0.35, 0.85, 0.05); toga.rotation.z = 0.55; bust.add(toga);
-  const neck = mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.6, 7), MARBLE); neck.position.y = 1.75; bust.add(neck);
-
-  // Head: raised chin, huge square jaw, big nose.
-  const head = new THREE.Group(); head.position.y = 2.75; head.rotation.x = -0.12; bust.add(head);
-  const skull = mesh(new THREE.BoxGeometry(1.25, 1.35, 1.35), MARBLE); skull.position.y = 0.2; head.add(skull);
-  const jaw = mesh(new THREE.BoxGeometry(1.55, 0.75, 1.2), MARBLE); jaw.position.set(0, -0.55, 0.12); head.add(jaw);
-  const chin = mesh(new THREE.BoxGeometry(0.8, 0.35, 0.4), MARBLE); chin.position.set(0, -0.8, 0.72); head.add(chin);
+// Head alone: reused for the big bust and for his vanity statues all over the base.
+function bustHead(color, mood = 'haughty', stone = MARBLE) {
+  const head = new THREE.Group();
+  const skull = mesh(new THREE.BoxGeometry(1.25, 1.35, 1.35), stone); skull.position.y = 0.2; head.add(skull);
+  const jaw = mesh(new THREE.BoxGeometry(1.55, 0.75, 1.2), stone); jaw.position.set(0, -0.55, 0.12); head.add(jaw);
+  const chin = mesh(new THREE.BoxGeometry(0.8, 0.35, 0.4), stone); chin.position.set(0, -0.8, 0.72); head.add(chin);
   const noseGeo = new THREE.ConeGeometry(0.28, 0.95, 4); noseGeo.rotateX(Math.PI / 2 + 0.35);
-  const nose = mesh(noseGeo, MARBLE); nose.position.set(0, 0.0, 0.95); head.add(nose);
-  // Eyes (team color), heavy lids, brows by mood.
+  const nose = mesh(noseGeo, stone); nose.position.set(0, 0.0, 0.95); head.add(nose);
   const browTilt = { haughty: -0.25, worried: 0.35, panicked: 0.5 }[mood];
   for (const s of [-1, 1]) {
     const eye = mesh(new THREE.SphereGeometry(0.11, 8, 6), color); eye.position.set(s * 0.33, 0.25, 0.7); head.add(eye);
-    const lid = mesh(new THREE.BoxGeometry(0.34, mood === 'haughty' ? 0.13 : 0.05, 0.12), MARBLE);
+    const lid = mesh(new THREE.BoxGeometry(0.34, mood === 'haughty' ? 0.13 : 0.05, 0.12), stone);
     lid.position.set(s * 0.33, 0.33, 0.72); head.add(lid);
     const brow = mesh(new THREE.BoxGeometry(0.42, 0.1, 0.14), 0xd6d3d1);
     brow.position.set(s * 0.33, 0.5, 0.7); brow.rotation.z = s * browTilt; head.add(brow);
   }
   const mouth = mesh(new THREE.BoxGeometry(mood === 'panicked' ? 0.45 : 0.55, mood === 'panicked' ? 0.28 : 0.07, 0.1), 0x3f3f46);
   mouth.position.set(0, -0.48, 0.73); mouth.rotation.z = mood === 'haughty' ? 0.12 : 0; head.add(mouth);
-  // Laurel crown in team color.
   const crown = new THREE.Group(); crown.position.set(0, 0.72, 0); crown.rotation.x = 0.1; head.add(crown);
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * Math.PI * 2; if (Math.abs(Math.sin(a / 2)) < 0.18) continue; // gap at the front
     const leaf = mesh(new THREE.ConeGeometry(0.11, 0.42, 3), color);
     leaf.position.set(Math.sin(a) * 0.72, 0, Math.cos(a) * 0.72); leaf.rotation.set(0.9, a, 0); crown.add(leaf);
   }
+  return head;
+}
+
+function bustus(color, x, facing, tiltDeg, mood) {
+  const root = new THREE.Group(); root.position.set(x, 0.7, 0); root.rotation.y = facing; scene.add(root);
+  // Stepped podium: he deserves stairs.
+  const st1 = mesh(new THREE.CylinderGeometry(2.6, 2.75, 0.35, 8), MARBLE); st1.position.y = -0.525; root.add(st1);
+  const st2 = mesh(new THREE.CylinderGeometry(2.1, 2.2, 0.35, 8), MARBLE); st2.position.y = -0.175; root.add(st2);
+  const ped = mesh(new THREE.CylinderGeometry(1.5, 1.75, 1.1, 8), MARBLE); ped.position.y = 0.55; root.add(ped);
+  const band = mesh(new THREE.CylinderGeometry(1.56, 1.56, 0.22, 8), color); band.position.y = 0.85; root.add(band);
+
+  const bust = new THREE.Group(); bust.position.y = 1.1; bust.rotation.z = -THREE.MathUtils.degToRad(tiltDeg); root.add(bust);
+  const chestGeo = new THREE.CylinderGeometry(1.25, 1.75, 1.5, 6); chestGeo.scale(1, 1, 0.62);
+  const chest = mesh(chestGeo, MARBLE); chest.position.y = 0.75; bust.add(chest);
+  const toga = mesh(new THREE.BoxGeometry(0.5, 1.9, 1.15), color);
+  toga.position.set(0.35, 0.85, 0.05); toga.rotation.z = 0.55; bust.add(toga);
+  const neck = mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.6, 7), MARBLE); neck.position.y = 1.75; bust.add(neck);
+  const head = bustHead(color, mood); head.position.y = 2.75; head.rotation.x = -0.12; bust.add(head);
   return root;
 }
 bustus(BLUE, -58, Math.PI / 2, 4, 'haughty');
@@ -206,16 +210,143 @@ function coin(x, y, z) {
   c.position.set(x, y, z); c.rotation.set(Math.PI / 2 * rand(), rand() * 3, 0); scene.add(c);
 }
 
-// Base furniture: generator, shop counter, spawn pad, launch pad.
-for (const [s, color] of [[-1, BLUE], [1, ORANGE]]) {
-  const gen = mesh(new THREE.CylinderGeometry(0.6, 0.8, 1.6, 6), STONE); gen.position.set(s * 44, 0.8, 0); scene.add(gen);
-  const gem = mesh(new THREE.OctahedronGeometry(0.45), GOLD, TOON ? {} : { emissive: 0x806000 }); gem.position.set(s * 44, 2.1, 0); scene.add(gem);
-  const counter = mesh(new THREE.BoxGeometry(3, 1.1, 1.2), WOOD); counter.position.set(s * 50, 0.55, 9); scene.add(counter);
-  const awning = mesh(new THREE.BoxGeometry(3.4, 0.15, 1.8), color); awning.position.set(s * 50, 2.6, 9); awning.rotation.x = 0.2; scene.add(awning);
-  for (const px of [-1.5, 1.5]) { const p = mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.1, 5), WOOD_DARK); p.position.set(s * 50 + px, 1.5, 9.6); scene.add(p); }
-  const spawn = mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.12, 12), color); spawn.position.set(s * 50, 0.06, -9); scene.add(spawn);
-  const pad = mesh(new THREE.CylinderGeometry(1.2, 1.3, 0.3, 10), 0x22c55e); pad.position.set(s * 40, 0.15, 12); scene.add(pad);
-  for (let i = 0; i < 3; i++) coin(s * (44 + (rand() - .5) * 3), 0.05, (rand() - .5) * 3);
+// ---------- Bases: each one is the tiny, vain empire of its Bustus ----------
+const TEAM = {
+  '-1': { color: BLUE, stone: 0xf3efe8, pave: 0xdcd6cb, roof: 0x1d4ed8 },  // white marble and lapis
+  '1': { color: ORANGE, stone: 0xefd5ab, pave: 0xd9b98c, roof: 0xb8461f }, // sandstone and terracotta
+};
+const PAVE_V = new THREE.Color();
+function tile(x, z, color, size = 1.9) {
+  PAVE_V.set(color).offsetHSL(0, 0, (rand() - .5) * 0.07);
+  const t = new THREE.Mesh(new THREE.BoxGeometry(size, 0.08, size), mat(PAVE_V.clone()));
+  t.position.set(x, 0.04, z); t.rotation.y = (rand() - .5) * 0.05; t.receiveShadow = true; scene.add(t); return t;
+}
+function column(parent, x, z, h, color, r = 0.34, broken = false) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); parent.add(g);
+  const b = mesh(new THREE.BoxGeometry(r * 2.7, 0.3, r * 2.7), color); b.position.y = 0.15; g.add(b);
+  const shaftH = broken ? h * 0.45 : h - 0.6;
+  const shaft = mesh(new THREE.CylinderGeometry(r * 0.9, r, shaftH, 8), color); shaft.position.y = 0.3 + shaftH / 2; g.add(shaft);
+  if (broken) { // jagged top
+    const chunk = mesh(jitter(new THREE.CylinderGeometry(r * 0.6, r * 0.9, 0.4, 6), 0.15), color);
+    chunk.position.set(0.08, 0.3 + shaftH + 0.15, 0); chunk.rotation.z = 0.3; g.add(chunk);
+  } else {
+    const cap = mesh(new THREE.BoxGeometry(r * 2.8, 0.3, r * 2.8), color); cap.position.y = h - 0.15; g.add(cap);
+  }
+  return g;
+}
+function amphora(x, z, color, s = 1) {
+  const pts = [[0, 0], [0.18, 0.02], [0.32, 0.3], [0.36, 0.55], [0.26, 0.85], [0.12, 0.95], [0.12, 1.1], [0.17, 1.15]]
+    .map(([r, y]) => new THREE.Vector2(r * s, y * s));
+  const a = mesh(new THREE.LatheGeometry(pts, 8), color); a.position.set(x, 0.08, z); a.rotation.z = (rand() - .5) * 0.2; scene.add(a);
+}
+function cypress(x, z, h = 5) {
+  const trunk = mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.8, 5), WOOD_DARK); trunk.position.set(x, 0.4, z); scene.add(trunk);
+  const top = mesh(jitter(new THREE.ConeGeometry(0.75, h, 7, 3), 0.2), 0x2f6b3a); top.position.set(x, 0.7 + h / 2, z); scene.add(top);
+}
+function bush(x, z, r = 0.8) {
+  const b = mesh(jitter(new THREE.IcosahedronGeometry(r, 0), r * 0.25), 0x5fa94f); b.position.set(x, r * 0.55, z); scene.add(b);
+}
+function banner(x, y, z, rotY, color, w = 0.9, h = 2.4) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY; scene.add(g);
+  const cloth = mesh(new THREE.BoxGeometry(w, h, 0.06), color); g.add(cloth);
+  const tip = mesh(new THREE.ConeGeometry(w * 0.5, 0.5, 3), color); tip.rotation.z = Math.PI; tip.position.y = -h / 2 - 0.2; tip.scale.z = 0.1; g.add(tip);
+  const ring = mesh(new THREE.TorusGeometry(w * 0.26, w * 0.06, 5, 10), 0xffffff); ring.position.set(0, h * 0.12, 0.05); g.add(ring);
+  const rod = mesh(new THREE.CylinderGeometry(0.05, 0.05, w + 0.3, 5), GOLD); rod.rotation.z = Math.PI / 2; rod.position.y = h / 2 + 0.05; g.add(rod);
+  return g;
+}
+
+for (const s of [-1, 1]) {
+  const T = TEAM[s]; const toCenter = -s; // +x for blue, -x for orange
+  const faceCenter = toCenter > 0 ? Math.PI / 2 : -Math.PI / 2;
+
+  // Paved forum with grass showing through cracks (more ruined near the edges).
+  for (let x = 40; x <= 60; x += 2) for (let z = -12; z <= 12; z += 2) {
+    if (rand() < 0.05 + Math.abs(z) / 12 * 0.35) continue;
+    tile(s * x, z, T.pave);
+  }
+  // Team mosaic under the bust.
+  const mos = mesh(new THREE.CylinderGeometry(3.7, 3.7, 0.1, 24), T.color); mos.position.set(s * 58, 0.06, 0); scene.add(mos);
+  const mosIn = mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.12, 24), T.pave); mosIn.position.set(s * 58, 0.07, 0); scene.add(mosIn);
+
+  // Colonnade framing the bust, like a temple nave (one side half ruined).
+  for (const side of [-1, 1]) {
+    const z = side * 4.7;
+    for (let i = 0; i < 4; i++) {
+      const broken = side < 0 && i === 2;
+      if (side < 0 && i === 3 && s > 0) continue; // orange lost one completely
+      column(scene, s * (52.5 + i * 2.4), z, 4.2, T.stone, 0.34, broken);
+    }
+    const span = side > 0 ? 3 : 1; // number of intact gaps
+    const len = span * 2.4 + 0.95; const cx = s * (52.5 + span * 1.2);
+    const arch = mesh(new THREE.BoxGeometry(len, 0.45, 0.95), T.stone); arch.position.set(cx, 4.4, z); scene.add(arch);
+    const frieze = mesh(new THREE.BoxGeometry(len - 0.05, 0.18, 0.98), T.color); frieze.position.set(cx, 4.09, z); scene.add(frieze);
+    if (side > 0) for (const i of [0, 2]) banner(s * (53.7 + i * 2.4), 2.75, z, 0, T.color, 1.1, 2.1);
+  }
+  // Fallen drums of the broken column.
+  for (const [dx, dz, ry] of [[55.4, -6.4, 0.3], [56.6, -7.2, 1.2]]) {
+    const d = mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.9, 8), T.stone); d.rotation.set(Math.PI / 2, 0, ry); d.position.set(s * dx, 0.38, dz); scene.add(d);
+  }
+
+  // Gold generator: a fountain where a little Bustus spits coins.
+  const gx = s * 44;
+  const basin = mesh(new THREE.CylinderGeometry(2.1, 2.3, 0.7, 12), T.stone); basin.position.set(gx, 0.35, 0); scene.add(basin);
+  const water = mesh(new THREE.CylinderGeometry(1.85, 1.85, 0.06, 12), 0x5ec4ee, TOON ? {} : { emissive: 0x0b3b55, roughness: 0.2 });
+  water.position.set(gx, 0.66, 0); scene.add(water);
+  const pillar = mesh(new THREE.CylinderGeometry(0.32, 0.42, 1.5, 8), T.stone); pillar.position.set(gx, 1.3, 0); scene.add(pillar);
+  const fh = bustHead(T.color, 'haughty', T.stone); fh.scale.setScalar(0.55); fh.position.set(gx, 2.45, 0); fh.rotation.y = faceCenter; scene.add(fh);
+  for (let i = 0; i < 6; i++) { const t = i / 5; coin(gx + toCenter * (0.6 + t * 1.6), 2.25 + t * 0.6 - t * t * 2.1, (rand() - .5) * 0.3); }
+  for (let i = 0; i < 5; i++) coin(gx + (rand() - .5) * 2.4, 0.72, (rand() - .5) * 2.4);
+
+  // Respawn: a small round temple.
+  const rx = s * 50, rz = -9;
+  const floor = mesh(new THREE.CylinderGeometry(2.5, 2.6, 0.3, 12), T.stone); floor.position.set(rx, 0.15, rz); scene.add(floor);
+  const glow = mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.05, 16), T.color, TOON ? {} : { emissive: T.color, emissiveIntensity: 0.4 });
+  glow.position.set(rx, 0.32, rz); scene.add(glow);
+  const tholos = new THREE.Group(); tholos.position.set(rx, 0.3, rz); scene.add(tholos);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.3; column(tholos, Math.cos(a) * 2.05, Math.sin(a) * 2.05, 3.1, T.stone, 0.22); }
+  const ring = mesh(new THREE.CylinderGeometry(2.45, 2.45, 0.35, 12), T.stone); ring.position.y = 3.25; tholos.add(ring);
+  const dome = mesh(new THREE.SphereGeometry(2.4, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), T.roof); dome.position.y = 3.4; tholos.add(dome);
+  const finial = mesh(new THREE.SphereGeometry(0.28, 8, 6), GOLD); finial.position.y = 5.85; tholos.add(finial);
+
+  // Shop: a market stall with a striped awning and amphoras.
+  const sx = s * 50, sz = 9;
+  const counter = mesh(new THREE.BoxGeometry(3.2, 1.1, 1.2), WOOD); counter.position.set(sx, 0.55, sz - 0.3); scene.add(counter);
+  for (const px of [-1.6, 1.6]) for (const pz of [-0.9, 0.9]) {
+    const p = mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 5), WOOD_DARK); p.position.set(sx + px, 1.3, sz + pz); scene.add(p);
+  }
+  for (let i = 0; i < 6; i++) {
+    const strip = mesh(new THREE.BoxGeometry(0.6, 0.12, 2.3), i % 2 ? 0xffffff : T.color);
+    strip.position.set(sx - 1.5 + i * 0.6, 2.75, sz); strip.rotation.x = -0.18; scene.add(strip);
+  }
+  amphora(sx + 2.2, sz - 1.2, 0xc2703d, 1.2); amphora(sx + 2.6, sz - 0.4, 0xb5633a, 0.9); amphora(sx - 2.3, sz - 1.0, 0xc2703d, 1.0);
+  const bag = mesh(new THREE.IcosahedronGeometry(0.3, 0), GOLD); bag.position.set(sx + 0.6, 1.25, sz - 0.3); scene.add(bag);
+
+  // Gate at the bridge, topped with two more busts of himself.
+  const gateX = s * 38.9;
+  for (const z of [-2.9, 2.9]) {
+    const p = mesh(new THREE.BoxGeometry(1.1, 4.2, 1.1), T.stone); p.position.set(gateX, 2.1, z); scene.add(p);
+    banner(gateX + toCenter * 0.6, 2.2, z, faceCenter, T.color, 0.8, 2.3);
+    const h = bustHead(T.color, 'haughty', T.stone); h.scale.setScalar(0.5); h.position.set(gateX, 5.55, z); h.rotation.y = faceCenter; scene.add(h);
+  }
+  const lintel = mesh(new THREE.BoxGeometry(1.3, 0.7, 7.1), T.stone); lintel.position.set(gateX, 4.55, 0); scene.add(lintel);
+  const stripe = mesh(new THREE.BoxGeometry(1.33, 0.22, 7.12), T.color); stripe.position.set(gateX, 4.2, 0); scene.add(stripe);
+
+  // Launch pad: the giant stone hand of the emperor flings you to the center.
+  const hand = new THREE.Group(); hand.position.set(s * 40.5, 0, 12); hand.rotation.y = toCenter > 0 ? 0 : Math.PI; scene.add(hand);
+  const wrist = mesh(new THREE.BoxGeometry(1.6, 1.0, 1.8), T.stone); wrist.position.set(-1.5, 0.3, 0); wrist.rotation.z = 0.35; hand.add(wrist);
+  const palm = mesh(new THREE.BoxGeometry(2.2, 0.55, 2.2), T.stone); palm.position.set(0, 0.45, 0); hand.add(palm);
+  for (let i = 0; i < 4; i++) {
+    const f = mesh(new THREE.BoxGeometry(1.2, 0.45, 0.45), T.stone); f.position.set(1.6, 0.62, -0.8 + i * 0.53); f.rotation.z = 0.35 + (i % 2) * 0.1; hand.add(f);
+  }
+  const thumb = mesh(new THREE.BoxGeometry(0.9, 0.45, 0.5), T.stone); thumb.position.set(0.3, 0.8, 1.35); thumb.rotation.set(0, -0.6, 0.5); hand.add(thumb);
+  const pad = mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.06, 14), 0x22c55e, TOON ? {} : { emissive: 0x0f5a2a }); pad.position.set(0, 0.75, 0); hand.add(pad);
+
+  // Greenery along the edges.
+  for (const [x, z, h] of [[61, 13.5, 5.5], [61, -13.5, 6], [55, 14, 4.5], [45, -14, 5], [41.5, -13, 4], [58.5, -12.5, 4.8]]) cypress(s * x, z, h);
+  for (const [x, z] of [[47, 14], [52, -14.2], [60, 9], [39.5, 7], [43, 14.2], [61, -8]]) bush(s * x, z, 0.6 + rand() * 0.5);
+
+  // Big banners hanging down the cliff, visible from everywhere.
+  for (const x of [44, 56]) banner(s * x, -3.2, 15.3, 0, T.color, 2.0, 6.0);
 }
 
 // Center: rare item pedestal with glow, center generator, coins.
@@ -227,15 +358,24 @@ beam.position.set(0, 9.5, -4); beam.userData.outlineParameters = { visible: fals
 const cgen = mesh(new THREE.CylinderGeometry(0.7, 0.9, 1.8, 6), STONE); cgen.position.set(0, 2.9, 4); scene.add(cgen);
 const cgem = mesh(new THREE.OctahedronGeometry(0.55), GOLD, TOON ? {} : { emissive: 0x806000 }); cgem.position.set(0, 4.3, 4); scene.add(cgem);
 for (let i = 0; i < 7; i++) coin((rand() - .5) * 6, 2.05, 4 + (rand() - .5) * 5);
+// Center arena floor: stone rings with a violet mosaic, like an old forum.
+const arena = mesh(new THREE.CylinderGeometry(8.2, 8.2, 0.08, 22), 0xe2ddd2); arena.position.set(0, 2.04, 0); scene.add(arena);
+const arenaRing = mesh(new THREE.CylinderGeometry(6.6, 6.6, 0.1, 22), 0x8b5cf6); arenaRing.position.set(0, 2.05, 0); scene.add(arenaRing);
+const arenaIn = mesh(new THREE.CylinderGeometry(6.0, 6.0, 0.12, 22), 0xe9e4da); arenaIn.position.set(0, 2.06, 0); scene.add(arenaIn);
+const ruins = new THREE.Group(); ruins.position.y = 2; scene.add(ruins);
+for (const [deg, h, br] of [[40, 4, false], [75, 3, true], [130, 4, false], [222, 3.4, true], [262, 4, false], [312, 2.6, true]]) {
+  const a = THREE.MathUtils.degToRad(deg); column(ruins, Math.cos(a) * 10.4, Math.sin(a) * 10.4, h, 0xe9e4da, 0.4, br);
+}
+const fallen = mesh(new THREE.CylinderGeometry(0.4, 0.4, 3, 8), 0xe9e4da); fallen.rotation.set(Math.PI / 2, 0, 0.7); fallen.position.set(6.5, 2.4, -6); scene.add(fallen);
 
 // Defenses on the orange side: stone wall, planks, trampoline, crates.
-const wall = mesh(jitter(new THREE.BoxGeometry(4, 2.5, 0.7, 4, 3, 1), 0.12), STONE); wall.position.set(53, 1.25, -4.5); scene.add(wall);
-for (let i = 0; i < 4; i++) { const p = mesh(new THREE.BoxGeometry(0.25, 1, 2.2), WOOD); p.position.set(51 + i * 0.05, 0.5, -9 - i * 2.3); p.rotation.y = (rand() - .5) * 0.2; scene.add(p); }
+const wall = mesh(jitter(new THREE.BoxGeometry(4, 2.5, 0.7, 4, 3, 1), 0.12), STONE); wall.position.set(48, 1.25, -5.5); scene.add(wall);
+for (let i = 0; i < 4; i++) { const p = mesh(new THREE.BoxGeometry(0.25, 1, 2.2), WOOD); p.position.set(45.8 + i * 0.05, 0.5, -6 - i * 2.3); p.rotation.y = (rand() - .5) * 0.2; scene.add(p); }
 const tramp = mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.35, 12), 0x1f2937); tramp.position.set(47, 0.18, 6); scene.add(tramp);
 const trampRing = mesh(new THREE.TorusGeometry(1.1, 0.12, 6, 14), ORANGE); trampRing.rotation.x = Math.PI / 2; trampRing.position.set(47, 0.38, 6); scene.add(trampRing);
 // Planks wedged against the orange pedestal.
-const wedge = mesh(new THREE.BoxGeometry(0.2, 1.6, 1.4), WOOD); wedge.position.set(60.2, 0.6, 0); wedge.rotation.z = 0.5; scene.add(wedge);
-for (const [x, z, y] of [[46, -6, 0.4], [-47, 5, 0.4], [-46, 6.3, 0.4], [-46.4, 5.6, 1.2], [3, -1, 2.4], [24, 1, 0.4]]) {
+const wedge = mesh(new THREE.BoxGeometry(0.2, 1.6, 1.4), WOOD); wedge.position.set(61.2, 0.75, 0); wedge.rotation.z = 0.5; scene.add(wedge);
+for (const [x, z, y] of [[47, 3.5, 0.4], [-47, 5, 0.4], [-46, 6.3, 0.4], [-46.4, 5.6, 1.2], [3, -1, 2.4], [24, 1, 0.4]]) {
   const c = crate(); c.position.set(x, y, z); c.rotation.y = rand(); scene.add(c);
 }
 
@@ -262,8 +402,9 @@ for (let i = 0; i < 8; i++) cloud((rand() - .5) * 360, 25 + rand() * 25, -120 - 
 // ---------- Cameras ----------
 const camera = new THREE.PerspectiveCamera(VIEW === 'wide' ? 40 : 70, innerWidth / innerHeight, 0.1, 1500);
 if (VIEW === 'wide') { camera.position.set(-10, 48, 92); camera.lookAt(0, -4, 0); }
+else if (VIEW === 'base') { camera.position.set(-30, 2.3, 3.6); camera.lookAt(-50, 3.0, -2.2); }
 else if (VIEW === 'center') { camera.position.set(-15.5, 4.4, 5.5); camera.lookAt(-2, 3.2, -0.5); }
-else { camera.position.set(49.5, 2.4, 3.2); camera.lookAt(58, 3.8, -0.3); }
+else { camera.position.set(48.2, 2.4, 1.2); camera.lookAt(58, 3.6, -1.0); }
 
 if (VIEW !== 'wide') { // first-person hands holding the mallet
   scene.add(camera);

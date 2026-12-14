@@ -70,8 +70,11 @@ namespace BustWars.Game.DebugTools
             if (kb != null)
             {
                 if (kb.f1Key.wasPressedThisFrame) _panel.SetActive(!_panel.activeSelf);
+#if UNITY_EDITOR || DEBUG
+                // Cheats for measuring: never in a release build.
                 if (kb.f5Key.wasPressedThisFrame) DropCrates(50);
                 if (kb.f6Key.wasPressedThisFrame && bust != null) bust.ResetBust();
+#endif
             }
 
             _frames++;

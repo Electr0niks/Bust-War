@@ -22,6 +22,7 @@ namespace BustWars.Game.Inventory
         [SerializeField] private float spawnDistanceM = 0.7f;
         [SerializeField] private float itemRadiusM = 0.35f;
 
+        private readonly Collider[] _overlaps = new Collider[8];
         private ThrowingConfig _cfg;
         private CharacterController _body;
         private float _heldSec;
@@ -31,13 +32,21 @@ namespace BustWars.Game.Inventory
         /// <summary>0..1 while the charge button is held, 0 otherwise.</summary>
         public float Charge01 => _charging ? ThrowRules.ChargeFraction(_cfg, _heldSec) : 0f;
 
+        /// <summary>Frame of the last throw: the same click must not also punch (HandAttack).</summary>
+        public int ThrewFrame { get; private set; } = -1;
+
         /// <summary>True when the selected slot holds something to throw (the bare hand is used otherwise).</summary>
         public bool HasThrowableSelected => holder.Inventory != null && ItemIds.IsThrowable(holder.Inventory.Selected.ItemId);
 
         private void Awake()
         {
             BalanceConfig balance = BalanceLoader.Current;
-            if (balance == null) { enabled = false; return; }
+            if (balance == null || input == null || holder == null || motor == null || view == null || tensionSource == null)
+            {
+                Debug.LogError("ItemThrower: needs a BalanceLoader and all its references.", this);
+                enabled = false;
+                return;
+            }
             _cfg = balance.throwing;
             _body = GetComponent<CharacterController>();
             _tension = BuildTension();
@@ -91,26 +100,47 @@ namespace BustWars.Game.Inventory
 
         private void Throw(float charge)
         {
+            Vector3 dir = view.forward;
+            Vector3 at = view.position + dir * spawnDistanceM;
+            // Never spawn into a wall: the whole object must fit between the eyes and the spawn point.
+            bool blocked = false;
+            if (Physics.Linecast(view.position, at + dir * itemRadiusM, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)
+                && hit.collider != _body)
+            {
+                blocked = hit.distance < itemRadiusM * 1.5f;
+                at = view.position + dir * (hit.distance - itemRadiusM);
+            }
+            if (blocked || !OnlyOwnBody(at))
+            {
+                SfxPlayer.Play2D(Sfx.Denied, 0.5f); // pressed against a wall: keep the object
+                return;
+            }
+
             string id = holder.TakeSelectedThrowable();
             if (id == null) return;
-
-            Vector3 dir = view.forward;
-            // Spawn in front of the eyes, but never inside a wall right in front of the player.
-            float distance = spawnDistanceM;
-            if (Physics.SphereCast(view.position, itemRadiusM * 0.8f, dir, out RaycastHit hit, spawnDistanceM,
-                    ~0, QueryTriggerInteraction.Ignore) && hit.collider != _body)
-                distance = Mathf.Max(0f, hit.distance - 0.05f);
-            Vector3 at = view.position + dir * distance;
-
             WorldItem item = holder.Spawn(id, at, Quaternion.LookRotation(dir));
-            if (item == null) return;
+            if (item == null)
+            {
+                holder.Inventory.Add(id, 1); // no prefab: give the object back
+                return;
+            }
 
             float speed = ThrowRules.Speed(_cfg, charge);
             Vector3 velocity = dir * speed + motor.Velocity; // the thrower's own speed carries over
             Vector3 spin = view.right * (_cfg.spinDegPerSec * Mathf.Deg2Rad);
-            item.Throw(gameObject, _body, velocity, spin);
+            item.Throw(_body, velocity, spin);
+            ThrewFrame = Time.frameCount;
 
             SfxPlayer.Play2D(Sfx.Whoosh, 0.35f + 0.65f * charge);
+        }
+
+        // True when the only collider at the spawn point is the thrower's own body.
+        private bool OnlyOwnBody(Vector3 at)
+        {
+            int n = Physics.OverlapSphereNonAlloc(at, itemRadiusM * 0.9f, _overlaps, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (_overlaps[i] != _body) return false;
+            return true;
         }
 
         // Rising hum used while charging: a steady tone whose pitch the script raises.

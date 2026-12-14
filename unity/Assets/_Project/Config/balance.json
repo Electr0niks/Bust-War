@@ -162,7 +162,10 @@
     "headshotMultiplier": 1.5,
     "momentumMaxBonus": 0.5,
     "momentumFullSpeed": 9,
-    "ragdollMinHitSpeed": 14
+    "ragdollMinHitSpeed": 14,
+    "handRangeM": 2.2,
+    "handRadiusM": 0.3,
+    "handObjectSpeedPerM": 2.5
   },
   "feel": {
     "hitStopHeavySec": 0.06,
@@ -208,6 +211,7 @@
   "items": {
     "pickupRangeM": 2.5,
     "dropForwardM": 1.2,
+    "dropSpeed": 1.5,
     "crateMassKg": 8,
     "plankMassKg": 4,
     "brickMassKg": 3

@@ -35,9 +35,9 @@ namespace BustWars.Game.Player
         private void Awake()
         {
             BalanceConfig balance = BalanceLoader.Current;
-            if (balance == null || spawnPoint == null)
+            if (balance == null || spawnPoint == null || motor == null || look == null || fade == null)
             {
-                Debug.LogError("FallRespawn: needs a BalanceLoader in the scene and a spawn point.", this);
+                Debug.LogError("FallRespawn: needs a BalanceLoader in the scene and all its references.", this);
                 enabled = false;
                 return;
             }

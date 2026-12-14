@@ -42,7 +42,8 @@ namespace BustWars.Game.Audio
         {
             Instance = this;
             _bank = new SfxBank();
-            _pitchVariation = BalanceLoader.Current != null ? BalanceLoader.Current.feel.soundPitchVariation : 0f;
+            if (BalanceLoader.Current == null) Debug.LogError("SfxPlayer: no BalanceLoader in the scene.", this);
+            else _pitchVariation = BalanceLoader.Current.feel.soundPitchVariation;
             _pool = new AudioSource[poolSize];
             for (int i = 0; i < poolSize; i++)
             {

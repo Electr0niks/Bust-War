@@ -19,10 +19,6 @@ namespace BustWars.Game.Combat
         [SerializeField] private PlayerMotor motor;
         [SerializeField] private ItemThrower thrower;
         [SerializeField] private Transform view;
-        [SerializeField] private float rangeM = 2.2f;
-        [SerializeField] private float radiusM = 0.3f;
-        [Tooltip("Speed given to a loose object per meter of knockback.")]
-        [SerializeField] private float objectSpeedPerKnockbackM = 2.5f;
 
         private readonly RaycastHit[] _hits = new RaycastHit[8];
         private BalanceConfig _balance;
@@ -38,7 +34,9 @@ namespace BustWars.Game.Combat
 
         private void Update()
         {
-            if (!input.AttackPressed || thrower.HasThrowableSelected || motor.Model.Launched) return;
+            // One click, one action: a click that just threw the last object never punches too.
+            if (!input.AttackPressed || thrower.HasThrowableSelected || thrower.ThrewFrame == Time.frameCount
+                || motor.Model.Launched) return;
             if (Time.time < _readyAt) return;
             _readyAt = Time.time + _balance.weapons.hand.cooldownSec;
             Punch();
@@ -47,7 +45,7 @@ namespace BustWars.Game.Combat
         private void Punch()
         {
             Vector3 dir = view.forward;
-            int n = Physics.SphereCastNonAlloc(view.position, radiusM, dir, _hits, rangeM, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.SphereCastNonAlloc(view.position, _balance.combat.handRadiusM, dir, _hits, _balance.combat.handRangeM, ~0, QueryTriggerInteraction.Ignore);
             int best = -1;
             for (int i = 0; i < n; i++)
             {
@@ -69,7 +67,7 @@ namespace BustWars.Game.Combat
             if (hit.collider.GetComponentInParent<TrainingDummy>() is TrainingDummy dummy)
                 dummy.Push(push, outcome.KnockbackM);
             else if (hit.rigidbody != null && !hit.rigidbody.isKinematic)
-                hit.rigidbody.AddForce((push + Vector3.up * 0.3f) * (outcome.KnockbackM * objectSpeedPerKnockbackM),
+                hit.rigidbody.AddForce((push + Vector3.up * 0.3f) * (outcome.KnockbackM * _balance.combat.handObjectSpeedPerM),
                     ForceMode.VelocityChange);
 
             SfxPlayer.PlayAt(Sfx.Paf, hit.point);

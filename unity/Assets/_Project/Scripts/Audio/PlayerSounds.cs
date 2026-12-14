@@ -31,6 +31,7 @@ namespace BustWars.Game.Audio
 
         private void OnLanded(float impact)
         {
+            if (impact < 1f) return; // touching down after a respawn or a step: no sound
             float k = Mathf.InverseLerp(2f, 15f, impact);
             SfxPlayer.Play2D(Sfx.Thud, 0.2f + 0.6f * k);
             if (impact > hardLandingSpeed)

@@ -33,8 +33,8 @@ namespace BustWars.Game.UI
         private void Update()
         {
             if (bust == null) return;
-            float k = Mathf.Clamp01(bust.Angle / bust.FallAngle);
-            _fill.rectTransform.sizeDelta = new Vector2(width * k, 18f);
+            float w = width * Mathf.Clamp01(bust.Angle / bust.FallAngle);
+            if (!Mathf.Approximately(_fill.rectTransform.sizeDelta.x, w)) _fill.rectTransform.sizeDelta = new Vector2(w, 18f);
             bool danger = bust.Angle >= blinkFromDeg && !bust.HasFallen;
             bool blinkOn = !danger || Mathf.Repeat(Time.unscaledTime * 4f, 1f) < 0.6f;
             _fill.color = danger ? (blinkOn ? Color.red : teamColor) : teamColor;

@@ -15,6 +15,7 @@ namespace BustWars.Game.Bust
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
             if (_pushedFrame == Time.frameCount) return; // once per frame, however many contacts
+            if (hit.normal.y > 0.5f) return;             // ground contacts: the common case, skip the lookup
             var bust = hit.collider.GetComponentInParent<BustController>();
             if (bust == null || bust.HasFallen) return;
 

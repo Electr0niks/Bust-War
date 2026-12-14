@@ -43,6 +43,7 @@ namespace BustWars.Game.Combat
         public void Push(Vector3 dir, float distanceM)
         {
             HitsTaken++;
+            if (_ragdoll.IsDown) return; // a body on the ground is not pushed (and keeps no push for later)
             _pushDir = new Vector3(dir.x, 0f, dir.z).normalized;
             _pushRemainingM = distanceM;
             _pushTimeLeft = pushSec;

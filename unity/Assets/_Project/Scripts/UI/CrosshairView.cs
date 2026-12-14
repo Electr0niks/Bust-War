@@ -39,8 +39,8 @@ namespace BustWars.Game.UI
 
         private void OnDestroy()
         {
-            if (_disc != null) Destroy(_disc.texture);
-            if (_ring != null) Destroy(_ring.texture);
+            if (_disc != null) { Destroy(_disc.texture); Destroy(_disc); }
+            if (_ring != null) { Destroy(_ring.texture); Destroy(_ring); }
         }
 
         private void Update()

@@ -112,7 +112,7 @@ namespace BustWars.Game.Inventory
             Vector3 flatForward = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
             Vector3 at = transform.position + Vector3.up * 1.0f + flatForward * _items.dropForwardM;
             WorldItem spawned = Spawn(id, at, Quaternion.LookRotation(flatForward));
-            if (spawned != null && _body != null) spawned.Throw(gameObject, _body, flatForward * 1.5f, Vector3.zero);
+            if (spawned != null && _body != null) spawned.Throw(_body, flatForward * _items.dropSpeed, Vector3.zero);
             SfxPlayer.PlayAt(Sfx.Plop, at, 0.7f);
             Changed?.Invoke();
         }

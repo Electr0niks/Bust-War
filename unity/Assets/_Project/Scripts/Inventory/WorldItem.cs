@@ -37,8 +37,7 @@ namespace BustWars.Game.Inventory
         public string ItemId => itemId;
         public Rigidbody Body => _body;
 
-        /// <summary>The player who threw it last, while it is still flying (null otherwise).</summary>
-        public GameObject Thrower { get; private set; }
+        private float _deathHeightY = float.NegativeInfinity;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => ActiveItems.Clear();
@@ -49,7 +48,11 @@ namespace BustWars.Game.Inventory
             _body.interpolation = RigidbodyInterpolation.Interpolate;
             _body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             BalanceConfig balance = BalanceLoader.Current;
-            if (balance != null) _body.mass = MassOf(balance.items, itemId);
+            if (balance != null)
+            {
+                _body.mass = MassOf(balance.items, itemId);
+                _deathHeightY = balance.arena.deathHeightY;
+            }
             if (throwTrail != null) throwTrail.emitting = false;
         }
 
@@ -57,9 +60,8 @@ namespace BustWars.Game.Inventory
         private void OnDisable() => ActiveItems.Remove(this);
 
         /// <summary>Launch from a hand: velocity and spin, ignoring the thrower's body for a moment.</summary>
-        public void Throw(GameObject thrower, Collider throwerCollider, Vector3 velocity, Vector3 angularVelocityRad)
+        public void Throw(Collider throwerCollider, Vector3 velocity, Vector3 angularVelocityRad)
         {
-            Thrower = thrower;
             _body.linearVelocity = velocity;
             _body.angularVelocity = angularVelocityRad;
             if (throwerCollider != null)
@@ -72,6 +74,12 @@ namespace BustWars.Game.Inventory
 
         private void Update()
         {
+            // Lost in the void: gone for good (keeps the physics budget and float precision).
+            if (transform.position.y < _deathHeightY)
+            {
+                Destroy(gameObject);
+                return;
+            }
             if (_ignoredThrower != null && Time.time >= _ignoreUntil)
             {
                 foreach (Collider c in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, _ignoredThrower, false);
@@ -84,7 +92,6 @@ namespace BustWars.Game.Inventory
         {
             float speed = collision.relativeVelocity.magnitude;
             if (speed < ImpactSoundMinSpeed) return;
-            if (speed < 4f) Thrower = null; // a slow bounce ends the throw
             if (Time.time - _lastImpactTime < ImpactSoundCooldownSec) return;
             _lastImpactTime = Time.time;
 

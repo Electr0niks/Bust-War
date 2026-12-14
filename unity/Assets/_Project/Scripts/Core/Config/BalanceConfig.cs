@@ -31,6 +31,7 @@ namespace BustWars.Core.Config
     {
         public float pickupRangeM;   // E picks up the object under the crosshair within this distance
         public float dropForwardM;   // G drops one in front of the player at this distance
+        public float dropSpeed;      // m/s: dropped objects slide gently forward
         public float crateMassKg;
         public float plankMassKg;
         public float brickMassKg;
@@ -255,6 +256,9 @@ namespace BustWars.Core.Config
         public float momentumMaxBonus;    // extra melee knockback at full momentum (0.5 = +50 %)
         public float momentumFullSpeed;   // attacker speed (m/s) that gives the full bonus
         public float ragdollMinHitSpeed;  // a thrown object at least this fast (m/s) knocks a body into ragdoll
+        public float handRangeM;          // bare hand reach from the eyes
+        public float handRadiusM;         // thickness of the punch (forgiving, never random)
+        public float handObjectSpeedPerM; // speed given to a loose object per meter of knockback
     }
 
     /// <summary>Game feel, applied locally on each client (never pauses the host simulation).</summary>

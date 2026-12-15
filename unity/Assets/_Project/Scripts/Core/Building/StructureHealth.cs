@@ -51,6 +51,32 @@ namespace BustWars.Core.Building
             }
         }
 
+        /// <summary>A melee swing with this item in hand (anything that is not a melee weapon hits as the hand).</summary>
+        public static DamageSource MeleeSource(string itemId)
+        {
+            switch (itemId)
+            {
+                case Inventory.ItemIds.Bat: return DamageSource.Bat;
+                case Inventory.ItemIds.Mallet: return DamageSource.Mallet;
+                case Inventory.ItemIds.Pickaxe: return DamageSource.Pickaxe;
+                default: return DamageSource.Hand;
+            }
+        }
+
+        /// <summary>A thrown object that damages pieces (crate or brick), false for anything else.</summary>
+        public static bool ThrownSource(string itemId, out DamageSource source)
+        {
+            source = itemId == Inventory.ItemIds.Brick ? DamageSource.Brick : DamageSource.Crate;
+            return itemId == Inventory.ItemIds.Brick || itemId == Inventory.ItemIds.Crate;
+        }
+
+        /// <summary>Fraction of resistance left, 0..1 (cracks show it).</summary>
+        public static float Fraction(BalanceConfig cfg, StructureKind kind, float hp)
+        {
+            float max = MaxHp(cfg, kind);
+            return max <= 0f ? 0f : System.Math.Max(0f, System.Math.Min(1f, hp / max));
+        }
+
         public static float DamageFrom(BalanceConfig cfg, DamageSource source)
         {
             WeaponsConfig w = cfg.weapons;

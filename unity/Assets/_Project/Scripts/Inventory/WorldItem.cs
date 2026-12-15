@@ -149,6 +149,10 @@ namespace BustWars.Game.Inventory
             var target = collision.collider.GetComponentInParent<PlayerVitals>();
             if (target == null)
             {
+                // A crate or brick thrown hard into a piece damages it (GDD section 9), then it is just an object.
+                if (_balance != null && speed >= _balance.combat.itemHitMinSpeed
+                    && Core.Building.StructureRules.ThrownSource(itemId, out Core.Building.DamageSource source))
+                    Building.Structure.TryHit(collision.collider, source, collision.GetContact(0).point);
                 if (collision.collider.attachedRigidbody == null) _armed = false; // hit the world: just an object now
                 return;
             }

@@ -10,17 +10,44 @@ namespace BustWars.Game.Network
     public sealed class NetworkStructure : NetworkBehaviour
     {
         private readonly SyncVar<int> _team = new SyncVar<int>();
+        private readonly SyncVar<float> _fraction = new SyncVar<float>(1f);
         private Structure _structure;
 
         public Team Team => (Team)_team.Value;
+        public float Fraction => _fraction.Value;
 
         private void Awake()
         {
             _structure = GetComponent<Structure>();
             _team.OnChange += OnTeamChanged;
+            _fraction.OnChange += OnFractionChanged;
         }
 
-        private void OnDestroy() => _team.OnChange -= OnTeamChanged;
+        private void OnDestroy()
+        {
+            _team.OnChange -= OnTeamChanged;
+            _fraction.OnChange -= OnFractionChanged;
+        }
+
+        public void SetFraction(float fraction)
+        {
+            if (IsServerInitialized) _fraction.Value = fraction;
+        }
+
+        private void OnFractionChanged(float previous, float next, bool asServer)
+        {
+            if (!asServer) _structure.ShowDamage();
+        }
+
+        public void AnnounceHit(UnityEngine.Vector3 point) => HitRpc(point);
+
+        [ObserversRpc]
+        private void HitRpc(UnityEngine.Vector3 point) => _structure.PlayHit(point);
+
+        public void AnnounceBreak() => BreakRpc();
+
+        [ObserversRpc]
+        private void BreakRpc() => _structure.PlayBreak();
 
         public void SetTeam(Team team)
         {
@@ -30,7 +57,8 @@ namespace BustWars.Game.Network
         public override void OnStartClient()
         {
             base.OnStartClient();
-            _structure.ApplyTeam(); // a player joining later sees the right colors
+            _structure.ApplyTeam(); // a player joining later sees the right colors and cracks
+            _structure.ShowDamage();
         }
 
         private void OnTeamChanged(int previous, int next, bool asServer)

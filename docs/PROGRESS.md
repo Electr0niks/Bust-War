@@ -218,6 +218,16 @@ M4, étape 1 faite : **la pose**.
   un joueur ou une pièce ; pose par le client (équipe orange) ; hors réseau ; aucune erreur. **Non vérifié** : le
   confort à la main (accroche, aperçu côté client).
 
+M4, étape 2 faite : **résistance et destruction**.
+- Chaque pièce a sa résistance (section 9) ; dégâts de chaque source : main 1, flèche 2, brique ou caisse lancée fort 2,
+  batte 3, maillet 10, pioche 15, boule de bowling 10 (une fois par pièce et par lancer), bombe 60 dans son rayon.
+- Une pièce abîmée se fissure (traits sombres de plus en plus nombreux) et fonce ; chaque coup fait un craquement et des
+  éclats. À zéro, elle disparaît aussitôt pour les règles (plus comptée dans les 150, plus de collision), éclate en
+  8 morceaux physiques locaux (2,5 s) avec un fracas bois ou pierre.
+- Vérifié en réseau : mur en pierre cassé en 4 coups de pioche (75 %, 50 %, 25 %, 0), bombe qui casse un mur et une
+  plateforme d'un coup, fissures visibles ; aucune erreur chez l'hôte ni le client. **Non vérifié** : flèche, brique et
+  boule de bowling contre une pièce (branchés, pas testés), sensation du fracas à la main.
+
 **Validation du M2, à faire plus tard** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
 bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session
 dans `docs/PLAYTESTS.md`. La revue de code de fin de jalon est faite ; ensuite, passage au M3 (combat et économie).

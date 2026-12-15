@@ -100,6 +100,7 @@ namespace BustWars.Game.Combat
             int n = Physics.OverlapSphereNonAlloc(c, bomb.radiusM, _hits, ~0, QueryTriggerInteraction.Ignore);
             var seenPlayers = new System.Collections.Generic.HashSet<PlayerVitals>();
             var seenBodies = new System.Collections.Generic.HashSet<Rigidbody>();
+            var seenPieces = new System.Collections.Generic.HashSet<Building.Structure>();
             for (int i = 0; i < n; i++)
             {
                 Collider col = _hits[i];
@@ -112,6 +113,12 @@ namespace BustWars.Game.Combat
                     if (push.sqrMagnitude < 1e-4f) push = Vector3.forward;
                     // Its own thrower is only pushed, like a teammate.
                     player.AuthorityHit(player == thrower ? 0f : bomb.damage, push.normalized, bomb.knockbackM, thrower, c);
+                    continue;
+                }
+                var piece = col.GetComponentInParent<Building.Structure>();
+                if (piece != null)
+                {
+                    if (seenPieces.Add(piece)) piece.AuthorityHit(Core.Building.DamageSource.Bomb, col.ClosestPoint(c));
                     continue;
                 }
                 Rigidbody body = col.attachedRigidbody;

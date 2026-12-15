@@ -43,6 +43,9 @@ namespace BustWars.Game.Audio
         PlaceWood,    // a wooden piece lands
         PlaceStone,   // a stone piece lands
         Rotate,       // R turns the preview
+        Crack,        // a piece is hit
+        BreakWood,    // a wooden piece breaks
+        BreakStone,   // a stone piece breaks
     }
 
     /// <summary>Builds the clips of <see cref="Sfx"/>. Keep one instance and destroy it with its owner.</summary>
@@ -73,6 +76,9 @@ namespace BustWars.Game.Audio
                 case Sfx.Plop: return Tone("Plop", 0.1f, 300f, 120f, 0.1f, 0.5f);
                 case Sfx.PlaceWood: return Tone("PlaceWood", 0.16f, 180f, 110f, 0.55f, 0.8f);
                 case Sfx.PlaceStone: return Tone("PlaceStone", 0.22f, 120f, 70f, 0.7f, 0.9f);
+                case Sfx.Crack: return Noise("Crack", 0.12f, 0.6f, 0.7f, attack: 0.002f);
+                case Sfx.BreakWood: return Noise("BreakWood", 0.5f, 0.7f, 0.9f, attack: 0.005f);
+                case Sfx.BreakStone: return Noise("BreakStone", 0.7f, 0.85f, 1f, attack: 0.005f);
                 case Sfx.Rotate: return Tone("Rotate", 0.05f, 700f, 900f, 0.1f, 0.3f);
                 case Sfx.Denied: return Tone("Denied", 0.18f, 180f, 160f, 0f, 0.35f, square: true);
                 case Sfx.Whoosh: return Noise("Whoosh", 0.3f, 0.12f, 0.6f, attack: 0.4f);

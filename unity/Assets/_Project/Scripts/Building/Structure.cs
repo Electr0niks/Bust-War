@@ -1,9 +1,10 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using BustWars.Core.Building;
 using BustWars.Core.Config;
 using BustWars.Core.Match;
 using BustWars.Game.Audio;
 using BustWars.Game.Config;
+using BustWars.Game.Feel;
 using BustWars.Game.Network;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -13,13 +14,18 @@ namespace BustWars.Game.Building
     /// <summary>
     /// M4: a placed piece (GDD section 9). Static while it stands: its colliders and visuals are built from
     /// balance.json (PieceShapes), a strip of its team's color runs along it. It lands with a little squash
-    /// and a wood or stone knock, seen and heard by everyone.
+    /// and a wood or stone knock, seen and heard by everyone. Every hit takes resistance away (section 9):
+    /// cracks spread as it weakens, and at zero it bursts into short-lived pieces with a crash.
     /// </summary>
     [NoAutoStaticsCleanup] // Active is cleared by ResetStatics below.
     public sealed class Structure : MonoBehaviour
     {
         private const float TrimM = 0.06f;
         private const float SquashSec = 0.18f;
+        private const int CrackCount = 8;
+        private const int DebrisCount = 8;
+        private const float DebrisLifeSec = 2.5f;
+        private const float DespawnDelaySec = 0.3f; // the break announcement reaches everyone first
 
         private static readonly List<Structure> ActiveList = new List<Structure>(320);
 
@@ -34,8 +40,17 @@ namespace BustWars.Game.Building
         private FishNet.Object.NetworkObject _netObject;
         private Transform _visual;
         private Renderer _trim;
+        private Transform _colliders;
+        private readonly List<Renderer> _parts = new List<Renderer>();
+        private readonly List<GameObject> _cracks = new List<GameObject>();
         private MaterialPropertyBlock _block;
+        private MaterialPropertyBlock _partBlock;
+        private BalanceConfig _cfg;
+        private StructureHealth _health; // the rules: offline or host
+        private float _shownFraction = 1f;
         private float _squashUntil = -1f;
+        private bool _broken;
+        private float _despawnAt = -1f;
 
         public static IReadOnlyList<Structure> Active => ActiveList;
 
@@ -44,6 +59,11 @@ namespace BustWars.Game.Building
 
         public StructureKind Kind => kind;
         public Team Team => _net != null && _netObject != null && _netObject.IsSpawned && !Net.HasAuthority ? _net.Team : _team;
+
+        /// <summary>Resistance left, 0..1, on every machine.</summary>
+        public float Fraction => Net.HasAuthority || _net == null || _netObject == null || !_netObject.IsSpawned
+            ? (_health != null && _cfg != null ? StructureRules.Fraction(_cfg, kind, _health.Hp) : 1f)
+            : _net.Fraction;
 
         public static int CountOf(Team team)
         {
@@ -58,11 +78,17 @@ namespace BustWars.Game.Building
             _net = GetComponent<NetworkStructure>();
             _netObject = GetComponent<FishNet.Object.NetworkObject>();
             _block = new MaterialPropertyBlock();
-            BalanceConfig cfg = BalanceLoader.Current;
-            if (cfg != null) Build(cfg);
+            _partBlock = new MaterialPropertyBlock();
+            _cfg = BalanceLoader.Current;
+            if (_cfg != null) Build(_cfg);
         }
 
-        private void OnEnable() => ActiveList.Add(this);
+        private void OnEnable()
+        {
+            ActiveList.Add(this);
+            if (_cfg != null) _health = new StructureHealth(_cfg, kind);
+        }
+
         private void OnDisable() => ActiveList.Remove(this);
 
         // Colliders stay put; only the visual squashes when the piece lands.
@@ -70,6 +96,7 @@ namespace BustWars.Game.Building
         {
             var colliders = new GameObject("Colliders").transform;
             colliders.SetParent(transform, false);
+            _colliders = colliders;
             _visual = new GameObject("Visual").transform;
             _visual.SetParent(transform, false);
             foreach (PieceBox box in PieceShapes.Boxes(cfg, kind))
@@ -79,7 +106,8 @@ namespace BustWars.Game.Building
                 col.localPosition = box.Center;
                 col.localRotation = box.Rotation;
                 col.gameObject.AddComponent<BoxCollider>().size = box.Size;
-                Part(_visual, "Part", box.Center, box.Rotation, box.Size, material);
+                _parts.Add(Part(_visual, "Part", box.Center, box.Rotation, box.Size, material));
+                AddCracks(box);
             }
             // The team strip: along the top edge, or across the high end of a ramp.
             PieceSize s = Pieces.Size(cfg, kind);
@@ -102,6 +130,147 @@ namespace BustWars.Game.Building
             var r = part.GetComponent<Renderer>();
             if (mat != null) r.sharedMaterial = mat;
             return r;
+        }
+
+        // Dark strips on both large faces of a box, hidden until the piece weakens (always the same pattern).
+        private void AddCracks(PieceBox box)
+        {
+            var pivot = new GameObject("Cracks").transform;
+            pivot.SetParent(_visual, false);
+            pivot.localPosition = box.Center;
+            pivot.localRotation = box.Rotation;
+            Vector3 s = box.Size;
+            int thin = s.x <= s.y && s.x <= s.z ? 0 : (s.y <= s.z ? 1 : 2); // the axis through the large faces
+            int a = (thin + 1) % 3, b = (thin + 2) % 3;
+            var rng = new System.Random(17 + (int)kind);
+            for (int i = 0; i < CrackCount; i++)
+            {
+                float side = i % 2 == 0 ? 1f : -1f;
+                Vector3 at = Vector3.zero, size = Vector3.zero;
+                at[thin] = side * (s[thin] * 0.5f + 0.006f);
+                at[a] = ((float)rng.NextDouble() - 0.5f) * s[a] * 0.7f;
+                at[b] = ((float)rng.NextDouble() - 0.5f) * s[b] * 0.7f;
+                size[thin] = 0.01f;
+                size[a] = s[a] * (0.25f + 0.3f * (float)rng.NextDouble());
+                size[b] = 0.05f;
+                Vector3 axis = Vector3.zero;
+                axis[thin] = 1f;
+                Renderer crack = Part(pivot, "Crack", at, Quaternion.AngleAxis(-35f + 70f * (float)rng.NextDouble(), axis), size, trimMaterial);
+                crack.SetPropertyBlock(CrackBlock());
+                crack.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                crack.gameObject.SetActive(false);
+                _cracks.Add(crack.gameObject);
+            }
+        }
+
+        private static MaterialPropertyBlock CrackBlock()
+        {
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", new Color(0.12f, 0.1f, 0.09f));
+            return block;
+        }
+
+        // ---- Resistance (rules: offline or host) ----
+
+        /// <summary>A hit on this piece. Returns true on the hit that breaks it.</summary>
+        public bool AuthorityHit(DamageSource source, Vector3 point)
+        {
+            if (!Net.HasAuthority || _broken || _health == null) return false;
+            bool broke = _health.ApplyHit(source);
+            float fraction = StructureRules.Fraction(_cfg, kind, _health.Hp);
+            if (_net != null && _netObject != null && _netObject.IsSpawned)
+            {
+                _net.SetFraction(fraction);
+                if (broke) _net.AnnounceBreak();
+                else _net.AnnounceHit(point);
+            }
+            else if (broke) PlayBreak();
+            else PlayHit(point);
+            if (broke)
+            {
+                StopCounting();
+                _despawnAt = Time.time + DespawnDelaySec;
+            }
+            return broke;
+        }
+
+        /// <summary>Rules side: the piece hit by a collider, if any, takes the hit.</summary>
+        public static bool TryHit(Collider collider, DamageSource source, Vector3 point)
+        {
+            Structure piece = collider != null ? collider.GetComponentInParent<Structure>() : null;
+            if (piece == null) return false;
+            piece.AuthorityHit(source, point);
+            return true;
+        }
+
+        // ---- Feedback (every machine) ----
+
+        public void PlayHit(Vector3 point)
+        {
+            bool stone = kind == StructureKind.StoneWall;
+            SfxPlayer.PlayAt(Sfx.Crack, point, 0.8f);
+            ImpactFx.Emit(Fx.Chips, point, 5, stone ? new Color(0.6f, 0.6f, 0.64f) : new Color(0.8f, 0.65f, 0.42f));
+            ShowDamage();
+        }
+
+        // The piece disappears at once (it no longer counts, nothing collides with it) and bursts into pieces.
+        public void PlayBreak()
+        {
+            if (_visual == null || !_visual.gameObject.activeSelf) return;
+            StopCounting();
+            _visual.gameObject.SetActive(false);
+            bool stone = kind == StructureKind.StoneWall;
+            Vector3 center = transform.position + Vector3.up * (_cfg != null ? Pieces.Size(_cfg, kind).HeightM * 0.5f : 0.5f);
+            SfxPlayer.PlayAt(stone ? Sfx.BreakStone : Sfx.BreakWood, center);
+            ImpactFx.Emit(Fx.Dust, center, 14, stone ? new Color(0.7f, 0.7f, 0.72f, 0.8f) : new Color(0.75f, 0.62f, 0.45f, 0.7f));
+            SpawnDebris(center);
+        }
+
+        // Short-lived chunks, local to each machine (not networked): they never matter to the game.
+        private void SpawnDebris(Vector3 center)
+        {
+            if (_cfg == null) return;
+            PieceSize s = Pieces.Size(_cfg, kind);
+            float chunk = Mathf.Clamp(Mathf.Min(s.WidthM, Mathf.Max(s.HeightM, s.DepthM)) * 0.35f, 0.12f, 0.45f);
+            var rng = new System.Random(Mathf.RoundToInt(transform.position.x * 73f + transform.position.z * 31f + transform.position.y * 7f));
+            for (int i = 0; i < DebrisCount; i++)
+            {
+                Vector3 offset = transform.rotation * new Vector3(((float)rng.NextDouble() - 0.5f) * s.WidthM,
+                    ((float)rng.NextDouble() - 0.5f) * s.HeightM, ((float)rng.NextDouble() - 0.5f) * s.DepthM);
+                var piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                piece.name = "Debris";
+                piece.transform.SetPositionAndRotation(center + offset, Random.rotation);
+                piece.transform.localScale = Vector3.one * chunk * (0.6f + 0.6f * (float)rng.NextDouble());
+                var r = piece.GetComponent<Renderer>();
+                if (material != null) r.sharedMaterial = material;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var body = piece.AddComponent<Rigidbody>();
+                body.mass = 0.5f;
+                body.linearVelocity = offset.normalized * 3f + Vector3.up * 2.5f;
+                body.angularVelocity = Random.insideUnitSphere * 8f;
+                Destroy(piece, DebrisLifeSec + (float)rng.NextDouble() * 0.5f);
+            }
+        }
+
+        // Gone for the rules at once: no longer counted in the 150, nothing collides with it.
+        private void StopCounting()
+        {
+            _broken = true;
+            ActiveList.Remove(this);
+            if (_colliders != null) _colliders.gameObject.SetActive(false);
+        }
+
+        // More cracks and a darker tone as resistance goes down.
+        public void ShowDamage()
+        {
+            float f = Fraction;
+            if (Mathf.Approximately(f, _shownFraction)) return;
+            _shownFraction = f;
+            int shown = Mathf.Clamp(Mathf.CeilToInt((1f - f) * CrackCount), 0, CrackCount);
+            for (int i = 0; i < _cracks.Count; i++) _cracks[i].SetActive(i < shown);
+            if (material == null) return;
+            _partBlock.SetColor("_BaseColor", material.color * Mathf.Lerp(0.65f, 1f, f));
+            foreach (Renderer r in _parts) r.SetPropertyBlock(_partBlock);
         }
 
         /// <summary>Rules side: the builder's team owns the piece.</summary>
@@ -136,6 +305,12 @@ namespace BustWars.Game.Building
 
         private void Update()
         {
+            if (_despawnAt >= 0f && Time.time >= _despawnAt && Net.HasAuthority)
+            {
+                _despawnAt = -1f;
+                Net.Despawn(gameObject);
+                return;
+            }
             if (_visual == null) return;
             if (Time.time >= _squashUntil)
             {

@@ -78,3 +78,41 @@ public class PiecesTests
         Assert.Equal(_cfg.shop.platform, Shop.Find(articles, ItemIds.Platform).Price);
     }
 }
+
+public class PieceDamageTests
+{
+    private readonly BalanceConfig _cfg = TestConfig.Load();
+
+    [Theory]
+    [InlineData(ItemIds.Pickaxe, DamageSource.Pickaxe)]
+    [InlineData(ItemIds.Mallet, DamageSource.Mallet)]
+    [InlineData(ItemIds.Bat, DamageSource.Bat)]
+    [InlineData(ItemIds.Bow, DamageSource.Hand)]
+    [InlineData(null, DamageSource.Hand)]
+    public void A_swing_hits_pieces_with_the_weapon_in_hand(string itemId, DamageSource expected)
+    {
+        Assert.Equal(expected, StructureRules.MeleeSource(itemId));
+    }
+
+    [Fact]
+    public void Only_crates_and_bricks_damage_pieces_when_thrown()
+    {
+        Assert.True(StructureRules.ThrownSource(ItemIds.Brick, out DamageSource brick));
+        Assert.Equal(DamageSource.Brick, brick);
+        Assert.True(StructureRules.ThrownSource(ItemIds.Crate, out DamageSource crate));
+        Assert.Equal(DamageSource.Crate, crate);
+        Assert.False(StructureRules.ThrownSource(ItemIds.Plank, out _));
+        Assert.False(StructureRules.ThrownSource(ItemIds.Gold, out _));
+    }
+
+    [Fact]
+    public void The_fraction_left_drives_the_cracks()
+    {
+        var wall = new StructureHealth(_cfg, StructureKind.StoneWall);
+        Assert.Equal(1f, StructureRules.Fraction(_cfg, StructureKind.StoneWall, wall.Hp), 0.001f);
+        wall.ApplyHit(DamageSource.Pickaxe);
+        Assert.Equal(0.75f, StructureRules.Fraction(_cfg, StructureKind.StoneWall, wall.Hp), 0.001f);
+        wall.ApplyHit(DamageSource.Bomb);
+        Assert.Equal(0f, StructureRules.Fraction(_cfg, StructureKind.StoneWall, wall.Hp), 0.001f);
+    }
+}

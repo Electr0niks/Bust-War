@@ -137,6 +137,7 @@ namespace BustWars.Game.Combat
                 if (WeaponRules.BustHit(itemId, hit.point.y >= b.center.y, out BustHitKind kind))
                     bust.ApplyHit(kind, push, hit.point);
             }
+            else if (Building.Structure.TryHit(hit.collider, Core.Building.StructureRules.MeleeSource(itemId), hit.point)) { }
             else if (hit.rigidbody != null && !hit.rigidbody.isKinematic)
                 hit.rigidbody.AddForce((push + Vector3.up * 0.3f) * (outcome.KnockbackM * _balance.combat.handObjectSpeedPerM),
                     ForceMode.VelocityChange);

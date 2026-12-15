@@ -21,6 +21,7 @@ namespace BustWars.Game.Combat
         [SerializeField] private float idleSpeed = 0.3f;
 
         private readonly HashSet<PlayerVitals> _hitPlayers = new HashSet<PlayerVitals>();
+        private readonly HashSet<Building.Structure> _hitPieces = new HashSet<Building.Structure>();
         private BalanceConfig _balance;
         private WorldItem _item;
         private bool _rolled;  // sent rolling since it appeared: only then can it vanish when idle
@@ -45,6 +46,7 @@ namespace BustWars.Game.Combat
         public void Roll(Collider rollerBody, Vector3 velocity)
         {
             _hitPlayers.Clear();
+            _hitPieces.Clear();
             _bustHit = false;
             _rolled = true;
             _rolling = true;
@@ -80,6 +82,13 @@ namespace BustWars.Game.Combat
                 RareItemFx.Announce(gameObject, RareFx.Strike, point, point);
                 // Bowling pins: it keeps rolling through.
                 _item.Body.linearVelocity = v * 0.85f;
+                return;
+            }
+            var piece = collision.collider.GetComponentInParent<Building.Structure>();
+            if (piece != null)
+            {
+                // Each piece once per roll: 10 resistance, enough for a plank (section 7).
+                if (_hitPieces.Add(piece)) piece.AuthorityHit(Core.Building.DamageSource.BowlingBall, point);
                 return;
             }
             var bust = collision.collider.GetComponentInParent<BustController>();

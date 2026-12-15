@@ -90,6 +90,8 @@ namespace BustWars.Game.Combat
                 target.AuthorityHit(hit.Damage, push, hit.KnockbackM, _shooter, point);
                 _despawnAt = Time.time + 0.05f; // never left stuck in a moving body
             }
+            else if (target == null && Building.Structure.TryHit(collision.collider, Core.Building.DamageSource.Arrow, point))
+                _despawnAt = Mathf.Min(_despawnAt, Time.time + 3f); // the piece may break: do not float for long
             // Stick where it landed.
             _body.isKinematic = true;
             transform.position = point - dir * 0.25f;

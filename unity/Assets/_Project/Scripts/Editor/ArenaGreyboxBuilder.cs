@@ -1,3 +1,5 @@
+using BustWars.Core.Match;
+using BustWars.Game.Inventory;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -67,12 +69,13 @@ namespace BustWars.Editor
             // M1 props: both busts on their pedestals (the orange one is the target), a dummy, item piles.
             Material marble = GetMaterial("Greybox_Marble", new Color(0.93f, 0.92f, 0.88f));
             var props = new GameObject("Props").transform;
-            PropBuilder.CreateBust(props, "Bust_Blue", new Vector3(-58f, 1f, 0f), marble, mats.Blue);
+            var blueBust = PropBuilder.CreateBust(props, "Bust_Blue", new Vector3(-58f, 1f, 0f), marble, mats.Blue);
             var target = PropBuilder.CreateBust(props, "Bust_Orange", new Vector3(58f, 1f, 0f), marble, mats.Orange);
             PropBuilder.CreateDummy(props, new Vector3(-5f, CenterTopY, -7f), mats.Block, marble);
             PropBuilder.CreatePile(props, "Pile_BlueBase", catalog, new Vector3(-48f, 0f, -4f), 12, 6, 6);
             PropBuilder.CreatePile(props, "Pile_Center", catalog, new Vector3(-2f, CenterTopY, 7.5f), 12, 3, 3);
             PropBuilder.CreatePile(props, "Pile_OrangeFront", catalog, new Vector3(40f, 0f, -12f), 12, 0, 6);
+            CreateEconomy(arena, catalog, blueBust, target, mats);
             PlayerRigBuilder.CreateHud(target);
 
             System.IO.Directory.CreateDirectory(Root + "/Scenes");
@@ -80,6 +83,60 @@ namespace BustWars.Editor
             ReserializeSceneNetworkObjects(scene); // scene ids for the shared busts, dummy and items (needs the saved path)
             AddToBuildSettings(ScenePath);
             Debug.Log($"Arena greybox created: {ScenePath}. Press Play.");
+        }
+
+        /// <summary>
+        /// M3 step 3: team purchases (shared over the network), the gold generators on their markers and
+        /// the shop counters of both bases.
+        /// </summary>
+        private static void CreateEconomy(Transform arena, ItemCatalog catalog, BustWars.Game.Bust.BustController blueBust,
+            BustWars.Game.Bust.BustController orangeBust, Palette mats)
+        {
+            var teamsGo = new GameObject("TeamEconomy");
+            var teams = teamsGo.AddComponent<BustWars.Game.Economy.TeamEconomy>();
+            SetRef(teams, "blueBust", blueBust);
+            SetRef(teams, "orangeBust", orangeBust);
+            teamsGo.AddComponent<FishNet.Object.NetworkObject>();
+            teamsGo.AddComponent<BustWars.Game.Network.NetworkTeamEconomy>();
+
+            SetupGenerator(arena.Find("Base_Blue/Generator_Marker"), false, Team.Blue, catalog, teams, mats.Gold);
+            SetupGenerator(arena.Find("Base_Orange/Generator_Marker"), false, Team.Orange, catalog, teams, mats.Gold);
+            SetupGenerator(arena.Find("Center/Generator_Marker"), true, Team.Blue, catalog, teams, mats.Gold);
+
+            foreach (Team team in new[] { Team.Blue, Team.Orange })
+            {
+                Transform marker = arena.Find($"Base_{team}/Shop_Marker");
+                marker.name = "ShopCounter";
+                var counter = marker.gameObject.AddComponent<BustWars.Game.Economy.ShopCounter>();
+                var so = new SerializedObject(counter);
+                so.FindProperty("team").enumValueIndex = (int)team;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                // A gold coin sign on top, so the counter reads as a shop from afar.
+                GameObject sign = Cylinder(marker, "Sign", Vector3.zero, 1f, 1f, mats.Gold);
+                Object.DestroyImmediate(sign.GetComponent<Collider>());
+                sign.transform.localPosition = new Vector3(0f, 1.1f, 0f);
+                sign.transform.localScale = new Vector3(0.4f, 0.04f, 0.4f);
+                sign.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            }
+        }
+
+        private static void SetupGenerator(Transform marker, bool center, Team team, ItemCatalog catalog,
+            BustWars.Game.Economy.TeamEconomy teams, Material gold)
+        {
+            marker.name = center ? "Generator_Center" : "Generator";
+            GameObject spinner = Cylinder(marker, "Spinner", Vector3.zero, 1f, 1f, gold);
+            Object.DestroyImmediate(spinner.GetComponent<Collider>());
+            spinner.transform.localPosition = new Vector3(0f, 1.1f, 0f);
+            spinner.transform.localScale = new Vector3(0.6f, 0.05f, 0.6f);
+            spinner.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            var gen = marker.gameObject.AddComponent<BustWars.Game.Economy.GoldGeneratorView>();
+            var so = new SerializedObject(gen);
+            so.FindProperty("center").boolValue = center;
+            so.FindProperty("team").enumValueIndex = (int)team;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            SetRef(gen, "catalog", catalog);
+            SetRef(gen, "teamEconomy", teams);
+            SetRef(gen, "spinner", spinner.transform);
         }
 
         private struct Palette

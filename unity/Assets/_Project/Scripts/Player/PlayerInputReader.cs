@@ -23,17 +23,25 @@ namespace BustWars.Game.Player
         private readonly InputAction[] _slots = new InputAction[5];
         private InputAction[] _all;
 
+        /// <summary>
+        /// A menu (the shop) has the mouse: no looking, hitting, picking up or changing slots,
+        /// only walking and closing it. Set by the menu that opens.
+        /// </summary>
+        public bool MenuOpen { get; set; }
+
         public Vector2 Move => _move.ReadValue<Vector2>();
-        public Vector2 LookDelta => _look.ReadValue<Vector2>();
-        public bool JumpPressed => _jump.WasPressedThisFrame();
+        public Vector2 LookDelta => MenuOpen ? Vector2.zero : _look.ReadValue<Vector2>();
+        public bool JumpPressed => !MenuOpen && _jump.WasPressedThisFrame();
         public bool SprintHeld => _sprint.IsPressed();
         public bool CrouchHeld => _crouch.IsPressed();
         public bool CrouchPressed => _crouch.WasPressedThisFrame();
-        public bool AttackPressed => _attack.WasPressedThisFrame();
-        public bool ChargeHeld => _charge.IsPressed();
-        public bool ChargeReleased => _charge.WasReleasedThisFrame();
-        public bool InteractPressed => _interact.WasPressedThisFrame();
-        public bool DropPressed => _drop.WasPressedThisFrame();
+        public bool AttackPressed => !MenuOpen && _attack.WasPressedThisFrame();
+        public bool ChargeHeld => !MenuOpen && _charge.IsPressed();
+        public bool ChargeReleased => !MenuOpen && _charge.WasReleasedThisFrame();
+        public bool InteractPressed => !MenuOpen && _interact.WasPressedThisFrame();
+        /// <summary>The interact key even while a menu is open (it also closes the shop).</summary>
+        public bool InteractPressedInMenu => _interact.WasPressedThisFrame();
+        public bool DropPressed => !MenuOpen && _drop.WasPressedThisFrame();
         public bool CancelPressed => _cancel.WasPressedThisFrame();
 
         /// <summary>-1, 0 or +1 notches of the mouse wheel this frame (down = next slot).</summary>
@@ -41,6 +49,7 @@ namespace BustWars.Game.Player
         {
             get
             {
+                if (MenuOpen) return 0;
                 float y = _scroll.ReadValue<Vector2>().y;
                 return y > 0.01f ? -1 : y < -0.01f ? 1 : 0;
             }
@@ -51,6 +60,7 @@ namespace BustWars.Game.Player
         {
             get
             {
+                if (MenuOpen) return -1;
                 for (int i = 0; i < _slots.Length; i++)
                     if (_slots[i].WasPressedThisFrame()) return i;
                 return -1;

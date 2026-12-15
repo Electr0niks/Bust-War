@@ -46,6 +46,7 @@ namespace BustWars.Core.Config
         public float crateMassKg;
         public float plankMassKg;
         public float brickMassKg;
+        public float coinMassKg;     // gold coins are light: they pop out of generators and roll a little
     }
 
     /// <summary>Throwing (M1 step 6).</summary>
@@ -123,6 +124,9 @@ namespace BustWars.Core.Config
         public float tensionGenFactor;
         public float rareSpawnSec;
         public float rareSpawnTensionSec;
+        public float coinPickupRadiusM;  // gold is picked up just by walking over it
+        public int generatorMaxCoins;    // a generator stops while this many of its coins lie around (performance)
+        public float shopRangeM;         // distance to the counter to open the shop and buy
     }
 
     [Serializable]

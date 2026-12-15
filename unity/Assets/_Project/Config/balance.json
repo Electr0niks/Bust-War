@@ -46,7 +46,10 @@
     "centerGenSpeedFactor": 1.5,
     "tensionGenFactor": 1.5,
     "rareSpawnSec": 90,
-    "rareSpawnTensionSec": 60
+    "rareSpawnTensionSec": 60,
+    "coinPickupRadiusM": 1.3,
+    "generatorMaxCoins": 25,
+    "shopRangeM": 3
   },
   "weapons": {
     "hand": {
@@ -229,7 +232,8 @@
     "dropSpeed": 1.5,
     "crateMassKg": 8,
     "plankMassKg": 4,
-    "brickMassKg": 3
+    "brickMassKg": 3,
+    "coinMassKg": 0.3
   },
   "throwing": {
     "minSpeed": 9,

@@ -37,3 +37,6 @@ MonoBehaviour:
   - itemId: arrow
     prefab: {fileID: 1964672413105454741, guid: 725365f7720f6384593b342ee5da88b6, type: 3}
     iconColor: {r: 0.9, g: 0.9, b: 0.85, a: 1}
+  - itemId: gold
+    prefab: {fileID: 8234224306920801848, guid: 9655d82fc40e17b47a6d02962beb13dc, type: 3}
+    iconColor: {r: 1, g: 0.8, b: 0.2, a: 1}

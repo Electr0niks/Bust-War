@@ -95,7 +95,8 @@ namespace BustWars.Game.Bust
         {
             if (collision.rigidbody == null || !Net.HasAuthority) return;
             var item = collision.rigidbody.GetComponent<WorldItem>();
-            if (item == null || collision.relativeVelocity.magnitude < _balance.bust.minHitSpeed) return;
+            if (item == null || item.ItemId == Core.Inventory.ItemIds.Gold) return; // a coin never tilts a bust
+            if (collision.relativeVelocity.magnitude < _balance.bust.minHitSpeed) return;
             if (item == _lastItem && Time.time - _lastItemTime < SameObjectCooldownSec) return;
             _lastItem = item;
             _lastItemTime = Time.time;
@@ -115,11 +116,20 @@ namespace BustWars.Game.Bust
             Publish();
         }
 
+        /// <summary>Rules: the team bought the reinforced pedestal (each hit tilts the bust less, GDD section 8).</summary>
+        public void SetReinforced(bool reinforced)
+        {
+            if (_tilt != null) _tilt.Reinforced = reinforced;
+        }
+
+        public bool Reinforced => _tilt != null && _tilt.Reinforced;
+
         /// <summary>Debug (F6, host or offline): stands the bust back up, untilted.</summary>
         public void ResetBust()
         {
             if (!Net.HasAuthority) return;
-            _tilt = new BustTilt(_balance);
+            bool reinforced = _tilt.Reinforced; // a team purchase survives the debug reset
+            _tilt = new BustTilt(_balance) { Reinforced = reinforced };
             _body.isKinematic = true;
             _body.position = _homePosition;
             _body.rotation = _homeRotation;

@@ -30,6 +30,10 @@ namespace BustWars.Game.Audio
         BowDraw,      // creak when drawing
         BowShot,      // twang
         ArrowThunk,   // arrow lands in wood or stone
+        Coin,         // gold picked up
+        Purchase,     // till of the shop
+        ShopOpen,     // counter opens
+        ShopClose,    // counter closes
     }
 
     /// <summary>Builds the clips of <see cref="Sfx"/>. Keep one instance and destroy it with its owner.</summary>
@@ -80,6 +84,10 @@ namespace BustWars.Game.Audio
                 case Sfx.MalletHit: return Tone("MalletHit", 0.45f, 180f, 70f, 0.4f, 1f);
                 case Sfx.BowDraw: return Noise("BowDraw", 0.35f, 0.7f, 0.25f, attack: 0.8f);
                 case Sfx.BowShot: return Tone("BowShot", 0.2f, 140f, 110f, 0.1f, 0.7f);
+                case Sfx.Coin: return Arpeggio("Coin", new[] { 1319f, 1760f }, 0.05f);
+                case Sfx.Purchase: return Arpeggio("Purchase", new[] { 880f, 1109f, 1319f, 1760f }, 0.06f);
+                case Sfx.ShopOpen: return Tone("ShopOpen", 0.12f, 500f, 800f, 0.05f, 0.4f);
+                case Sfx.ShopClose: return Tone("ShopClose", 0.12f, 800f, 500f, 0.05f, 0.4f);
                 case Sfx.ArrowThunk: return Tone("ArrowThunk", 0.1f, 300f, 160f, 0.6f, 0.6f);
                 default: return Tone(s.ToString(), 0.1f, 440f, 440f, 0f, 0.3f);
             }

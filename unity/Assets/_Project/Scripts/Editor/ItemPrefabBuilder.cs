@@ -19,6 +19,7 @@ namespace BustWars.Editor
         public static readonly Color MalletColor = new Color(0.55f, 0.35f, 0.2f);
         public static readonly Color BowColor = new Color(0.45f, 0.3f, 0.18f);
         public static readonly Color ArrowColor = new Color(0.9f, 0.9f, 0.85f);
+        public static readonly Color GoldColor = new Color(1f, 0.8f, 0.2f);
 
         public const string ArrowProjectilePath = PrefabDir + "/Arrow_Projectile.prefab";
 
@@ -37,6 +38,8 @@ namespace BustWars.Editor
             WorldItem bow = BuildPrefab(ItemIds.Bow, new Vector3(0.12f, 0.12f, 1.1f), GreyboxKit.GetMaterial("Item_Bow", BowColor));
             WorldItem arrows = BuildPrefab(ItemIds.Arrow, new Vector3(0.2f, 0.12f, 0.8f), GreyboxKit.GetMaterial("Item_Arrow", ArrowColor));
             BuildArrowProjectile();
+            // M3 step 3: a gold coin, flat and shiny, picked up by walking over it.
+            WorldItem gold = BuildPrefab(ItemIds.Gold, new Vector3(0.3f, 0.3f, 0.07f), GreyboxKit.GetMaterial("Item_Gold", GoldColor));
 
             var catalog = AssetDatabase.LoadAssetAtPath<ItemCatalog>(CatalogPath);
             if (catalog == null)
@@ -54,6 +57,7 @@ namespace BustWars.Editor
                 new ItemCatalog.Entry { itemId = ItemIds.Mallet, prefab = mallet, iconColor = MalletColor },
                 new ItemCatalog.Entry { itemId = ItemIds.Bow, prefab = bow, iconColor = BowColor },
                 new ItemCatalog.Entry { itemId = ItemIds.Arrow, prefab = arrows, iconColor = ArrowColor },
+                new ItemCatalog.Entry { itemId = ItemIds.Gold, prefab = gold, iconColor = GoldColor },
             });
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();

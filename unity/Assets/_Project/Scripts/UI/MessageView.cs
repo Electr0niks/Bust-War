@@ -16,6 +16,7 @@ namespace BustWars.Game.UI
         private Text _banner;
         private float _toastUntil;
         private PlayerInventoryHolder _holder;
+        private Economy.TeamEconomy _teams;
 
         private void Start()
         {
@@ -28,6 +29,8 @@ namespace BustWars.Game.UI
 
             LocalPlayer.Changed += BindPlayer;
             BindPlayer();
+            _teams = FindAnyObjectByType<Economy.TeamEconomy>();
+            if (_teams != null) _teams.Bought += ShowTeamPurchase;
             if (enemyBust != null)
             {
                 enemyBust.Fallen += ShowVictory;
@@ -39,6 +42,7 @@ namespace BustWars.Game.UI
         {
             LocalPlayer.Changed -= BindPlayer;
             if (_holder != null) _holder.Denied -= ShowToast;
+            if (_teams != null) _teams.Bought -= ShowTeamPurchase;
             if (enemyBust != null)
             {
                 enemyBust.Fallen -= ShowVictory;
@@ -57,6 +61,15 @@ namespace BustWars.Game.UI
         {
             _toast.text = Localizer.Get(key);
             _toastUntil = Time.unscaledTime + toastSec;
+        }
+
+        // A team purchase is announced to the team that made it (and the rival hears nothing).
+        private void ShowTeamPurchase(Core.Match.Team team, Core.Economy.TeamUpgrade upgrade)
+        {
+            var vitals = LocalPlayer.Root != null ? LocalPlayer.Root.GetComponent<Combat.PlayerVitals>() : null;
+            if (vitals == null || vitals.Team != team) return;
+            ShowToast("shop.teamBought." + upgrade);
+            Audio.SfxPlayer.Play2D(Audio.Sfx.Jingle, 0.5f);
         }
 
         private void ShowVictory()

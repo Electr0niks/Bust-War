@@ -123,7 +123,12 @@ namespace BustWars.Game.Inventory
         /// <summary>Feedback of an accepted pickup or drop on the local player (pop, slot pulse, refresh).</summary>
         public void OnContentsChanged(int filledSlot)
         {
-            if (filledSlot >= 0 && IsLocalPlayer) SfxPlayer.Play2D(Sfx.Pop, 0.8f);
+            if (filledSlot >= 0 && IsLocalPlayer)
+            {
+                bool gold = filledSlot < Inventory.SlotCount && Inventory[filledSlot].ItemId == ItemIds.Gold;
+                if (gold) SfxPlayer.Play2D(Sfx.Coin, 0.6f); // gold has its own clink, heard on every coin
+                else SfxPlayer.Play2D(Sfx.Pop, 0.8f);
+            }
             Changed?.Invoke();
             if (filledSlot >= 0) SlotFilled?.Invoke(filledSlot);
         }

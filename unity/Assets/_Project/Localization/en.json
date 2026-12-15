@@ -528,6 +528,66 @@
     {
       "key": "bow.noArrows",
       "text": "Out of arrows"
+    },
+    {
+      "key": "shop.title",
+      "text": "Shop"
+    },
+    {
+      "key": "shop.yourGold",
+      "text": "{0} gold"
+    },
+    {
+      "key": "shop.count",
+      "text": "{0} ×{1}"
+    },
+    {
+      "key": "shop.notEnoughGold",
+      "text": "Not enough gold"
+    },
+    {
+      "key": "shop.unavailable",
+      "text": "Unavailable"
+    },
+    {
+      "key": "shop.notYours",
+      "text": "Not your shop"
+    },
+    {
+      "key": "shop.tooFar",
+      "text": "Too far from the counter"
+    },
+    {
+      "key": "shop.openHint",
+      "text": "E: shop"
+    },
+    {
+      "key": "shop.closeHint",
+      "text": "Click: buy     E or Esc: close"
+    },
+    {
+      "key": "shop.desc.crate",
+      "text": "Heavy, throwable, blocks a path."
+    },
+    {
+      "key": "shop.desc.bricks3",
+      "text": "Small and quick to throw."
+    },
+    {
+      "key": "shop.desc.planks4",
+      "text": "For building (soon) or throwing."
+    },
+    {
+      "key": "shop.desc.arrows5",
+      "text": "Ammunition for the bow."
+    },
+    {
+      "key": "shop.teamBought.BaseGenerator",
+      "text": "Generator upgraded for the team!"
+    },
+    {
+      "key": "shop.teamBought.ReinforcedPedestal",
+      "text": "Pedestal reinforced for the team!"
     }
   ]
 }

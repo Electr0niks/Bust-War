@@ -528,6 +528,66 @@
     {
       "key": "bow.noArrows",
       "text": "Plus de flèches"
+    },
+    {
+      "key": "shop.title",
+      "text": "Boutique"
+    },
+    {
+      "key": "shop.yourGold",
+      "text": "{0} or"
+    },
+    {
+      "key": "shop.count",
+      "text": "{0} ×{1}"
+    },
+    {
+      "key": "shop.notEnoughGold",
+      "text": "Pas assez d'or"
+    },
+    {
+      "key": "shop.unavailable",
+      "text": "Indisponible"
+    },
+    {
+      "key": "shop.notYours",
+      "text": "Ce n'est pas ta boutique"
+    },
+    {
+      "key": "shop.tooFar",
+      "text": "Trop loin du comptoir"
+    },
+    {
+      "key": "shop.openHint",
+      "text": "E : boutique"
+    },
+    {
+      "key": "shop.closeHint",
+      "text": "Clic : acheter     E ou Échap : fermer"
+    },
+    {
+      "key": "shop.desc.crate",
+      "text": "Lourde, se lance, bloque un passage."
+    },
+    {
+      "key": "shop.desc.bricks3",
+      "text": "Petites, rapides à lancer."
+    },
+    {
+      "key": "shop.desc.planks4",
+      "text": "Pour construire (bientôt) ou lancer."
+    },
+    {
+      "key": "shop.desc.arrows5",
+      "text": "Munitions de l'arc."
+    },
+    {
+      "key": "shop.teamBought.BaseGenerator",
+      "text": "Générateur amélioré pour l'équipe !"
+    },
+    {
+      "key": "shop.teamBought.ReinforcedPedestal",
+      "text": "Socle renforcé pour l'équipe !"
     }
   ]
 }

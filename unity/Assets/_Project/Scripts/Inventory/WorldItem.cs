@@ -180,6 +180,7 @@ namespace BustWars.Game.Inventory
             {
                 case ItemIds.Plank: return items.plankMassKg;
                 case ItemIds.Brick: return items.brickMassKg;
+                case ItemIds.Gold: return items.coinMassKg;
                 default: return items.crateMassKg;
             }
         }

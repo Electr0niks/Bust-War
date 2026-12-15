@@ -30,6 +30,7 @@ namespace BustWars.Game.Player
 
         private void Update()
         {
+            if (input.MenuOpen) return; // the menu owns the cursor
             if (input.CancelPressed) LockCursor(false);
             else if (input.AttackPressed && Cursor.lockState != CursorLockMode.Locked) LockCursor(true);
             if (Cursor.lockState != CursorLockMode.Locked) return;
@@ -50,7 +51,7 @@ namespace BustWars.Game.Player
             pitchPivot.localRotation = Quaternion.identity;
         }
 
-        private static void LockCursor(bool locked)
+        public static void LockCursor(bool locked)
         {
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;

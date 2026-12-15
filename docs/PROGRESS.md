@@ -146,9 +146,24 @@ M3, étape 2 faite : **les armes**.
   pioche sans effet sur le buste, flèche chargée −34 PV et 19 flèches restantes ; scène hors réseau ; console et client
   sans erreur. **Non vérifié** : les sensations à la main, un coup ou un tir lancé par un client (seul l'hôte a été piloté).
 
+M3, étape 3 faite : **l'économie**.
+- `Core/Economy/Shop` : catalogue du comptoir (Armes, Objets, Équipe) avec les prix de `balance.json`, et la raison d'un
+  article grisé (or manquant, inventaire plein, déjà acheté). Les défenses et le ventilateur arriveront avec la construction (M4).
+- Générateurs (`Economy/GoldGeneratorView`) : une pièce d'or physique jaillit à leur rythme (6 s ÷ joueurs de l'équipe,
+  ×1,5 une fois amélioré ; centre toutes les 2 s). Pause quand 25 pièces traînent autour (performances).
+- Or (`Economy/PlayerWallet`) : ramassé en marchant dessus, premier arrivé premier servi ; son de pièce et compteur qui
+  grossit à droite de la barre. Stock de départ : 10 or et 4 planches par joueur.
+- Boutique (`Economy/PlayerShopper`, `UI/ShopView`) : E en visant son comptoir (« E : boutique »), clic pour acheter,
+  E ou Échap pour fermer, se ferme si on s'éloigne. L'hôte vérifie la distance au comptoir, l'or et la place.
+- Achats d'équipe (`Economy/TeamEconomy`, partagés en réseau) : générateur amélioré et socle renforcé, annoncés à l'équipe.
+- Vérifié en réseau (client à 100 ms) : stock de départ des deux côtés, générateurs à 6 s puis 4 s après amélioration,
+  achat de l'hôte (batte, refus trop loin, refus or manquant), socle renforcé appliqué au buste, achat envoyé par le client
+  (caisse, 10 → 8 or), interface capturée ; scène hors réseau ; aucune erreur. **Non vérifié** : les sensations à la main
+  (ramassage, clics dans la boutique avec la vraie souris).
+
 ## Prochaine tâche
 
-**M3, étape 3 : l'économie** (or, générateurs, boutique) ; puis étape 4 (objets rares).
+**M3, étape 4 : les objets rares** (bombe, boule de bowling, aimant, boule d'échange) au centre ; puis revue de code du M3.
 
 **Validation du M2, à faire plus tard** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
 bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session
@@ -159,6 +174,8 @@ En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTOR
 
 ## Décisions récentes
 
+- 15/12/2026 : l'or se ramasse en marchant dessus ; un générateur s'arrête tant que 25 de ses pièces traînent ;
+  stock de départ donné dès l'arrivée en attendant la phase de préparation (M5) ; nouvelles clés `economy` dans `balance.json`.
 - 15/12/2026 : chaque arme de corps à corps a une préparation visible (0,12 à 0,35 s) avant le coup ; la pioche ne pousse pas le buste.
 - 15/12/2026 : M2 validé provisoirement (l'utilisateur n'a pas de 2e PC sous la main) ; le M3 commence.
 - 15/12/2026 : une projection est un petit vol sans contrôle (angle fixe, 30°) ; un joueur invulnérable n'est pas projeté.

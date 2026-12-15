@@ -20,6 +20,7 @@ namespace BustWars.Game.Network
         private MeleeAttack _melee;
         private BowAttack _bow;
         private HeldItemView _heldView;
+        private Economy.PlayerShopper _shopper;
         private Core.Config.BalanceConfig _balance;
         private float _meleeReadyAt;
         private float _bowReadyAt;
@@ -36,6 +37,7 @@ namespace BustWars.Game.Network
             _melee = GetComponent<MeleeAttack>();
             _bow = GetComponent<BowAttack>();
             _heldView = GetComponent<HeldItemView>();
+            _shopper = GetComponent<Economy.PlayerShopper>();
         }
 
         public override void OnStartServer()
@@ -104,6 +106,8 @@ namespace BustWars.Game.Network
         public void RequestThrow(int selected, Vector3 eye, Vector3 dir, Vector3 velocity, float charge) =>
             ThrowRpc(selected, eye, dir, velocity, charge);
 
+        public void RequestBuy(string articleId) => BuyRpc(articleId);
+
         public void RequestWindup(float windupSec) => WindupRpc(windupSec);
 
         public void RequestMelee(int slot, Vector3 eye, Vector3 dir, Vector3 velocity) => MeleeRpc(slot, eye, dir, velocity);
@@ -134,6 +138,13 @@ namespace BustWars.Game.Network
             if (!_thrower.AuthorityThrow(selected, eye, dir, velocity, charge))
                 _holder.OnRefused("throw.blocked"); // sent to the owner by OnDeniedOnServer
             SendInventory(-1);
+        }
+
+        [ServerRpc]
+        private void BuyRpc(string articleId)
+        {
+            if (string.IsNullOrEmpty(articleId) || articleId.Length > 32) return;
+            if (_shopper != null) _shopper.AuthorityBuy(articleId); // sends the inventory and the till itself
         }
 
         [ServerRpc]
@@ -181,9 +192,15 @@ namespace BustWars.Game.Network
         }
 
         /// <summary>Host: sends the owner its inventory after a change made by the rules (death, purchase...).</summary>
-        public void SendInventoryToOwner()
+        public void SendInventoryToOwner(int filledSlot = -1)
         {
-            if (IsServerInitialized && !IsOwner) SendInventory(-1);
+            if (IsServerInitialized && !IsOwner) SendInventory(filledSlot);
+        }
+
+        /// <summary>Host: the owner of this player hears its purchase.</summary>
+        public void AnnouncePurchase()
+        {
+            if (IsServerInitialized && !IsOwner) PurchasedRpc(Owner);
         }
 
         private void OnDeniedOnServer(string reasonKey)
@@ -205,6 +222,12 @@ namespace BustWars.Game.Network
         private void DeniedRpc(NetworkConnection conn, string reasonKey)
         {
             if (!IsServerInitialized) _holder.OnRefused(reasonKey);
+        }
+
+        [TargetRpc]
+        private void PurchasedRpc(NetworkConnection conn)
+        {
+            if (_shopper != null) _shopper.PlayPurchase();
         }
 
         [ObserversRpc]

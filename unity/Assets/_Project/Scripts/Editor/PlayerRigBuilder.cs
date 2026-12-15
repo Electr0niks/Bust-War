@@ -152,6 +152,8 @@ namespace BustWars.Editor
             hud.AddComponent<HotbarView>();
             hud.AddComponent<CrosshairView>();
             hud.AddComponent<HealthView>();
+            hud.AddComponent<GoldView>();
+            hud.AddComponent<ShopView>();
             var messages = hud.AddComponent<MessageView>();
             if (enemyBust != null) GreyboxKit.SetRef(messages, "enemyBust", enemyBust);
             if (enemyBust != null)
@@ -304,7 +306,15 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(sounds, "cameraFeel", feel);
 
             // Saved as someone else's player; the local one is switched on at runtime.
-            Behaviour[] localOnly = { input, motor, look, fade, respawn, launchFx, holder, thrower, hand, bow, sounds };
+            // M3 step 3: gold (picked up by walking over it, rules side) and the base counter (local player).
+            var wallet = player.AddComponent<BustWars.Game.Economy.PlayerWallet>();
+            GreyboxKit.SetRef(wallet, "holder", holder);
+            var shopper = player.AddComponent<BustWars.Game.Economy.PlayerShopper>();
+            GreyboxKit.SetRef(shopper, "input", input);
+            GreyboxKit.SetRef(shopper, "holder", holder);
+            GreyboxKit.SetRef(shopper, "view", camGo.transform);
+
+            Behaviour[] localOnly = { input, motor, look, fade, respawn, launchFx, holder, thrower, hand, bow, shopper, sounds };
             foreach (Behaviour b in localOnly) b.enabled = false;
             rig.SetActive(false);
             var toggle = player.AddComponent<PlayerRigToggle>();

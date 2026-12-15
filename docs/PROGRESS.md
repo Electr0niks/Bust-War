@@ -76,6 +76,22 @@ M6, étape 1 faite : **menus et réglages**.
 - Reporté à l'étape 4 : volumes des effets, de la musique et de la voix de Bustus (pas encore de musique ni de voix ;
   tous les sons passent par le volume général). Le fond « deux Bustus face à face » du menu attend les graphismes.
 
+M6, étape 2 faite : **les astuces**.
+- 19 astuces courtes (`Core/Match/Tips`) : pioche, redresser son buste, cale, filet, cloche, socle renforcé, mort
+  subite, coup à la tête, élan, accroupi au bord, vide, coéquipiers, ponts, rampes, or, objets rares, lancer chargé.
+  Les chiffres viennent de `balance.json` (une astuce ne ment jamais après un réglage) et aucune ne cite une touche
+  (elles sont remappables). Les 6 astuces déjà écrites au M1 sont reprises.
+- Bandeau « Astuce » au-dessus de la barre (`UI/TipView`) dans le menu principal, le lobby et la préparation,
+  une nouvelle toutes les 8 s (`match.tipEverySec`, nouvelle clé reportée dans le GDD), tirées d'un paquet mélangé
+  sans répétition (4 tests).
+- Les nombres s'écrivent à la française en français (1,5).
+- Corrigé : l'horloge « Préparation 2:00 » ne s'affiche plus au-dessus du lobby (défaut connu du M5).
+- Vérifié en réseau (client compilé à 100 ms) : astuces dans le menu, le lobby, la préparation, cachées au milieu de
+  partie ; 0 erreur côté hôte et client ; CI à 224 tests. **Non vérifié à la main** : la lecture des astuces en jeu
+  et en anglais.
+- Choix fait sans demander : pas d'écran de chargement séparé (la scène est déjà chargée au menu) ; l'écran de menu
+  et le lobby jouent ce rôle.
+
 ### M5 (validé le 15/12/2026)
 
 **M5 : partie complète** (GDD section 13), lancé le 15/12/2026. M3 et M4 **validés par l'utilisateur sans essai à la
@@ -308,8 +324,7 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M6, étape 2 : astuces** sur l'écran de chargement et pendant la préparation (GDD section 13), après accord de
-l'utilisateur. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
+**M6, étape 3 : marqueurs Steam** (API Timeline, GDD section 11.2), après accord de l'utilisateur. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -528,3 +543,4 @@ Aucun (pas encore de code).
 - M5 validé par l'utilisateur ; M6 lancé, plan en 7 étapes validé.
 - M6 étape 1 : réglages (souris, champ de vision, confort, qualité, écran, volume, langue), touches remappables,
   menu pause, boutons Réglages et Quitter du menu principal.
+- M6 étape 2 : astuces (menu, lobby, préparation) tirées de la configuration.

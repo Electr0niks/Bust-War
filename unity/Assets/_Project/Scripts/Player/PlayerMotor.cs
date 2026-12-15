@@ -76,6 +76,7 @@ namespace BustWars.Game.Player
 
         private void Awake()
         {
+            AllList.Add(this); // not OnEnable: the motor of someone else's player stays disabled
             BalanceConfig balance = BalanceLoader.Current;
             if (balance == null)
             {
@@ -100,8 +101,7 @@ namespace BustWars.Game.Player
             SetHeight(standHeight);
         }
 
-        private void OnEnable() => AllList.Add(this);
-        private void OnDisable() => AllList.Remove(this);
+        private void OnDestroy() => AllList.Remove(this);
 
         /// <summary>M5 lobby: the player's base changes (team choice, shuffled rematch), on every machine.</summary>
         public void SetHome(SpawnPoint home)

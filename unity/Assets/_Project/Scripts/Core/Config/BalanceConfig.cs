@@ -281,6 +281,8 @@ namespace BustWars.Core.Config
         public float safetyNetThicknessM;
         public float safetyNetOffsetM;  // from the bust's center toward the void
         public float bustPieceRangeM;   // how close to its own bust a builder must be for the bell or the net
+        public float wedgeContactM;     // gap allowed between a plank and the pedestal for it to count as a wedge
+        public float bustPieceAttachM;  // a bell or net this close to its spot belongs to that bust
     }
 
     /// <summary>What the defenses with an effect do (GDD section 9). Starting values, to tune in tests.</summary>

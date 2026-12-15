@@ -219,9 +219,12 @@ namespace BustWars.Game.Player
                 DefenseEffect fx = DefenseField.Sample(_balance, transform.position, _cc.height, radius, _team,
                     Model.Grounded && !Model.Launched);
                 mi.WishDirection = new FlatVector(wish.x, wish.z) * fx.Control;
-                if (!replay && fx.Slippery != null && fx.Slippery != _slipperyUnder && fx.Slippery.TryGetComponent(out SlipperyFloor floor))
-                    floor.PlaySlide(transform.position);
-                _slipperyUnder = fx.Slippery;
+                if (!replay)
+                {
+                    if (fx.Slippery != null && fx.Slippery != _slipperyUnder && fx.Slippery.TryGetComponent(out SlipperyFloor floor))
+                        floor.PlaySlide(transform.position);
+                    _slipperyUnder = fx.Slippery;
+                }
 
                 Model.Tick(mi, h);
                 if (fx.Trampoline != null && TryBounce(fx.Trampoline) && !replay && fx.Trampoline.TryGetComponent(out Trampoline pad))
@@ -265,7 +268,7 @@ namespace BustWars.Game.Player
             }
         }
 
-        // An enemy trampoline throws the player along its facing (GDD section 9: "renvoie l'assaillant").
+        // An enemy trampoline throws the player along its facing (GDD section 9: it sends the attacker back).
         private bool TryBounce(Structure pad)
         {
             if (Model.Launched) return false;

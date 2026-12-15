@@ -297,7 +297,9 @@ namespace BustWars.Game.Building
             int shown = Mathf.Clamp(Mathf.CeilToInt((1f - f) * CrackCount), 0, CrackCount);
             for (int i = 0; i < _cracks.Count; i++) _cracks[i].SetActive(i < shown);
             if (material == null) return;
-            _partBlock.SetColor("_BaseColor", material.color * Mathf.Lerp(0.65f, 1f, f));
+            Color c = material.color;
+            float k = Mathf.Lerp(0.65f, 1f, f);
+            _partBlock.SetColor("_BaseColor", new Color(c.r * k, c.g * k, c.b * k, c.a)); // glass keeps its transparency
             foreach (Renderer r in _parts) r.SetPropertyBlock(_partBlock);
         }
 

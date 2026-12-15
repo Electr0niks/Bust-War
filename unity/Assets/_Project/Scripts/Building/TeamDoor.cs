@@ -39,13 +39,13 @@ namespace BustWars.Game.Building
         private void Update()
         {
             Collider leaf = _piece != null ? _piece.DoorPanel : null;
-            if (leaf == null || !leaf.enabled) return;
+            if (leaf == null || !leaf.enabled || !leaf.gameObject.activeInHierarchy) return; // broken
             bool teammateNear = false;
             var players = PlayerMotor.All;
             for (int i = 0; i < players.Count; i++)
             {
                 PlayerMotor p = players[i];
-                if (p.Controller == null) continue;
+                if (p.Controller == null || !p.Controller.enabled) continue; // dead: no body to let through
                 bool blocked = DefenseRules.ActsOn(StructureKind.TeamDoor, _piece.Team, p.Team);
                 Physics.IgnoreCollision(leaf, p.Controller, !blocked);
                 if (!blocked && (p.transform.position - transform.position).sqrMagnitude < _openDistance * _openDistance)

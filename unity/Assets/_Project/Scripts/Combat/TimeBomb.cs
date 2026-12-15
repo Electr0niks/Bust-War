@@ -132,6 +132,7 @@ namespace BustWars.Game.Combat
                 Vector3 closest = bust.GetComponentInChildren<Collider>() is Collider bc ? bc.ClosestPoint(c) : bust.transform.position;
                 if ((closest - c).magnitude > _balance.bust.bombRangeM) continue;
                 toBust.y = 0f;
+                bust.AuthorityRefreshSafetyNet(); // a net this bomb just broke does not save the bust
                 bust.ApplyHit(BustHitKind.Bomb, toBust.sqrMagnitude > 1e-4f ? toBust : Vector3.forward, closest);
             }
             RareItemFx.Announce(gameObject, RareFx.Explosion, c, c);

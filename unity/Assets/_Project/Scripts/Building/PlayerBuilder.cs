@@ -93,8 +93,12 @@ namespace BustWars.Game.Building
                 return;
             }
             bool ok = result == PlacementResult.Ok;
-            Show(Ghost(kind), ok);
-            _shown.transform.SetPositionAndRotation(p.Position, p.Rotation);
+            if (result == PlacementResult.NotNearOwnBust && Bust.BustController.Of(MyTeam) == null) Show(null, false); // nowhere to show it
+            else
+            {
+                Show(Ghost(kind), ok);
+                _shown.transform.SetPositionAndRotation(p.Position, p.Rotation);
+            }
             HintKey = !ok ? PlacementSolver.ReasonKey(result) : p.Wedge ? "build.wedge" : "build.hint";
             HintIsRefusal = !ok;
 

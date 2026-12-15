@@ -12,7 +12,8 @@ namespace BustWars.Core.Building
         TeamPieceLimitReached,
         OutsideOwnBaseDuringPreparation,
         Blocked,                   // something in the way (player, bust, another piece): checked by the game
-        NotNearOwnBust             // a glass bell or safety net goes on the builder's own bust, from close by
+        NotNearOwnBust,            // a glass bell or safety net goes on the builder's own bust, from close by
+        PlayerInTheWay             // a player stands where the glass bell would go: checked by the game
     }
 
     /// <summary>

@@ -266,6 +266,18 @@ M4, étape 4 faite : **cale, cloche de verre, filet de sécurité** (règles dé
 - Le socle de la carte est toujours construit avec des tailles en dur (3 m × 1 m) qui doivent rester égales à
   `pedestalRadiusM` et `pedestalHeightM`.
 
+M4, étape 5 : **revue de code du M4** (10 constats), 9 corrigés :
+- un clic pour poser une pièce (autre qu'une planche) donnait aussi un coup de poing ;
+- la porte d'équipe pouvait journaliser une erreur par image (joueur mort, porte cassée) ;
+- un filet cassé par une bombe ne sauve plus le buste dans la même explosion (règle choisie, à confirmer) ;
+- cloche refusée par un joueur contre la vitre : raison claire « Un joueur est sur la cloche : écartez-vous du buste » ;
+- une cloche abîmée garde sa transparence ; son de glissade correct après une correction réseau ;
+- cloche ou filet sur une carte sans buste : refus affiché ; commentaires en anglais ;
+- tolérances de cale et d'accroche passées dans `balance.json` (`wedgeContactM`, `bustPieceAttachM`).
+- Revérifié en réseau : porte, sol glissant, cale, cloche, filet, filet cassé par une bombe (le buste tombe), aucune erreur.
+- **En attente de validation** : les choix de conception pris sans le GDD (sens de poussée des défenses, valeurs du
+  trampoline et du ventilateur, portée de 8 m pour la cloche et le filet, filet cassé par une bombe).
+
 **Validation du M2, à faire plus tard** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
 bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session
 dans `docs/PLAYTESTS.md`. La revue de code de fin de jalon est faite ; ensuite, passage au M3 (combat et économie).

@@ -64,6 +64,7 @@ namespace BustWars.Game.Combat
             // One click, one action: a click that just threw the last object never hits too.
             string item = holder.Inventory.Selected.ItemId;
             if (!input.AttackPressed || thrower.HasThrowableSelected || item == ItemIds.Bow || ItemIds.IsUsedOnClick(item)
+                || ItemIds.IsPlaceable(item) // a piece in hand is placed (PlayerBuilder), never a punch
                 || thrower.ThrewFrame == Time.frameCount || motor.Model.Launched || Dead) return;
             if (Time.time < _readyAt) return;
 

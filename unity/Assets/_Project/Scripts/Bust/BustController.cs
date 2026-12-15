@@ -27,8 +27,6 @@ namespace BustWars.Game.Bust
     public sealed class BustController : MonoBehaviour
     {
         private const float SameObjectCooldownSec = 0.5f;
-        private const float WedgeContactM = 0.15f; // gap allowed between a plank and the pedestal
-        private const float AttachedM = 0.6f;      // a bell or net this close to its spot belongs to this bust
 
         private static readonly List<BustController> AllList = new List<BustController>(2);
         private readonly List<FlatVector> _wedgeDirs = new List<FlatVector>(8);
@@ -117,12 +115,24 @@ namespace BustWars.Game.Bust
             return new Placement(kind, b + o * _balance.building.safetyNetOffsetM, yaw);
         }
 
+        /// <summary>
+        /// Rules: a bomb that destroyed the net no longer counts it. The bell stays as it was until the next
+        /// step (GDD section 9: the explosion that breaks the bell does not tilt the bust).
+        /// </summary>
+        public void AuthorityRefreshSafetyNet()
+        {
+            if (!Net.HasAuthority || _tilt == null) return;
+            bool bell = _tilt.GlassBellIntact;
+            RefreshDefenses();
+            _tilt.GlassBellIntact = bell;
+        }
+
         // Rules: what protects the bust right now (planks against the pedestal, an intact bell, a net).
         private void RefreshDefenses()
         {
             BuildingConfig bc = _balance.building;
             Vector3 b = PedestalBase;
-            float wedgeReach = bc.pedestalRadiusM + bc.plankThicknessM + WedgeContactM;
+            float wedgeReach = bc.pedestalRadiusM + bc.plankThicknessM + bc.wedgeContactM;
             Vector3 netSpot = AnchorFor(StructureKind.SafetyNet).Position;
             bool bell = false, net = false;
             _wedgeDirs.Clear();
@@ -140,10 +150,10 @@ namespace BustWars.Game.Bust
                             _wedgeDirs.Add(new FlatVector(flat.x, flat.z));
                         break;
                     case StructureKind.GlassBell:
-                        if (flat.magnitude <= AttachedM) bell = true;
+                        if (flat.magnitude <= bc.bustPieceAttachM) bell = true;
                         break;
                     case StructureKind.SafetyNet:
-                        if ((p - netSpot).magnitude <= AttachedM) net = true;
+                        if ((p - netSpot).magnitude <= bc.bustPieceAttachM) net = true;
                         break;
                 }
             }
@@ -160,7 +170,7 @@ namespace BustWars.Game.Bust
             for (int i = pieces.Count - 1; i >= 0; i--)
             {
                 Structure s = pieces[i];
-                if (s.Kind != StructureKind.SafetyNet || (s.transform.position - netSpot).magnitude > AttachedM) continue;
+                if (s.Kind != StructureKind.SafetyNet || (s.transform.position - netSpot).magnitude > _balance.building.bustPieceAttachM) continue;
                 s.AuthorityBreak();
                 return;
             }

@@ -648,6 +648,10 @@
     {
       "key": "bust.netSaved",
       "text": "Filet de sécurité !"
+    },
+    {
+      "key": "placement.PlayerInTheWay",
+      "text": "Un joueur est sur la cloche : écartez-vous du buste"
     }
   ]
 }

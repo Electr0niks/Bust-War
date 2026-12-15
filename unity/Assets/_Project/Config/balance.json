@@ -187,7 +187,9 @@
     "safetyNetHeightM": 1.2,
     "safetyNetThicknessM": 0.15,
     "safetyNetOffsetM": 2.6,
-    "bustPieceRangeM": 8
+    "bustPieceRangeM": 8,
+    "wedgeContactM": 0.15,
+    "bustPieceAttachM": 0.6
   },
   "defenses": {
     "slipperyPushSpeed": 4,

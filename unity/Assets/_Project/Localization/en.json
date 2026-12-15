@@ -648,6 +648,10 @@
     {
       "key": "bust.netSaved",
       "text": "Safety net!"
+    },
+    {
+      "key": "placement.PlayerInTheWay",
+      "text": "A player is where the bell goes: step away from the bust"
     }
   ]
 }

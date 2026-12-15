@@ -155,6 +155,17 @@ namespace BustWars.Core.Inventory
             for (int i = 0; i < _slots.Length; i++) _slots[i] = ItemStack.Empty;
         }
 
+        /// <summary>
+        /// Overwrites one slot (a client copying the host's inventory). The count is clamped to 0..MaxStack;
+        /// an out-of-range index is ignored.
+        /// </summary>
+        public void SetSlot(int index, string itemId, int count)
+        {
+            if (index < 0 || index >= _slots.Length) return;
+            int c = count < 0 ? 0 : count > MaxStack ? MaxStack : count;
+            _slots[index] = new ItemStack(itemId, c);
+        }
+
         public PlayerInventory Clone()
         {
             var copy = new PlayerInventory(_slots.Length, MaxStack);

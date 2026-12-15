@@ -107,4 +107,33 @@ public class InventoryTests
         Assert.True(ShopRules.TryBuy(inv, ItemIds.Mallet, 1, 25));
         Assert.Equal(1, inv.CountOf(ItemIds.Mallet));
     }
+
+    [Fact]
+    public void A_client_copy_matches_the_host_slot_by_slot()
+    {
+        PlayerInventory host = NewInventory();
+        host.Add(ItemIds.Crate, 3);
+        host.Select(3);
+        host.Add(ItemIds.Brick, 5);
+        PlayerInventory client = NewInventory();
+        for (int i = 0; i < host.SlotCount; i++) client.SetSlot(i, host[i].ItemId, host[i].Count);
+        for (int i = 0; i < host.SlotCount; i++)
+        {
+            Assert.Equal(host[i].ItemId, client[i].ItemId);
+            Assert.Equal(host[i].Count, client[i].Count);
+        }
+    }
+
+    [Fact]
+    public void SetSlot_clamps_the_count_and_ignores_bad_indexes()
+    {
+        PlayerInventory inv = NewInventory();
+        inv.SetSlot(0, ItemIds.Crate, 500);
+        Assert.Equal(inv.MaxStack, inv[0].Count);
+        inv.SetSlot(1, ItemIds.Crate, 0);
+        Assert.True(inv[1].IsEmpty);
+        inv.SetSlot(99, ItemIds.Crate, 1);
+        inv.SetSlot(-1, ItemIds.Crate, 1);
+        Assert.Equal(inv.MaxStack, inv.CountOf(ItemIds.Crate));
+    }
 }

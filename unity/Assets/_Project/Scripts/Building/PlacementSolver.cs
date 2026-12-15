@@ -124,7 +124,7 @@ namespace BustWars.Game.Building
         {
             float top = p.Position.y + Pieces.Size(cfg, p.Kind).HeightM; // the islands' ground is Y = 0
             PlacementResult rules = PlacementRules.Check(cfg, new FlatVector(p.Position.x, p.Position.z), top,
-                Structure.CountOf(team), isPreparation: false, insideOwnBase: true, protectedPoints); // phases: M5
+                Structure.CountOf(team), Match.MatchDirector.IsPreparation, Match.BaseZone.IsInOwnBase(team, p.Position), protectedPoints);
             if (rules != PlacementResult.Ok) return rules;
             if (p.Kind == StructureKind.GlassBell) return BellCheck(cfg, p);
             return InTheWay(cfg, p) ? PlacementResult.Blocked : PlacementResult.Ok;

@@ -463,7 +463,7 @@
     },
     {
       "key": "debug.help",
-      "text": "F5 : 50 caisses  F6 : reset du buste  F7 : armes  F8 : objet rare  F1 : masquer"
+      "text": "F5 : 50 caisses  F6 : reset du buste  F7 : armes  F8 : objet rare  F9 : phase suivante  F1 : masquer"
     },
     {
       "key": "net.host",
@@ -652,6 +652,30 @@
     {
       "key": "placement.PlayerInTheWay",
       "text": "Un joueur est sur la cloche : écartez-vous du buste"
+    },
+    {
+      "key": "match.clock.preparation",
+      "text": "Préparation {0}"
+    },
+    {
+      "key": "match.clock.elapsed",
+      "text": "{0}"
+    },
+    {
+      "key": "match.clock.suddenDeath",
+      "text": "Mort subite {0}"
+    },
+    {
+      "key": "match.phase.go",
+      "text": "C'est parti !"
+    },
+    {
+      "key": "match.phase.tension",
+      "text": "Montée en tension !"
+    },
+    {
+      "key": "match.phase.suddenDeath",
+      "text": "Mort subite !"
     }
   ]
 }

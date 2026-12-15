@@ -76,6 +76,7 @@ namespace BustWars.Game.DebugTools
                 if (kb.f6Key.wasPressedThisFrame && bust != null) bust.ResetBust();
                 if (kb.f7Key.wasPressedThisFrame) GiveWeaponKit();
                 if (kb.f8Key.wasPressedThisFrame) SpawnRareItem();
+                if (kb.f9Key.wasPressedThisFrame && Match.MatchDirector.Current != null) Match.MatchDirector.Current.AuthoritySkipPhase();
 #endif
             }
 

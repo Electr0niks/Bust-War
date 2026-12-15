@@ -43,6 +43,7 @@ namespace BustWars.Game.Bust
         private WorldItem _lastItem;
         private float _lastItemTime;
         private bool _fallShown;
+        private Transform _cracks;
 
         private BalanceConfig _balance;
         private BustTilt _tilt;
@@ -246,12 +247,49 @@ namespace BustWars.Game.Bust
 
         public bool Reinforced => _tilt != null && _tilt.Reinforced;
 
+        /// <summary>Rules: sudden death (no recovery, hits count double, the reinforced pedestal stops counting).</summary>
+        public void SetSuddenDeath(bool on)
+        {
+            if (_tilt != null) _tilt.SuddenDeath = on;
+        }
+
+        /// <summary>Every machine: sudden death cracks the pedestal (docs/AUDIO_VFX.md), with a puff of dust.</summary>
+        public void PlayCrumble()
+        {
+            if (_cracks != null || _balance == null) return;
+            Renderer source = GetComponentInChildren<Renderer>();
+            if (source == null) return;
+            _cracks = new GameObject("PedestalCracks").transform;
+            _cracks.position = PedestalBase;
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", new Color(0.18f, 0.16f, 0.15f));
+            float r = _balance.building.pedestalRadiusM;
+            float h = _balance.building.pedestalHeightM;
+            for (int i = 0; i < 9; i++)
+            {
+                float yaw = i * 40f + 13f;
+                Vector3 side = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                var crack = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Destroy(crack.GetComponent<Collider>());
+                crack.name = "Crack";
+                crack.transform.SetParent(_cracks, false);
+                crack.transform.position = PedestalBase + side * (r + 0.01f) + Vector3.up * (h * (0.35f + 0.1f * (i % 3)));
+                crack.transform.rotation = Quaternion.LookRotation(side) * Quaternion.Euler(0f, 0f, 25f + 35f * (i % 4));
+                crack.transform.localScale = new Vector3(0.05f, h * 0.7f, 0.03f);
+                var mr = crack.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = source.sharedMaterial;
+                mr.SetPropertyBlock(block);
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            ImpactFx.Emit(Fx.Dust, PedestalBase + Vector3.up * h, 20, new Color(0.75f, 0.7f, 0.62f, 0.8f));
+        }
+
         /// <summary>Debug (F6, host or offline): stands the bust back up, untilted.</summary>
         public void ResetBust()
         {
             if (!Net.HasAuthority) return;
             bool reinforced = _tilt.Reinforced; // a team purchase survives the debug reset
-            _tilt = new BustTilt(_balance) { Reinforced = reinforced };
+            _tilt = new BustTilt(_balance) { Reinforced = reinforced, SuddenDeath = _tilt.SuddenDeath };
             RefreshDefenses();
             _body.isKinematic = true;
             _body.position = _homePosition;

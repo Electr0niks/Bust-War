@@ -46,6 +46,32 @@
 
 ## Jalon en cours
 
+**M5 : partie complète** (GDD section 13), lancé le 15/12/2026. M3 et M4 **validés par l'utilisateur sans essai à la
+main** (à rattraper lors d'une vraie partie) ; M2 toujours à essayer sur deux PC.
+
+M5, étape 1 faite : **les phases de la partie**.
+- Règles (`Core/Match/MatchClock`) : fin de partie à la première chute de buste (l'autre équipe gagne, chrono arrêté),
+  temps restant de préparation, saut à la phase suivante (outil de test), clients qui suivent l'hôte ; 3 tests.
+- `Match/MatchDirector` (+ `Network/NetworkMatch`) : chrono tenu par l'hôte, envoyé environ chaque seconde, jamais
+  en arrière chez un client (pas de bandeau en double) ; un joueur qui arrive en cours de partie ne voit pas de bandeau.
+- Préparation (2 min) : barrière de verre autour de l'île centrale (`Match/PrepBarrier`), qui se dissout à la fin ;
+  tremplins coupés ; construction limitée à sa base (`Match/BaseZone`, île de 24 × 30 m) ; générateurs et objets rares
+  à l'arrêt.
+- Montée en tension (15 min) : générateurs ×1,5, objets rares toutes les 60 s. Mort subite (25 min) : règles de
+  `BustTilt` activées (pas de redressement, inclinaison ×2, socle renforcé sans effet) et fissures sur les socles.
+- Interface : « Préparation 1:42 » sous la jauge, puis le temps écoulé (orange en tension, « Mort subite 25:04 » en
+  rouge) ; 3-2-1 en grand avec un tic ; bandeaux « C'est parti ! », « Montée en tension ! », « Mort subite ! » avec
+  gong, cor et alarme (sons provisoires).
+- Ciel qui suit les phases (`Match/PhaseAmbience`, sans effet sur le jeu) : soleil orangé en tension, orage sombre
+  avec éclairs en mort subite.
+- Touche F9 (hôte, éditeur ou build de test) : phase suivante.
+- Vérifié en réseau (client à 100 ms) : barrière qui bloque puis laisse passer, pose refusée sur le pont pendant la
+  préparation puis acceptée, tremplin coupé puis actif, valeurs des générateurs et des objets rares par phase, coup de
+  maillet à 14° en mort subite, chute en 3 coups, victoire bleue et chrono arrêté ; captures de la barrière et des
+  fissures ; 0 erreur, 0 avertissement. Non vérifié : ressenti à la main, bandeaux et sons vus côté client, éclairs.
+- Pas encore fait : la musique en couches (aucune musique dans le jeu pour l'instant), le replay de la chute et
+  l'écran de résultats (étape 2). Le bandeau « Victoire ! » reste celui du M1 (affiché aussi à l'équipe perdante).
+
 **M3 : combat et économie** (GDD section 13). M2 validé **provisoirement** le 15/12/2026 sur les tests en local :
 la partie à 4 sur deux PC avec deux comptes Steam reste à faire (voir « Prochaine tâche »).
 
@@ -190,6 +216,10 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
   dans la même image. **Non vérifié à l'œil côté client** (aucune erreur dans son journal).
 
 ## Prochaine tâche
+
+**M5, étape 2 : fin de partie** : replay au ralenti de la chute (3 s), écran de résultats avec les titres de fin de
+partie (section 11.2), choix de l'hôte (Revanche, Revanche équipes mélangées, Retour au lobby). Ensuite : étape 3
+(formats 1v1, 2v2, 3v3), étape 4 (Entraînement), étape 5 (tests et revue du M5).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -393,3 +423,9 @@ Aucun (pas encore de code).
 - Défaut trouvé et corrigé : petit trou aux coins du pont, au bord (polygonal) de l'île centrale ; dalle de jonction ajoutée.
 - Outils d'éditeur partagés : `GreyboxKit` (cubes, cylindres, matériaux) et `PlayerRigBuilder` (joueur câblé).
 - 94 tests `Core` au vert sur GitHub. Non vérifié : ressenti en jeu (fondu, sons, temps de course).
+
+### 15/12/2026 : revue du M4, GDD v1.21 et M5 étape 1
+- Revue du M4 : 10 constats, tous traités (dont le clic de pose qui frappait aussi et la porte qui pouvait
+  journaliser des erreurs). Règles de défense validées par l'utilisateur et reportées dans le GDD v1.21.
+- M3 et M4 validés par l'utilisateur sans essai à la main ; M5 lancé.
+- M5 étape 1 : phases de la partie (préparation, milieu, tension, mort subite), fin de partie à la chute d'un buste.

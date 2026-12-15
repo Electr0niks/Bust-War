@@ -1,0 +1,46 @@
+using BustWars.Core.Match;
+using BustWars.Game.Match;
+using FishNet.Object;
+using FishNet.Object.Synchronizing;
+
+namespace BustWars.Game.Network
+{
+    /// <summary>M5: the host's match clock, sent about once a second; late joiners get it on arrival.</summary>
+    [UnityEngine.RequireComponent(typeof(MatchDirector))]
+    public sealed class NetworkMatch : NetworkBehaviour
+    {
+        private readonly SyncVar<float> _elapsed = new SyncVar<float>();
+        private readonly SyncVar<int> _result = new SyncVar<int>(-1); // -1 while playing, else the winning team
+
+        public void Publish(float elapsedSec, bool isOver, Team winner)
+        {
+            if (!IsServerInitialized) return;
+            _elapsed.Value = elapsedSec;
+            _result.Value = isOver ? (int)winner : -1;
+        }
+
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            _elapsed.OnChange += OnElapsed;
+            _result.OnChange += OnResult;
+            Apply();
+        }
+
+        public override void OnStopClient()
+        {
+            base.OnStopClient();
+            _elapsed.OnChange -= OnElapsed;
+            _result.OnChange -= OnResult;
+        }
+
+        private void OnElapsed(float previous, float next, bool asServer) { if (!asServer) Apply(); }
+        private void OnResult(int previous, int next, bool asServer) { if (!asServer) Apply(); }
+
+        private void Apply()
+        {
+            if (IsServerInitialized) return;
+            GetComponent<MatchDirector>().Follow(_elapsed.Value, _result.Value >= 0, (Team)System.Math.Max(0, _result.Value));
+        }
+    }
+}

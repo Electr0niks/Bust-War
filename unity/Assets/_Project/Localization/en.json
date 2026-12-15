@@ -463,7 +463,7 @@
     },
     {
       "key": "debug.help",
-      "text": "F5: 50 crates  F6: reset bust  F7: weapons  F8: rare item  F1: hide"
+      "text": "F5: 50 crates  F6: reset bust  F7: weapons  F8: rare item  F9: next phase  F1: hide"
     },
     {
       "key": "net.host",
@@ -652,6 +652,30 @@
     {
       "key": "placement.PlayerInTheWay",
       "text": "A player is where the bell goes: step away from the bust"
+    },
+    {
+      "key": "match.clock.preparation",
+      "text": "Preparation {0}"
+    },
+    {
+      "key": "match.clock.elapsed",
+      "text": "{0}"
+    },
+    {
+      "key": "match.clock.suddenDeath",
+      "text": "Sudden death {0}"
+    },
+    {
+      "key": "match.phase.go",
+      "text": "Go!"
+    },
+    {
+      "key": "match.phase.tension",
+      "text": "Rising tension!"
+    },
+    {
+      "key": "match.phase.suddenDeath",
+      "text": "Sudden death!"
     }
   ]
 }

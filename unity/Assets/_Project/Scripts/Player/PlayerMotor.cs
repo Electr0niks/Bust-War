@@ -248,7 +248,7 @@ namespace BustWars.Game.Player
         // Standing in a pad's trigger launches the player (inside the simulation, so host and client agree).
         private void CheckLaunchPads(bool replay)
         {
-            if (Model.Launched) return;
+            if (Model.Launched || Match.MatchDirector.IsPreparation) return; // pads are off until the barrier drops
             Vector3 p = transform.position;
             float r = radius * 0.9f;
             int n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * r, p + Vector3.up * (_cc.height - r), r,

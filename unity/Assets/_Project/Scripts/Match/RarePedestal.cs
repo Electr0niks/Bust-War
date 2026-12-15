@@ -45,8 +45,11 @@ namespace BustWars.Game.Match
         private void Update()
         {
             if (!Net.HasAuthority) return;
-            // Phases (60 s in tension) come with the full match (M5).
-            string id = _spawner.Tick(Time.deltaTime, _balance.economy.rareSpawnSec, IsFree);
+            // Phases: nothing during the preparation, every 60 s from the tension on (GDD section 7).
+            MatchDirector director = MatchDirector.Current;
+            if (director != null && (director.Clock.IsPreparation || director.Clock.IsOver)) return;
+            float interval = director != null ? director.Clock.RareSpawnIntervalSec : _balance.economy.rareSpawnSec;
+            string id = _spawner.Tick(Time.deltaTime, interval, IsFree);
             if (id != null) SpawnNow(id);
         }
 

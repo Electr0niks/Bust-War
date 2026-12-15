@@ -50,6 +50,10 @@ namespace BustWars.Game.Audio
         DoorRoll,     // a team door opens for a teammate
         BreakWood,    // a wooden piece breaks
         BreakStone,   // a stone piece breaks
+        CountTick,    // 3-2-1 before the barrier drops
+        Gong,         // the preparation ends
+        Horn,         // the tension phase starts
+        Alarm,        // sudden death starts
     }
 
     /// <summary>Builds the clips of <see cref="Sfx"/>. Keep one instance and destroy it with its owner.</summary>
@@ -120,6 +124,10 @@ namespace BustWars.Game.Audio
                 case Sfx.Strike: return Tone("Strike", 0.25f, 220f, 120f, 0.5f, 0.9f);
                 case Sfx.Roll: return Noise("Roll", 0.5f, 0.85f, 0.5f, attack: 0.3f);
                 case Sfx.MagnetHum: return Tone("MagnetHum", 1f, 110f, 110f, 0.05f, 0.4f, square: true);
+                case Sfx.CountTick: return Tone("CountTick", 0.09f, 1250f, 1200f, 0.05f, 0.5f);
+                case Sfx.Gong: return Tone("Gong", 2f, 150f, 140f, 0.15f, 1f);
+                case Sfx.Horn: return Tone("Horn", 0.9f, 220f, 330f, 0.05f, 0.7f, square: true);
+                case Sfx.Alarm: return Wobble("Alarm", 1.4f, 900f, 650f, 0.6f);
                 case Sfx.ArrowThunk: return Tone("ArrowThunk", 0.1f, 300f, 160f, 0.6f, 0.6f);
                 default: return Tone(s.ToString(), 0.1f, 440f, 440f, 0f, 0.3f);
             }

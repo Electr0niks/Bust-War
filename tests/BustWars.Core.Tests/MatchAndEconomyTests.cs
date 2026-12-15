@@ -31,6 +31,47 @@ public class MatchAndEconomyTests
         Assert.Equal(60f, clock.RareSpawnIntervalSec);
     }
 
+    [Fact]
+    public void First_fall_ends_the_match_and_stops_the_clock()
+    {
+        var clock = new MatchClock(_cfg);
+        clock.Tick(300f);
+        Assert.True(clock.EndWithFallOf(Team.Orange));
+        Assert.True(clock.IsOver);
+        Assert.Equal(Team.Blue, clock.Winner);
+        Assert.False(clock.EndWithFallOf(Team.Blue)); // the second bust falling changes nothing
+        Assert.Equal(Team.Blue, clock.Winner);
+        clock.Tick(60f);
+        Assert.Equal(300f, clock.ElapsedSec);
+    }
+
+    [Fact]
+    public void Preparation_countdown_and_phase_skips()
+    {
+        var clock = new MatchClock(_cfg);
+        clock.Tick(18f);
+        Assert.Equal(102f, clock.PreparationLeftSec, 0.001f); // "Préparation 1:42"
+        Assert.True(clock.IsPreparation);
+        clock.SkipToNextPhase();
+        Assert.Equal(MatchPhase.Midgame, clock.Phase);
+        Assert.Equal(0f, clock.PreparationLeftSec);
+        clock.SkipToNextPhase();
+        clock.SkipToNextPhase();
+        Assert.True(clock.IsSuddenDeath);
+        clock.SkipToNextPhase(); // nothing after sudden death
+        Assert.Equal(1500f, clock.ElapsedSec);
+    }
+
+    [Fact]
+    public void Clients_follow_the_host_clock()
+    {
+        var clock = new MatchClock(_cfg);
+        clock.Follow(950f, isOver: true, Team.Orange);
+        Assert.Equal(MatchPhase.Tension, clock.Phase);
+        Assert.True(clock.IsOver);
+        Assert.Equal(Team.Orange, clock.Winner);
+    }
+
     [Theory]
     [InlineData(1, 6f)]
     [InlineData(2, 3f)]

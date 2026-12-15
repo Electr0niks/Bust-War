@@ -76,6 +76,7 @@ namespace BustWars.Editor
             PropBuilder.CreatePile(props, "Pile_Center", catalog, new Vector3(-2f, CenterTopY, 7.5f), 12, 3, 3);
             PropBuilder.CreatePile(props, "Pile_OrangeFront", catalog, new Vector3(40f, 0f, -12f), 12, 0, 6);
             CreateEconomy(arena, catalog, blueBust, target, mats);
+            CreateMatch(arena);
             PlayerRigBuilder.CreateHud(target);
 
             System.IO.Directory.CreateDirectory(Root + "/Scenes");
@@ -125,6 +126,49 @@ namespace BustWars.Editor
                 sign.transform.localScale = new Vector3(0.4f, 0.04f, 0.4f);
                 sign.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             }
+        }
+
+        /// <summary>
+        /// M5 step 1: the match clock (shared over the network), the base zones that limit building during
+        /// the preparation, the barrier around the central island and the sky that follows the phases.
+        /// </summary>
+        private static void CreateMatch(Transform arena)
+        {
+            var director = new GameObject("MatchDirector");
+            director.AddComponent<BustWars.Game.Match.MatchDirector>();
+            director.AddComponent<FishNet.Object.NetworkObject>();
+            director.AddComponent<BustWars.Game.Network.NetworkMatch>();
+            director.AddComponent<BustWars.Game.Match.PhaseAmbience>();
+
+            foreach (Team team in new[] { Team.Blue, Team.Orange })
+            {
+                int side = team == Team.Blue ? -1 : 1;
+                var zone = new GameObject($"BaseZone_{team}");
+                zone.transform.SetParent(arena.Find($"Base_{team}"), false);
+                zone.transform.position = new Vector3(side * (BaseInnerX + BaseOuterX) * 0.5f, 0f, 0f);
+                var z = zone.AddComponent<BustWars.Game.Match.BaseZone>();
+                var so = new SerializedObject(z);
+                so.FindProperty("team").enumValueIndex = (int)team;
+                so.FindProperty("size").vector2Value = new Vector2(BaseOuterX - BaseInnerX, BaseHalfZ * 2f);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // A ring of glass panels just outside the central island, tall enough not to be jumped over.
+            const int panels = 32;
+            const float radius = CenterRadius + 0.6f, height = 10f;
+            Material glass = GetTransparentMaterial("Greybox_PrepBarrier", new Color(0.7f, 0.9f, 1f, 0.22f));
+            var ring = new GameObject("PrepBarrier").transform;
+            ring.SetParent(arena.Find("Center"), false);
+            float width = 2f * Mathf.PI * radius / panels + 0.3f;
+            for (int i = 0; i < panels; i++)
+            {
+                float a = i * 360f / panels;
+                Quaternion rot = Quaternion.Euler(0f, a, 0f);
+                GameObject panel = Box(ring, $"Panel_{i}", rot * Vector3.forward * radius + Vector3.up * (CenterTopY - 1f + height * 0.5f),
+                    new Vector3(width, height, 0.3f), glass, rot);
+                panel.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            ring.gameObject.AddComponent<BustWars.Game.Match.PrepBarrier>();
         }
 
         private static void SetupGenerator(Transform marker, bool center, Team team, ItemCatalog catalog,

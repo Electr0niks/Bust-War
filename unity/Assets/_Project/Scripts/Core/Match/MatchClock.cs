@@ -23,7 +23,59 @@ namespace BustWars.Core.Match
         public float ElapsedSec { get; private set; }
         public MatchPhase Phase => PhaseAt(ElapsedSec);
 
-        public void Tick(float deltaSec) => ElapsedSec += deltaSec;
+        /// <summary>A bust fell: the match is over and the clock stops.</summary>
+        public bool IsOver { get; private set; }
+
+        /// <summary>The team whose enemy bust fell first (only meaningful once <see cref="IsOver"/>).</summary>
+        public Team Winner { get; private set; }
+
+        public void Tick(float deltaSec)
+        {
+            if (!IsOver && deltaSec > 0f) ElapsedSec += deltaSec;
+        }
+
+        /// <summary>A team's bust fell: the other team wins. Only the first fall counts.</summary>
+        public bool EndWithFallOf(Team fallenBust)
+        {
+            if (IsOver) return false;
+            IsOver = true;
+            Winner = fallenBust == Team.Blue ? Team.Orange : Team.Blue;
+            return true;
+        }
+
+        /// <summary>Online clients follow the host's clock.</summary>
+        public void Follow(float elapsedSec, bool isOver, Team winner)
+        {
+            ElapsedSec = System.Math.Max(0f, elapsedSec);
+            IsOver = isOver;
+            Winner = winner;
+        }
+
+        /// <summary>Seconds left in the preparation (0 once it is over).</summary>
+        public float PreparationLeftSec => System.Math.Max(0f, _cfg.match.prepSec - ElapsedSec);
+
+        /// <summary>When a phase starts, in seconds since the match started.</summary>
+        public float StartOf(MatchPhase phase)
+        {
+            MatchConfig m = _cfg.match;
+            switch (phase)
+            {
+                case MatchPhase.Midgame: return m.prepSec;
+                case MatchPhase.Tension: return m.tensionAtSec;
+                case MatchPhase.SuddenDeath: return m.suddenDeathAtSec;
+                default: return 0f;
+            }
+        }
+
+        /// <summary>Test and debug tool: jumps to the start of the next phase.</summary>
+        public void SkipToNextPhase()
+        {
+            if (IsOver || Phase == MatchPhase.SuddenDeath) return;
+            ElapsedSec = StartOf(Phase + 1);
+        }
+
+        /// <summary>Sudden death: the pedestals crumble (GDD section 3).</summary>
+        public bool IsSuddenDeath => Phase == MatchPhase.SuddenDeath;
 
         public MatchPhase PhaseAt(float elapsedSec)
         {
@@ -41,7 +93,10 @@ namespace BustWars.Core.Match
         public float RareSpawnIntervalSec =>
             Phase >= MatchPhase.Tension ? _cfg.economy.rareSpawnTensionSec : _cfg.economy.rareSpawnSec;
 
-        /// <summary>The center barrier is up and generators are idle during preparation.</summary>
+        /// <summary>
+        /// The center barrier is up, launch pads are off, building stays in one's own base, and generators and
+        /// rare items wait during preparation (GDD sections 3 and 10).
+        /// </summary>
         public bool IsPreparation => Phase == MatchPhase.Preparation;
     }
 }

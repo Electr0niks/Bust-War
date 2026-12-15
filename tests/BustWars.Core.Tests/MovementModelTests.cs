@@ -249,8 +249,8 @@ public class MovementModelTests
         a.Run(0.4f, Forward(sprint: true));
         b.Run(0.4f, Forward(sprint: true));
 
-        Assert.Equal(a.Z, b.Z, 4);
-        Assert.Equal(a.Y, b.Y, 4);
+        Assert.Equal(a.Z, b.Z, 1e-4f);
+        Assert.Equal(a.Y, b.Y, 1e-4f);
         Assert.Equal(a.Model.GetState(), b.Model.GetState());
     }
 

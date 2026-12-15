@@ -67,6 +67,7 @@ namespace BustWars.Game.Player
             Model = new MovementModel(balance);
             _deathHeightY = balance.arena.deathHeightY;
             _flightSec = balance.arena.launchFlightSec;
+            _knockbackAngleDeg = balance.combat.knockbackAngleDeg;
             SpawnPoint home = SpawnPoint.Nearest(transform.position);
             _home = home != null ? home.transform : null;
 
@@ -83,7 +84,7 @@ namespace BustWars.Game.Player
             // The CharacterController overrides transform changes while enabled.
             _cc.enabled = false;
             transform.SetPositionAndRotation(feet, facing);
-            _cc.enabled = true;
+            _cc.enabled = !Frozen;
             Model.Stop();
             SetHeight(standHeight);
             _stepDelta = 0f;
@@ -99,12 +100,40 @@ namespace BustWars.Game.Player
             return Model.StartLaunch(v);
         }
 
+        /// <summary>
+        /// A hit sends the player flying horizontally that far (on flat ground), without control until landing.
+        /// Run where the rules run (offline or on the host); online the owner gets it with the next correction.
+        /// </summary>
+        public void Knockback(Vector3 direction, float distanceM)
+        {
+            LaunchVelocity v = BustWars.Core.Combat.Knockback.Velocity(new FlatVector(direction.x, direction.z), distanceM,
+                _knockbackAngleDeg, _cfg.gravity);
+            Model.StartKnockback(v);
+        }
+
+        /// <summary>
+        /// Dead and waiting to come back: no movement, no gravity, and the body no longer blocks anyone.
+        /// </summary>
+        public bool Frozen
+        {
+            get => _frozen;
+            set
+            {
+                _frozen = value;
+                if (_cc != null) _cc.enabled = !value;
+                if (value) Model.Stop();
+            }
+        }
+
+        private bool _frozen;
+        private float _knockbackAngleDeg = 30f;
+
         /// <summary>Prediction: puts the body and the movement state back to what the host computed.</summary>
         public void ApplyNetworkState(Vector3 feet, in MovementState state)
         {
             _cc.enabled = false; // the CharacterController overrides transform changes while enabled
             transform.position = feet;
-            _cc.enabled = true;
+            _cc.enabled = !Frozen;
             Model.SetState(state);
             SetHeight(Model.Crouched ? standHeight * _cfg.crouchHeightFactor : standHeight);
         }
@@ -138,6 +167,7 @@ namespace BustWars.Game.Player
         /// </summary>
         public void Simulate(in MoveCommand cmd, float dt, bool replay)
         {
+            if (Frozen) return;
             int steps = Mathf.Max(1, Mathf.CeilToInt(dt / maxSubstepSec - 1e-4f));
             float h = dt / steps;
 

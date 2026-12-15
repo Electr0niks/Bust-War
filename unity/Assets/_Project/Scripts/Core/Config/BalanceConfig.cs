@@ -270,6 +270,10 @@ namespace BustWars.Core.Config
         public float handRangeM;          // bare hand reach from the eyes
         public float handRadiusM;         // thickness of the punch (forgiving, never random)
         public float handObjectSpeedPerM; // speed given to a loose object per meter of knockback
+        public float knockbackAngleDeg;   // take-off angle of a knocked player (the distance is the weapon's knockbackM)
+        public float headHeightM;         // top part of the body that counts as the head (x headshotMultiplier)
+        public float itemHitMinSpeed;     // a thrown object at least this fast (m/s) hurts a player
+        public float itemKnockbackM;      // knockback of a thrown crate or brick (GDD: medium)
     }
 
     /// <summary>Game feel, applied locally on each client (never pauses the host simulation).</summary>

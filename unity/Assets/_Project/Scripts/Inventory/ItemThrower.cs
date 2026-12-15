@@ -1,6 +1,7 @@
 using BustWars.Core.Config;
 using BustWars.Core.Inventory;
 using BustWars.Game.Audio;
+using BustWars.Game.Combat;
 using BustWars.Game.Config;
 using BustWars.Game.Network;
 using BustWars.Game.Player;
@@ -26,6 +27,7 @@ namespace BustWars.Game.Inventory
         private readonly Collider[] _overlaps = new Collider[8];
         private ThrowingConfig _cfg;
         private CharacterController _body;
+        private PlayerVitals _vitals;
         private PlayerActions _actions; // online only: the requests sent to the host
         private float _heldSec;
         private bool _charging;
@@ -52,6 +54,7 @@ namespace BustWars.Game.Inventory
             _cfg = balance.throwing;
             _body = GetComponent<CharacterController>();
             _actions = GetComponent<PlayerActions>();
+            _vitals = GetComponent<PlayerVitals>();
             _tension = BuildTension();
             tensionSource.clip = _tension;
             tensionSource.loop = true;
@@ -66,7 +69,7 @@ namespace BustWars.Game.Inventory
 
         private void Update()
         {
-            bool canThrow = HasThrowableSelected && !motor.Model.Launched;
+            bool canThrow = HasThrowableSelected && !motor.Model.Launched && (_vitals == null || !_vitals.IsDead);
 
             if (_charging)
             {
@@ -131,6 +134,7 @@ namespace BustWars.Game.Inventory
         public bool AuthorityThrow(int selected, Vector3 eye, Vector3 dir, Vector3 throwerVelocity, float charge)
         {
             dir = dir.normalized;
+            if (_vitals != null && _vitals.IsDead) return false;
             if (dir.sqrMagnitude < 0.5f || !TrySpawnPoint(eye, dir, out Vector3 at)) return false;
             holder.Inventory.Select(selected);
             string id = holder.TakeSelectedThrowable();
@@ -147,6 +151,7 @@ namespace BustWars.Game.Inventory
             Vector3 right = Vector3.Cross(Vector3.up, dir).normalized;
             Vector3 spin = right * (_cfg.spinDegPerSec * Mathf.Deg2Rad);
             item.Throw(_body, dir * speed + throwerVelocity, spin);
+            if (_vitals != null) _vitals.AuthorityNotifyAction(); // throwing ends the spawn invulnerability
             holder.OnContentsChanged(-1);
             return true;
         }

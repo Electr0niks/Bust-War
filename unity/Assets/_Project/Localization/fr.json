@@ -512,6 +512,18 @@
     {
       "key": "throw.blocked",
       "text": "Trop près d'un mur pour lancer"
+    },
+    {
+      "key": "hud.invulnerable",
+      "text": "Invulnérable"
+    },
+    {
+      "key": "death.knockedOut",
+      "text": "K.-O. !"
+    },
+    {
+      "key": "death.fell",
+      "text": "Tombé dans le vide !"
     }
   ]
 }

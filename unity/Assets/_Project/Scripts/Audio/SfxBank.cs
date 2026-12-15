@@ -20,6 +20,10 @@ namespace BustWars.Game.Audio
         Step,
         Hop,          // jump
         Thud,         // landing
+        Hurt,         // the local player takes damage
+        HitPlayer,    // a hit lands on another player (heard by everyone)
+        KnockOut,     // a player dies from hits
+        Revive,       // back in the game after the respawn delay
     }
 
     /// <summary>Builds the clips of <see cref="Sfx"/>. Keep one instance and destroy it with its owner.</summary>
@@ -61,6 +65,10 @@ namespace BustWars.Game.Audio
                 case Sfx.Step: return Noise("Step", 0.06f, 0.15f, 0.25f, attack: 0.05f);
                 case Sfx.Hop: return Tone("Hop", 0.08f, 250f, 420f, 0.2f, 0.25f);
                 case Sfx.Thud: return Tone("Thud", 0.12f, 120f, 60f, 0.5f, 0.6f);
+                case Sfx.Hurt: return Tone("Hurt", 0.16f, 260f, 110f, 0.35f, 0.75f);
+                case Sfx.HitPlayer: return Tone("HitPlayer", 0.11f, 520f, 180f, 0.7f, 0.85f);
+                case Sfx.KnockOut: return Wobble("KnockOut", 0.6f, 500f, 160f, 0.4f);
+                case Sfx.Revive: return Arpeggio("Revive", new[] { 392f, 523f, 659f }, 0.09f);
                 default: return Tone(s.ToString(), 0.1f, 440f, 440f, 0f, 0.3f);
             }
         }

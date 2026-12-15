@@ -44,13 +44,17 @@ namespace BustWars.Editor
         }
 
         /// <summary>A spawn point with its arrival puff (docs/AUDIO_VFX.md: "petit nuage").</summary>
-        public static Transform CreateSpawnPoint(string name, Vector3 feet, float yawDeg)
+        public static Transform CreateSpawnPoint(string name, Vector3 feet, float yawDeg,
+            BustWars.Core.Match.Team team = BustWars.Core.Match.Team.Blue)
         {
             var spawn = new GameObject(name).transform;
             spawn.SetPositionAndRotation(feet, Quaternion.Euler(0f, yawDeg, 0f));
             ParticleSystem puff = GreyboxKit.CreateBurst(spawn, "ArrivalPuff", new Color(1f, 1f, 1f, 0.8f), 24, 1.5f, 3f);
             var point = spawn.gameObject.AddComponent<SpawnPoint>();
             GreyboxKit.SetRef(point, "arrivalPuff", puff);
+            var so = new SerializedObject(point);
+            so.FindProperty("team").enumValueIndex = (int)team;
+            so.ApplyModifiedPropertiesWithoutUndo();
             return spawn;
         }
 
@@ -82,6 +86,7 @@ namespace BustWars.Editor
             built.AddComponent<PredictedMotor>();
             built.AddComponent<NetworkPlayer>();
             built.AddComponent<PlayerActions>();
+            built.AddComponent<NetworkVitals>(); // M3: health seen by everyone
             System.IO.Directory.CreateDirectory(GreyboxKit.Root + "/Prefabs");
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(built, PlayerPrefabPath);
             GreyboxKit.ReserializePrefab(prefab);
@@ -145,6 +150,7 @@ namespace BustWars.Editor
             var hud = new GameObject("HUD");
             hud.AddComponent<HotbarView>();
             hud.AddComponent<CrosshairView>();
+            hud.AddComponent<HealthView>();
             var messages = hud.AddComponent<MessageView>();
             if (enemyBust != null) GreyboxKit.SetRef(messages, "enemyBust", enemyBust);
             if (enemyBust != null)
@@ -239,7 +245,16 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(hand, "thrower", thrower);
             GreyboxKit.SetRef(hand, "view", camGo.transform);
 
-            var pusher = player.AddComponent<BustPusher>();
+            player.AddComponent<BustPusher>();
+
+            // M3: health, team, death and respawn, on every player (the rules run where the game runs).
+            var vitals = player.AddComponent<PlayerVitals>();
+            GreyboxKit.SetRef(vitals, "motor", motor);
+            GreyboxKit.SetRef(vitals, "holder", holder);
+            var vitalsSo = new SerializedObject(vitals);
+            SetArray(vitalsSo.FindProperty("bodyRenderers"), new Object[] { body.GetComponent<Renderer>(), visor.GetComponent<Renderer>() });
+            vitalsSo.ApplyModifiedPropertiesWithoutUndo();
+            GreyboxKit.SetRef(respawn, "vitals", vitals);
             var sounds = player.AddComponent<PlayerSounds>();
             GreyboxKit.SetRef(sounds, "motor", motor);
             GreyboxKit.SetRef(sounds, "cameraFeel", feel);

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BustWars.Core.Config;
 using BustWars.Core.Inventory;
 using BustWars.Game.Audio;
+using BustWars.Game.Combat;
 using BustWars.Game.Config;
 using BustWars.Game.Feel;
 using BustWars.Game.Network;
@@ -31,12 +32,20 @@ namespace BustWars.Game.Inventory
         private float _lastImpactTime = -1f;
         private Collider _ignoredThrower;
         private float _ignoreUntil;
+        private Collider _ignoredVictim;  // a player just hit: the object must not block their knockback
+        private float _victimIgnoreUntil;
+        private PlayerVitals _thrower;  // who threw it: never hurts its own thrower
+        private bool _armed;            // a thrown object hurts the first player it hits hard enough
+        private BalanceConfig _balance;
 
         /// <summary>Every item currently in the world (debug overlay, perf checks).</summary>
         public static IReadOnlyList<WorldItem> Active => ActiveItems;
 
         public string ItemId => itemId;
         public Rigidbody Body => _body;
+
+        /// <summary>How many this object holds: 1, or a whole stack dropped by a dead player (host only).</summary>
+        public int Count { get; set; } = 1;
 
         private float _deathHeightY = float.NegativeInfinity;
         private Vector3 _lastPosition;
@@ -50,6 +59,7 @@ namespace BustWars.Game.Inventory
             _body.interpolation = RigidbodyInterpolation.Interpolate;
             _body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             BalanceConfig balance = BalanceLoader.Current;
+            _balance = balance;
             if (balance != null)
             {
                 _body.mass = MassOf(balance.items, itemId);
@@ -58,7 +68,13 @@ namespace BustWars.Game.Inventory
             if (throwTrail != null) throwTrail.emitting = false;
         }
 
-        private void OnEnable() => ActiveItems.Add(this);
+        private void OnEnable()
+        {
+            ActiveItems.Add(this);
+            _armed = false; // pooled objects come back harmless
+            _thrower = null;
+            _ignoredVictim = null;
+        }
         private void OnDisable() => ActiveItems.Remove(this);
 
         /// <summary>Launch from a hand: velocity and spin, ignoring the thrower's body for a moment.</summary>
@@ -66,6 +82,8 @@ namespace BustWars.Game.Inventory
         {
             _body.linearVelocity = velocity;
             _body.angularVelocity = angularVelocityRad;
+            _thrower = throwerCollider != null ? throwerCollider.GetComponentInParent<PlayerVitals>() : null;
+            _armed = true;
             if (throwerCollider != null)
             {
                 foreach (Collider c in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, throwerCollider, true);
@@ -87,6 +105,11 @@ namespace BustWars.Game.Inventory
                 foreach (Collider c in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, _ignoredThrower, false);
                 _ignoredThrower = null;
             }
+            if (_ignoredVictim != null && Time.time >= _victimIgnoreUntil)
+            {
+                foreach (Collider c in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, _ignoredVictim, false);
+                _ignoredVictim = null;
+            }
             if (throwTrail != null)
             {
                 // Measured from the movement, so it also works on clients where the body only follows.
@@ -100,6 +123,7 @@ namespace BustWars.Game.Inventory
         private void OnCollisionEnter(Collision collision)
         {
             float speed = collision.relativeVelocity.magnitude;
+            if (_armed && Net.HasAuthority) TryHurtPlayer(collision, speed);
             if (speed < ImpactSoundMinSpeed) return;
             if (Time.time - _lastImpactTime < ImpactSoundCooldownSec) return;
             _lastImpactTime = Time.time;
@@ -108,6 +132,32 @@ namespace BustWars.Game.Inventory
             // Online, only the host simulates: it tells every machine to play the impact.
             if (Net.IsOnline && TryGetComponent(out NetworkItem net) && net.IsSpawned) net.AnnounceImpact(point, speed);
             else PlayImpact(point, speed);
+        }
+
+        // Rules (offline or host): a thrown crate or brick hurts and pushes the first player it hits fast enough.
+        private void TryHurtPlayer(Collision collision, float speed)
+        {
+            var target = collision.collider.GetComponentInParent<PlayerVitals>();
+            if (target == null)
+            {
+                if (collision.collider.attachedRigidbody == null) _armed = false; // hit the world: just an object now
+                return;
+            }
+            if (target == _thrower || _balance == null || speed < _balance.combat.itemHitMinSpeed) return;
+            _armed = false;
+            float damage = itemId == ItemIds.Brick ? _balance.weapons.brick.damage : _balance.weapons.crate.damage;
+            Vector3 push = target.transform.position - collision.GetContact(0).point;
+            push.y = 0f;
+            if (push.sqrMagnitude < 1e-4f) push = _body.linearVelocity;
+            target.AuthorityHit(damage, push.normalized, _balance.combat.itemKnockbackM, _thrower, collision.GetContact(0).point);
+
+            // Bounce back off the body and let it fly free: an object stuck against the victim would stop the knockback.
+            _body.linearVelocity = -push.normalized * 2f + Vector3.up * 2f;
+            if (_ignoredVictim != null)
+                foreach (Collider c in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, _ignoredVictim, false);
+            _ignoredVictim = collision.collider;
+            _victimIgnoreUntil = Time.time + 0.5f;
+            foreach (Collider c in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, _ignoredVictim, true);
         }
 
         /// <summary>Knock sound, and chips and dust on hard impacts.</summary>

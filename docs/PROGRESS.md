@@ -46,7 +46,30 @@
 
 ## Jalon en cours
 
-**M2 : réseau 2v2** (GDD section 13). M1 validé par l'utilisateur le 14/12/2026.
+**M3 : combat et économie** (GDD section 13). M2 validé **provisoirement** le 15/12/2026 sur les tests en local :
+la partie à 4 sur deux PC avec deux comptes Steam reste à faire (voir « Prochaine tâche »).
+
+M3, étape 1 faite : points de vie, coups sur les joueurs, mort et réapparition.
+- Règles : `Core/Combat/Knockback` (une projection de « N m » fait atterrir la cible à N m, toujours pareil),
+  `MovementModel.StartKnockback` (pas de contrôle jusqu'à l'atterrissage, un nouveau coup remplace l'ancien) ; 6 tests.
+- `Combat/PlayerVitals` sur chaque joueur : PV (`Core/Combat/PlayerHealth`), équipe (celle du point d'apparition),
+  mort par les coups (inventaire lâché en piles qui gardent leur quantité) ou par le vide (inventaire perdu),
+  retour à la base après 5 s, 2 s d'invulnérabilité (le corps clignote) qui s'arrêtent dès qu'on frappe ou lance.
+  Pas de dégâts entre coéquipiers, mais la projection reste. `Network/NetworkVitals` : état et annonces pour tous.
+- Coups : poing (5 PV, ×1,5 à la tête), caisse lancée (15 PV) et brique (10 PV) à partir de 6 m/s, projection 4 m.
+- Interface : barre de vie en bas à gauche (rouge quand elle est basse, partie perdue en blanc qui se vide),
+  éclair rouge au bord de l'écran, « Invulnérable », écran « K.-O. ! » / « Tombé dans le vide ! » avec compte à rebours.
+- Sons provisoires : douleur, coup sur un joueur, K.-O., retour en jeu.
+- Nouvelles valeurs dans `balance.json` (`combat`) : angle de projection, hauteur de la tête, vitesse minimale
+  et projection des objets lancés.
+- Vérifié en réseau (client à 100 ms) : 20 coups de poing = K.-O., piles lâchées (7 caisses, 12 briques) et
+  ramassées d'un coup, réapparition après 5 s, chute dans le vide = inventaire perdu, caisse lancée = 15 PV et
+  3,9 m de projection ; interface vue en capture d'écran ; 0 erreur, 0 avertissement. Non vérifié : ressenti à la
+  main (force des projections, lisibilité), invulnérabilité vue côté client, coup de poing donné par un client.
+
+### M2 (validé provisoirement)
+
+M1 validé par l'utilisateur le 14/12/2026.
 
 M2, étape 1 faite (réseau local, sans Steam) : FishNet 4.7.5 (paquet git figé), transport Tugboat.
 - `Network/ConnectionMenu` : « Héberger une partie » / « Rejoindre » + adresse (textes traduits) ;
@@ -108,7 +131,9 @@ M2, étape 4 faite : **Steam**.
 
 ## Prochaine tâche
 
-**Validation du M2** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
+**M3, étape 2 : les armes** (pioche, batte, maillet, arc et flèches) avec leur prise d'élan, leur impact et leur son.
+
+**Validation du M2, à faire plus tard** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
 bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session
 dans `docs/PLAYTESTS.md`. La revue de code de fin de jalon est faite ; ensuite, passage au M3 (combat et économie).
 Installer le SDK .NET 8 pour relancer `dotnet test` en local.
@@ -116,6 +141,9 @@ Installer le SDK .NET 8 pour relancer `dotnet test` en local.
 En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTORM.md`).
 
 ## Décisions récentes
+
+- 15/12/2026 : M2 validé provisoirement (l'utilisateur n'a pas de 2e PC sous la main) ; le M3 commence.
+- 15/12/2026 : une projection est un petit vol sans contrôle (angle fixe, 30°) ; un joueur invulnérable n'est pas projeté.
 
 - 15/12/2026 : lobby à 6 joueurs (3v3 possible) ; la poussée du buste est calculée par l'hôte, sans message du client.
 

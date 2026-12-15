@@ -26,6 +26,7 @@ namespace BustWars.Game.Combat
         private CharacterController _body;
         private float _readyAt;
         private PlayerActions _actions; // online only: the requests sent to the host
+        private PlayerVitals _vitals;
 
         private void Awake()
         {
@@ -33,13 +34,14 @@ namespace BustWars.Game.Combat
             if (_balance == null) { enabled = false; return; }
             _body = GetComponent<CharacterController>();
             _actions = GetComponent<PlayerActions>();
+            _vitals = GetComponent<PlayerVitals>();
         }
 
         private void Update()
         {
             // One click, one action: a click that just threw the last object never punches too.
             if (!input.AttackPressed || thrower.HasThrowableSelected || thrower.ThrewFrame == Time.frameCount
-                || motor.Model.Launched) return;
+                || motor.Model.Launched || (_vitals != null && _vitals.IsDead)) return;
             if (Time.time < _readyAt) return;
             _readyAt = Time.time + _balance.weapons.hand.cooldownSec;
             // Offline the hit is resolved here; online the host resolves it and every machine shows it.
@@ -58,6 +60,11 @@ namespace BustWars.Game.Combat
         public bool AuthorityPunch(Vector3 eye, Vector3 dir, Vector3 attackerVelocity, out Vector3 point)
         {
             point = eye + dir * _balance.combat.handRangeM;
+            if (_vitals != null)
+            {
+                if (_vitals.IsDead) return false;
+                _vitals.AuthorityNotifyAction(); // hitting ends the spawn invulnerability
+            }
             dir = dir.normalized;
             int n = Physics.SphereCastNonAlloc(eye, _balance.combat.handRadiusM, dir, _hits, _balance.combat.handRangeM, ~0, QueryTriggerInteraction.Ignore);
             int best = -1;
@@ -71,16 +78,28 @@ namespace BustWars.Game.Combat
             RaycastHit hit = _hits[best];
             point = hit.point;
             Vector3 v = attackerVelocity;
-            HitOutcome outcome = HitResolver.Melee(_balance, _balance.weapons.hand, HitZone.Body,
+            var target = hit.collider.GetComponentInParent<PlayerVitals>();
+            HitZone zone = target != null ? ZoneOf(target, hit.point) : HitZone.Body;
+            HitOutcome outcome = HitResolver.Melee(_balance, _balance.weapons.hand, zone,
                 new Vector2(v.x, v.z).magnitude, v.y);
             Vector3 push = Vector3.ProjectOnPlane(dir, Vector3.up).normalized;
 
-            if (hit.collider.GetComponentInParent<TrainingDummy>() is TrainingDummy dummy)
+            if (target != null)
+                target.AuthorityHit(outcome.Damage, push, outcome.KnockbackM, _vitals, hit.point);
+            else if (hit.collider.GetComponentInParent<TrainingDummy>() is TrainingDummy dummy)
                 dummy.Push(push, outcome.KnockbackM);
             else if (hit.rigidbody != null && !hit.rigidbody.isKinematic)
                 hit.rigidbody.AddForce((push + Vector3.up * 0.3f) * (outcome.KnockbackM * _balance.combat.handObjectSpeedPerM),
                     ForceMode.VelocityChange);
             return true;
+        }
+
+        // Head: the top of the body (GDD: a sphere glued to the silhouette), lower when crouched.
+        private HitZone ZoneOf(PlayerVitals target, Vector3 point)
+        {
+            var cc = target.GetComponent<CharacterController>();
+            float top = target.transform.position.y + (cc != null ? cc.height : 1.8f);
+            return point.y >= top - _balance.combat.headHeightM ? HitZone.Head : HitZone.Body;
         }
 
         /// <summary>Punch feedback: "paf" and a flash on a hit, a swing otherwise; the shake is for the puncher only.</summary>

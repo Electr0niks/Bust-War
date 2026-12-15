@@ -58,8 +58,8 @@ namespace BustWars.Editor
             for (int i = 0; i < 3; i++)
             {
                 float dz = (i - 1) * 2.5f;
-                spawns[i * 2] = PlayerRigBuilder.CreateSpawnPoint($"SpawnPoint_Blue_{i + 1}", new Vector3(-50f, 0f, -9f + dz), 90f);
-                spawns[i * 2 + 1] = PlayerRigBuilder.CreateSpawnPoint($"SpawnPoint_Orange_{i + 1}", new Vector3(50f, 0f, -9f + dz), -90f);
+                spawns[i * 2] = PlayerRigBuilder.CreateSpawnPoint($"SpawnPoint_Blue_{i + 1}", new Vector3(-50f, 0f, -9f + dz), 90f, BustWars.Core.Match.Team.Blue);
+                spawns[i * 2 + 1] = PlayerRigBuilder.CreateSpawnPoint($"SpawnPoint_Orange_{i + 1}", new Vector3(50f, 0f, -9f + dz), -90f, BustWars.Core.Match.Team.Orange);
             }
             // Order: blue 1, orange 1, blue 2, orange 2... with the middle points first.
             PlayerRigBuilder.CreateNetworking(catalog, new[] { spawns[2], spawns[3], spawns[0], spawns[1], spawns[4], spawns[5] });

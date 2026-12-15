@@ -681,12 +681,14 @@ GameObject:
   - component: {fileID: 4322458930085200561}
   - component: {fileID: 1705987284486084482}
   - component: {fileID: 6570634335502491843}
+  - component: {fileID: 596846195613228701}
   - component: {fileID: 8958509579135533232}
   - component: {fileID: 6516204507705887887}
   - component: {fileID: 5875880573042115582}
   - component: {fileID: 7711124588494493711}
   - component: {fileID: 1270181117180568454}
   - component: {fileID: 8102906710101857357}
+  - component: {fileID: 8219052267779140539}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -913,6 +915,7 @@ MonoBehaviour:
   look: {fileID: 80360118024048629}
   fade: {fileID: 5839224000782511905}
   audioSource: {fileID: 6961708255592140295}
+  vitals: {fileID: 596846195613228701}
   fadeOutTimeoutSec: 1.5
 --- !u!114 &2131058036331275581
 MonoBehaviour:
@@ -997,6 +1000,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BustWars.Game::BustWars.Game.Bust.BustPusher
   minFacing: 0.3
+--- !u!114 &596846195613228701
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6864690229957865987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e734a9c5e17992b42912386a338f4383, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BustWars.Game::BustWars.Game.Combat.PlayerVitals
+  motor: {fileID: 4882551310208744377}
+  holder: {fileID: 6035925489395517373}
+  bodyRenderers:
+  - {fileID: 7472035532591160338}
+  - {fileID: 1399037964947350080}
+  invulnBlinkHz: 8
 --- !u!114 &8958509579135533232
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1142,6 +1163,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c894447e7499ca41a907cc1f7d92a98, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BustWars.Game::BustWars.Game.Network.PlayerActions
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 5875880573042115582}
+  _networkObjectCache: {fileID: 0}
+--- !u!114 &8219052267779140539
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6864690229957865987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36fad4cda086a304aa1a3f8507ad029b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BustWars.Game::BustWars.Game.Network.NetworkVitals
   _componentIndexCache: 255
   _addedNetworkObject: {fileID: 5875880573042115582}
   _networkObjectCache: {fileID: 0}

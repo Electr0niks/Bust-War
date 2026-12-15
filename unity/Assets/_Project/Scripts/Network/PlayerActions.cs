@@ -109,6 +109,12 @@ namespace BustWars.Game.Network
             InventoryRpc(Owner, ids, counts, filledSlot);
         }
 
+        /// <summary>Host: sends the owner its inventory after a change made by the rules (death, purchase...).</summary>
+        public void SendInventoryToOwner()
+        {
+            if (IsServerInitialized && !IsOwner) SendInventory(-1);
+        }
+
         private void OnDeniedOnServer(string reasonKey)
         {
             if (!IsOwner) DeniedRpc(Owner, reasonKey); // the host's own player already showed it

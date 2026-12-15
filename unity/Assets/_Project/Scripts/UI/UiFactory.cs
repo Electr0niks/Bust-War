@@ -119,5 +119,23 @@ namespace BustWars.Game.UI
             tex.Apply();
             return Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
         }
-    }
+    
+        /// <summary>White screen-edge vignette: clear in the middle, opaque in the corners; destroy the texture with its owner.</summary>
+        public static Sprite VignetteSprite(int size, float clearRadius01)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            float r = size * 0.5f;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(r, r)) / (r * 1.4142f);
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(clearRadius01, 1f, d));
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255f * a));
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+        }
+}
 }

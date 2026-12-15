@@ -1,3 +1,4 @@
+using BustWars.Core.Match;
 using UnityEngine;
 
 namespace BustWars.Game.Player
@@ -9,6 +10,10 @@ namespace BustWars.Game.Player
     public sealed class SpawnPoint : MonoBehaviour
     {
         [SerializeField] private ParticleSystem arrivalPuff;
+        [SerializeField] private Team team = Team.Blue;
+
+        /// <summary>The side of the players who start here (their base).</summary>
+        public Team Team => team;
 
         public ParticleSystem ArrivalPuff => arrivalPuff;
 

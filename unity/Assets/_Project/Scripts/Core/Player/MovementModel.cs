@@ -186,6 +186,17 @@ namespace BustWars.Core.Player
             return true;
         }
 
+        /// <summary>
+        /// A hit sends the player flying (see Combat.Knockback): no control until landing, like a launch pad,
+        /// but a new hit always replaces the current flight. A zero velocity does nothing.
+        /// </summary>
+        public void StartKnockback(LaunchVelocity velocity)
+        {
+            if (velocity.Vertical <= 0f && velocity.Horizontal.Magnitude <= 0f) return;
+            Launched = false;
+            StartLaunch(velocity);
+        }
+
         /// <summary>Called after the body moved: ground contact, ceiling hit and the real horizontal speed.</summary>
         public void ReportCollisions(bool grounded, bool hitCeiling, FlatVector actualHorizontalVelocity)
         {

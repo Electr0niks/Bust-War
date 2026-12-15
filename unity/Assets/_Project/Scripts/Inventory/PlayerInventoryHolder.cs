@@ -2,6 +2,7 @@ using System;
 using BustWars.Core.Config;
 using BustWars.Core.Inventory;
 using BustWars.Game.Audio;
+using BustWars.Game.Combat;
 using BustWars.Game.Config;
 using BustWars.Game.Network;
 using BustWars.Game.Player;
@@ -36,6 +37,8 @@ namespace BustWars.Game.Inventory
         /// <summary>An action was refused, with the text key of the reason.</summary>
         public event Action<string> Denied;
 
+        private PlayerVitals _vitals;
+
         private void Awake()
         {
             BalanceConfig balance = BalanceLoader.Current;
@@ -49,6 +52,7 @@ namespace BustWars.Game.Inventory
             Inventory = new PlayerInventory(balance.player.inventorySlots, balance.player.maxStack);
             _body = GetComponent<CharacterController>();
             _actions = GetComponent<PlayerActions>();
+            _vitals = GetComponent<PlayerVitals>();
         }
 
         private void Update()
@@ -61,6 +65,7 @@ namespace BustWars.Game.Inventory
                 Inventory.Scroll(scroll);
                 Changed?.Invoke();
             }
+            if (_vitals != null && _vitals.IsDead) return; // knocked out: hands empty until back
             if (input.InteractPressed) TryPickUp();
             if (input.DropPressed) DropOne();
         }
@@ -96,19 +101,20 @@ namespace BustWars.Game.Inventory
         /// </summary>
         public int AuthorityPickUp(WorldItem item, int selected)
         {
-            if (item == null || !item.enabled) return -1;
+            if (item == null || !item.enabled || (_vitals != null && _vitals.IsDead)) return -1;
             float reach = _items.pickupRangeM + 1f; // tolerance for latency and the eye offset
             if ((item.transform.position - view.position).sqrMagnitude > reach * reach) return -1;
             Inventory.Select(selected);
 
-            int added = Inventory.Add(item.ItemId, 1);
+            int added = Inventory.Add(item.ItemId, item.Count);
             if (added == 0)
             {
                 OnRefused("shop.inventoryFull");
                 return -1;
             }
             int filled = SlotHolding(item.ItemId);
-            if (Net.IsOnline) Net.Despawn(item.gameObject);
+            if (added < item.Count) item.Count -= added; // a dropped stack: the rest stays on the ground
+            else if (Net.IsOnline) Net.Despawn(item.gameObject);
             else PickupFlight.Begin(item, view);
             OnContentsChanged(filled);
             return filled;
@@ -157,6 +163,7 @@ namespace BustWars.Game.Inventory
         /// <summary>Rules of a drop (offline or on the host): one of the selected item, in front of the player.</summary>
         public void AuthorityDrop(int selected, Vector3 lookDirection)
         {
+            if (_vitals != null && _vitals.IsDead) return;
             Inventory.Select(selected);
             string id = Inventory.TakeOneFromSelected();
             if (id == null) return;
@@ -179,6 +186,15 @@ namespace BustWars.Game.Inventory
             return taken;
         }
 
+        /// <summary>A whole stack as one object (death drop). Items without a world prefab yet are skipped.</summary>
+        public WorldItem SpawnStack(string itemId, int count, Vector3 position)
+        {
+            if (!catalog.TryGet(itemId, out ItemCatalog.Entry entry) || entry.prefab == null) return null;
+            WorldItem item = Net.Spawn(entry.prefab, position, Quaternion.identity);
+            if (item != null) item.Count = count;
+            return item;
+        }
+
         public WorldItem Spawn(string itemId, Vector3 position, Quaternion rotation)
         {
             if (!catalog.TryGet(itemId, out ItemCatalog.Entry entry) || entry.prefab == null)
@@ -186,7 +202,9 @@ namespace BustWars.Game.Inventory
                 Debug.LogError($"PlayerInventoryHolder: no prefab for '{itemId}' in the catalog.", this);
                 return null;
             }
-            return Net.Spawn(entry.prefab, position, rotation);
+            WorldItem spawned = Net.Spawn(entry.prefab, position, rotation);
+            if (spawned != null) spawned.Count = 1; // pooled objects keep old values
+            return spawned;
         }
     }
 }

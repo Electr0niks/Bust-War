@@ -165,7 +165,11 @@
     "ragdollMinHitSpeed": 14,
     "handRangeM": 2.2,
     "handRadiusM": 0.3,
-    "handObjectSpeedPerM": 2.5
+    "handObjectSpeedPerM": 2.5,
+    "knockbackAngleDeg": 30,
+    "headHeightM": 0.4,
+    "itemHitMinSpeed": 6,
+    "itemKnockbackM": 4
   },
   "feel": {
     "hitStopHeavySec": 0.06,

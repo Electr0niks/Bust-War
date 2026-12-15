@@ -8,8 +8,9 @@ namespace BustWars.Game.Player
 {
     /// <summary>
     /// Feedback of a fall into the void (the movement simulation itself sends the player back to spawn,
-    /// so host and client agree). Falling whistle and fade to black just before the teleport, then a "pop",
-    /// a puff of smoke and the fade back in. Local player only.
+    /// so host and client agree). Falling whistle and fade to black just before the teleport; since M3 a
+    /// fall is a death, so the screen comes back when the player does (PlayerVitals.Revived, which plays
+    /// the pop and the puff). Local player only.
     /// </summary>
     public sealed class FallRespawn : MonoBehaviour
     {
@@ -19,6 +20,7 @@ namespace BustWars.Game.Player
         [SerializeField] private PlayerLook look;
         [SerializeField] private ScreenFade fade;
         [SerializeField] private AudioSource audioSource;
+        [SerializeField] private Combat.PlayerVitals vitals;
         [Tooltip("If the fall is cancelled (corrected by the host), the screen comes back after this long.")]
         [SerializeField] private float fadeOutTimeoutSec = 1.5f;
 
@@ -50,11 +52,13 @@ namespace BustWars.Game.Player
         private void OnEnable()
         {
             if (motor != null) motor.Respawned += OnRespawned;
+            if (vitals != null) vitals.Revived += OnRevived;
         }
 
         private void OnDisable()
         {
             if (motor != null) motor.Respawned -= OnRespawned;
+            if (vitals != null) vitals.Revived -= OnRevived;
         }
 
         private void OnDestroy()
@@ -93,15 +97,16 @@ namespace BustWars.Game.Player
         private void OnRespawned()
         {
             RespawnCount++;
+            if (vitals == null) OnRevived(); // no health (should not happen): come back at once
+        }
+
+        // Back in the game: face the arena and bring the screen back.
+        private void OnRevived()
+        {
             Transform home = motor.Home;
-            if (home != null)
-            {
-                look.Face(home.eulerAngles.y);
-                SpawnPoint point = home.GetComponent<SpawnPoint>();
-                if (point != null && point.ArrivalPuff != null) point.ArrivalPuff.Play();
-            }
-            Play(_pop);
-            BeginFadeIn();
+            if (home != null) look.Face(home.eulerAngles.y);
+            if (vitals == null) Play(_pop);
+            if (_state != State.Playing) BeginFadeIn();
         }
 
         private void BeginFadeIn()

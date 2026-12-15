@@ -4,6 +4,8 @@ using BustWars.Core.Economy;
 using BustWars.Core.Inventory;
 using Xunit;
 
+namespace BustWars.Core.Tests;
+
 public class PiecesTests
 {
     private readonly BalanceConfig _cfg = TestConfig.Load();

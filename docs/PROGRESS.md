@@ -107,6 +107,18 @@ M5, étape 3 faite : **le lobby et les formats**.
   d'équipe, limite du 1v1, lancement, victoire, revanche mélangée, deuxième victoire, retour au lobby ; capture du
   lobby ; 0 erreur, 0 avertissement. Non vérifié : les clics à la main, le lobby vu côté client, 3 joueurs ou plus.
 - Le chrono « Préparation 2:00 » reste affiché au-dessus du lobby.
+
+M5, étape 4 faite : **l'Entraînement** (GDD section 13).
+- Bouton « Entraînement » dans le menu (et `-bwtraining` en ligne de commande) : une partie hébergée, donc des amis
+  peuvent rejoindre par invitation Steam ou par adresse.
+- Pas de lobby ni de chrono (« Entraînement » à la place de l'horloge), barrière baissée, générateurs, objets rares et
+  trampolines actifs comme en milieu de partie ; F9 sans effet.
+- Pas d'adversaire : tout le monde rejoint la base bleue. Boutique gratuite (tous les articles à 0, achats d'équipe
+  compris). Un buste qui tombe se relève sur son socle après 3 s (nouvelle valeur `match.trainingBustResetSec`).
+  Pas de ralenti ni d'écran de résultats.
+- Vérifié en réseau (client à 100 ms) : mode actif chez l'hôte, client placé en bleu, maillet et socle renforcé
+  achetés sans dépenser d'or, buste orange tombé puis relevé, capture ; 0 erreur, 0 avertissement ; 1 test `Core`.
+  Non vérifié : à la main, et vu côté client.
 - Petits défauts visibles pendant le ralenti : le point du viseur et le bouton « Inviter des amis » restent affichés.
 
 **M3 : combat et économie** (GDD section 13). M2 validé **provisoirement** le 15/12/2026 sur les tests en local :
@@ -254,8 +266,8 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M5, étape 4 : Entraînement** (mode solo pour essayer armes, objets et constructions). Ensuite : étape 5 (tests et
-revue du M5).
+**M5, étape 5 : tests et revue du M5** (revue de code, essais à la main du lobby, de la fin de partie et de
+l'Entraînement, liste de `docs/PLAYTESTS.md`).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -467,3 +479,4 @@ Aucun (pas encore de code).
 - M5 étape 1 : phases de la partie (préparation, milieu, tension, mort subite), fin de partie à la chute d'un buste.
 - M5 étape 2 : fin de partie (statistiques et titres, ralenti de la chute, écran de résultats, Revanche).
 - M5 étape 3 : lobby (équipes, format, prêt, lancement), revanche mélangée, retour au lobby.
+- M5 étape 4 : Entraînement (sans chrono ni adversaire, boutique gratuite, buste qui se relève).

@@ -44,6 +44,14 @@ namespace BustWars.Game.Network
             SetStatus("net.connecting");
         }
 
+        /// <summary>"Entraînement": a hosted session without clock or opponent (friends can still join).</summary>
+        public void Training()
+        {
+            if (_connecting) return;
+            Match.MatchDirector.TrainingRequested = true;
+            Host();
+        }
+
         /// <summary>Joins a host on the local network by address.</summary>
         public void Join(string address)
         {
@@ -119,6 +127,7 @@ namespace BustWars.Game.Network
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-bwhost") Host();
+                else if (args[i] == "-bwtraining") Training();
                 else if (args[i] == "-bwjoin") Join(i + 1 < args.Length ? args[i + 1] : defaultAddress);
             }
         }
@@ -140,6 +149,7 @@ namespace BustWars.Game.Network
             if (args.ConnectionState == LocalConnectionState.Stopped)
             {
                 EndConnecting();
+                Match.MatchDirector.TrainingRequested = false; // the next session is a normal one unless asked again
                 SetStatus("net.disconnected");
                 lobby.Leave();
                 _inviteButton.SetActive(false);
@@ -171,24 +181,27 @@ namespace BustWars.Game.Network
             Canvas canvas = UiFactory.CreateCanvas(transform, "ConnectionCanvas", 40);
             canvas.gameObject.AddComponent<GraphicRaycaster>();
             var center = new Vector2(0.5f, 0.5f);
-            _panel = UiFactory.Image(canvas.transform, "Panel", center, Vector2.zero, new Vector2(520f, 300f),
+            _panel = UiFactory.Image(canvas.transform, "Panel", center, Vector2.zero, new Vector2(520f, 360f),
                 new Color(0f, 0f, 0f, 0.7f)).gameObject;
 
-            Text title = UiFactory.Text(_panel.transform, "Title", center, new Vector2(0f, 110f), new Vector2(480f, 40f), 30);
+            Text title = UiFactory.Text(_panel.transform, "Title", center, new Vector2(0f, 140f), new Vector2(480f, 40f), 30);
             title.text = Localizer.Get("menu.play");
 
-            Button host = UiFactory.Button(_panel.transform, "Host", center, new Vector2(0f, 50f), new Vector2(300f, 48f),
+            Button host = UiFactory.Button(_panel.transform, "Host", center, new Vector2(0f, 80f), new Vector2(300f, 48f),
                 Localizer.Get("net.host"));
             host.onClick.AddListener(Host);
+            Button training = UiFactory.Button(_panel.transform, "Training", center, new Vector2(0f, 22f), new Vector2(300f, 48f),
+                Localizer.Get("menu.training"));
+            training.onClick.AddListener(Training);
 
-            _address = UiFactory.InputField(_panel.transform, "Address", center, new Vector2(-75f, -20f), new Vector2(220f, 44f),
+            _address = UiFactory.InputField(_panel.transform, "Address", center, new Vector2(-75f, -45f), new Vector2(220f, 44f),
                 defaultAddress, Localizer.Get("net.address"));
-            Button join = UiFactory.Button(_panel.transform, "Join", center, new Vector2(115f, -20f), new Vector2(140f, 44f),
+            Button join = UiFactory.Button(_panel.transform, "Join", center, new Vector2(115f, -45f), new Vector2(140f, 44f),
                 Localizer.Get("net.join"));
             join.onClick.AddListener(() => Join(_address.text));
 
-            _panelControls = new Selectable[] { host, _address, join };
-            _status = UiFactory.Text(_panel.transform, "Status", center, new Vector2(0f, -100f), new Vector2(480f, 30f), 20);
+            _panelControls = new Selectable[] { host, training, _address, join };
+            _status = UiFactory.Text(_panel.transform, "Status", center, new Vector2(0f, -125f), new Vector2(480f, 30f), 20);
             _status.text = string.Empty;
 
             // Steam state, top right, and the invite button once the lobby exists (Escape frees the mouse to click).

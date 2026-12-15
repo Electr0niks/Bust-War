@@ -28,7 +28,11 @@ namespace BustWars.Game.Economy
         private PlayerActions _actions;
         private TeamEconomy _teams;
 
-        public List<ShopArticle> Articles { get; private set; }
+        private List<ShopArticle> _paid;
+        private List<ShopArticle> _free;
+
+        /// <summary>The counter's articles; everything is free in training.</summary>
+        public List<ShopArticle> Articles => Match.MatchDirector.IsTraining ? _free : _paid;
         public bool IsOpen { get; private set; }
         /// <summary>The crosshair is on this player's own counter, within reach (hint "E: shop").</summary>
         public bool LooksAtOwnCounter { get; private set; }
@@ -42,7 +46,8 @@ namespace BustWars.Game.Economy
         {
             _balance = BalanceLoader.Current;
             if (_balance == null) { enabled = false; return; }
-            Articles = Shop.Articles(_balance);
+            _paid = Shop.Articles(_balance);
+            _free = Shop.Articles(_balance, free: true);
             _vitals = GetComponent<PlayerVitals>();
             _actions = GetComponent<PlayerActions>();
         }

@@ -36,13 +36,27 @@ namespace BustWars.Game.Match
         private bool _followed;
         private string _results = string.Empty;
         private bool _inLobby; // offline (tests, solo) there is no lobby
+        private bool _training;
+        private readonly Dictionary<BustController, float> _standUpAt = new Dictionary<BustController, float>();
         private int _teamSize;
         private readonly System.Random _random = new System.Random();
 
         public static MatchDirector Current { get; private set; }
 
+        /// <summary>Set by the menu before hosting: the session opens in "Entraînement" mode.</summary>
+        public static bool TrainingRequested { get; set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Current = null;
+        private static void ResetStatics()
+        {
+            Current = null;
+            TrainingRequested = false;
+        }
+
+        /// <summary>"Entraînement" (GDD section 13, M5): no clock, no opponent, a free shop, busts stand back up.</summary>
+        public static bool IsTraining => Current != null && Current._training;
+
+        public bool IsTrainingMode => _training;
 
         /// <summary>The phase now (the middle of a match when there is no director).</summary>
         public static MatchPhase PhaseNow => Current != null && Current._clock != null ? Current._clock.Phase : MatchPhase.Midgame;
@@ -87,7 +101,7 @@ namespace BustWars.Game.Match
 
         private void Update()
         {
-            if (!_inLobby) _clock.Tick(Time.deltaTime); // clients count between the host's updates
+            if (!_inLobby && !_training) _clock.Tick(Time.deltaTime); // clients count between the host's updates
             if (Net.HasAuthority)
             {
                 CheckFallenBusts();
@@ -114,6 +128,7 @@ namespace BustWars.Game.Match
         // Rules: the first bust to fall decides the winner; the titles are picked at once.
         private void CheckFallenBusts()
         {
+            if (_training) { StandFallenBustsUp(); return; }
             if (_clock.IsOver) return;
             var busts = BustController.All;
             for (int i = 0; i < busts.Count; i++)
@@ -122,6 +137,23 @@ namespace BustWars.Game.Match
                 _results = PickResults();
                 Publish();
                 return;
+            }
+        }
+
+        // Training: a fallen bust stands back up on its pedestal after a short while.
+        private void StandFallenBustsUp()
+        {
+            foreach (BustController bust in BustController.All)
+            {
+                if (!bust.HasFallen) { _standUpAt.Remove(bust); continue; }
+                if (!_standUpAt.TryGetValue(bust, out float at))
+                {
+                    _standUpAt[bust] = Time.time + _balance.match.trainingBustResetSec;
+                    continue;
+                }
+                if (Time.time < at) continue;
+                _standUpAt.Remove(bust);
+                bust.ResetBust();
             }
         }
 
@@ -167,9 +199,20 @@ namespace BustWars.Game.Match
         public void AuthorityOpenLobby()
         {
             if (!Net.HasAuthority) return;
+            if (TrainingRequested) { StartTraining(); return; }
             _inLobby = true;
             _clock.Restart();
             Publish();
+        }
+
+        // Training: straight into the middle of a match (barrier down, generators on) with the clock stopped.
+        private void StartTraining()
+        {
+            _training = true;
+            _inLobby = false;
+            _clock.Follow(_clock.StartOf(MatchPhase.Midgame), false, Team.Blue);
+            Publish();
+            ShowChanges(announced: false);
         }
 
         /// <summary>Rules: the host launches the match from the lobby.</summary>
@@ -242,7 +285,8 @@ namespace BustWars.Game.Match
         public void AuthorityAdmit(NetworkPlayer player)
         {
             if (!Net.HasAuthority) return;
-            Team team = LobbyRules.AutoTeam(Count(Team.Blue, player), Count(Team.Orange, player));
+            // Training has no opponent: everyone shares the blue base.
+            Team team = _training || TrainingRequested ? Team.Blue : LobbyRules.AutoTeam(Count(Team.Blue, player), Count(Team.Orange, player));
             Place(player, team);
             player.AuthoritySetReady(player.IsHostPlayer()); // the host launches: always ready
         }
@@ -306,7 +350,7 @@ namespace BustWars.Game.Match
         /// <summary>Test and debug (F9, host or offline): the next phase starts now.</summary>
         public void AuthoritySkipPhase()
         {
-            if (!Net.HasAuthority || _inLobby) return;
+            if (!Net.HasAuthority || _inLobby || _training) return;
             _clock.SkipToNextPhase();
             Publish();
             ShowChanges();
@@ -315,14 +359,15 @@ namespace BustWars.Game.Match
         private void Publish()
         {
             _nextSync = Time.unscaledTime + syncEverySec;
-            if (_net != null && _net.IsSpawned) _net.Publish(_clock.ElapsedSec, _clock.IsOver, _clock.Winner, _results, _inLobby, _teamSize);
+            if (_net != null && _net.IsSpawned) _net.Publish(_clock.ElapsedSec, _clock.IsOver, _clock.Winner, _results, _inLobby, _teamSize, _training);
         }
 
         /// <summary>Online clients: the host's clock and results.</summary>
-        public void Follow(float elapsedSec, bool isOver, Team winner, string results, bool inLobby, int teamSize)
+        public void Follow(float elapsedSec, bool isOver, Team winner, string results, bool inLobby, int teamSize, bool training)
         {
             if (Net.HasAuthority) return;
             _inLobby = inLobby;
+            _training = training;
             _teamSize = teamSize;
             // The host's time arrives a little late: never step back across a phase start (banner twice).
             // A big step back is a rematch.

@@ -19,6 +19,7 @@
     "voidCreditSec": 6,
     "defaultTeamSize": 2,
     "maxTeamSize": 3,
+    "trainingBustResetSec": 3,
     "endTitlesCount": 4
   },
   "bust": {

@@ -41,7 +41,20 @@ namespace BustWars.Core.Economy
     /// </summary>
     public static class Shop
     {
-        public static List<ShopArticle> Articles(BalanceConfig cfg)
+        /// <param name="free">Training (GDD section 13, M5): every price is 0.</param>
+        public static List<ShopArticle> Articles(BalanceConfig cfg, bool free = false)
+        {
+            List<ShopArticle> list = PricedArticles(cfg);
+            if (!free) return list;
+            for (int i = 0; i < list.Count; i++)
+            {
+                ShopArticle a = list[i];
+                list[i] = new ShopArticle(a.Id, a.Tab, a.ItemId, a.Count, 0, a.Upgrade);
+            }
+            return list;
+        }
+
+        private static List<ShopArticle> PricedArticles(BalanceConfig cfg)
         {
             WeaponsConfig w = cfg.weapons;
             return new List<ShopArticle>

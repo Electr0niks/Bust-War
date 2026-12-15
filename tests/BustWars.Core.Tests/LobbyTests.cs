@@ -50,3 +50,23 @@ public class LobbyTests
         }
     }
 }
+
+public class TrainingTests
+{
+    private readonly BalanceConfig _cfg = TestConfig.Load();
+
+    [Fact]
+    public void Training_shop_is_free_with_the_same_articles()
+    {
+        var paid = BustWars.Core.Economy.Shop.Articles(_cfg);
+        var free = BustWars.Core.Economy.Shop.Articles(_cfg, free: true);
+        Assert.Equal(paid.Count, free.Count);
+        for (int i = 0; i < paid.Count; i++)
+        {
+            Assert.Equal(paid[i].Id, free[i].Id);
+            Assert.Equal(paid[i].Count, free[i].Count);
+            Assert.Equal(0, free[i].Price);
+        }
+        Assert.True(_cfg.match.trainingBustResetSec > 0f);
+    }
+}

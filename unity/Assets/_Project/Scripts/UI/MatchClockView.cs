@@ -49,6 +49,11 @@ namespace BustWars.Game.UI
                 _director.PhaseChanged += OnPhaseChanged;
             }
             MatchClock clock = _director.Clock;
+            if (_director.IsTrainingMode)
+            {
+                if (_shownSec != -2) { _shownSec = -2; _clock.text = Localizer.Get("menu.training"); _clock.color = Color.white; }
+                return;
+            }
             ShowClock(clock);
             ShowCountdown(clock);
             if (_banner.text.Length > 0 && Time.unscaledTime >= _bannerUntil) _banner.text = string.Empty;

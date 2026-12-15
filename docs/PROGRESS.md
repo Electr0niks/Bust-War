@@ -206,8 +206,8 @@ Toujours à faire : validation du M3 à la main, et du M2 sur deux PC.
 
 M4, étape 1 faite : **la pose**.
 - Planche, plateforme, rampe et mur en pierre s'achètent dans l'onglet « Défenses » (la planche y passe) et se
-  posent depuis la barre : aperçu transparent vert ou rouge, raison sous le viseur (« Trop près d'une réapparition ou
-  d'une boutique », « Trop haut », « Limite de 150 pièces atteinte », « Quelque chose gêne »), clic gauche pour poser,
+  posent depuis la barre : aperçu transparent vert ou rouge, raison sous le viseur (« Trop près d'une réapparition,
+  d'une boutique ou d'un tremplin », « Trop haut », « Limite de 150 pièces atteinte », « Quelque chose gêne »), clic gauche pour poser,
   R pour pivoter d'un quart de tour. La planche se lance toujours au clic droit.
 - Accroche : grille de 1 m, orientation face au regard par quarts de tour ; viser le côté d'une pièce pose la suivante
   juste à côté, au même niveau (ponts, murs en ligne) ; viser le dessus pose par-dessus.

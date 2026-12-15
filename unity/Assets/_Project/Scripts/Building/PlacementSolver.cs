@@ -116,17 +116,7 @@ namespace BustWars.Game.Building
             return bestDist < float.MaxValue;
         }
 
-        public static string ReasonKey(PlacementResult result)
-        {
-            switch (result)
-            {
-                case PlacementResult.TooCloseToProtectedPoint: return "build.tooClose";
-                case PlacementResult.TooHigh: return "build.tooHigh";
-                case PlacementResult.TeamPieceLimitReached: return "build.limit";
-                case PlacementResult.OutsideOwnBaseDuringPreparation: return "build.outsideBase";
-                case PlacementResult.Blocked: return "build.blocked";
-                default: return null;
-            }
-        }
+        /// <summary>Text key of a refusal (placement.&lt;Result&gt;, like every player-facing enum), null when OK.</summary>
+        public static string ReasonKey(PlacementResult result) => result == PlacementResult.Ok ? null : "placement." + result;
     }
 }

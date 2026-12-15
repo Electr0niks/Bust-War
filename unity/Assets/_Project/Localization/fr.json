@@ -598,23 +598,7 @@
       "text": "Clic gauche : poser    R : pivoter"
     },
     {
-      "key": "build.tooClose",
-      "text": "Trop près d'une réapparition ou d'une boutique"
-    },
-    {
-      "key": "build.tooHigh",
-      "text": "Trop haut (12 m au maximum)"
-    },
-    {
-      "key": "build.limit",
-      "text": "Limite de 150 pièces atteinte"
-    },
-    {
-      "key": "build.outsideBase",
-      "text": "Hors de ta base pendant la préparation"
-    },
-    {
-      "key": "build.blocked",
+      "key": "placement.Blocked",
       "text": "Quelque chose gêne"
     },
     {

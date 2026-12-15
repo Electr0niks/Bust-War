@@ -598,23 +598,7 @@
       "text": "Left click: place    R: rotate"
     },
     {
-      "key": "build.tooClose",
-      "text": "Too close to a spawn or a shop"
-    },
-    {
-      "key": "build.tooHigh",
-      "text": "Too high (12 m at most)"
-    },
-    {
-      "key": "build.limit",
-      "text": "150-piece limit reached"
-    },
-    {
-      "key": "build.outsideBase",
-      "text": "Outside your base during preparation"
-    },
-    {
-      "key": "build.blocked",
+      "key": "placement.Blocked",
       "text": "Something is in the way"
     },
     {

@@ -127,6 +127,19 @@ séparés et musique en couches.
   (`Match/PhaseAmbience` : ciel bleu, coucher de soleil, orage). Vérifié par captures dans l'éditeur (jour,
   coucher, orage), 300 à 400 images/s, build sans erreur ni avertissement, lancée sans exception. **Non vérifié** :
   le rendu en plein écran dans la build et sur un PC modeste.
+- c. fait : **Bustus complet et légionnaires**, modelés par le code (`Editor/LowPolyModel`, maillages dans `Meshes/`).
+  `Editor/BustusBuilder` : le modèle de Bustus, posé sur les mêmes zones de frappe qu'avant. `Bust/BustusFace` :
+  expressions selon l'angle (hautain, inquiet, paniqué, terrifié), yeux qui suivent l'adversaire le plus proche,
+  grimace, soupir, rire nerveux après le filet, nez écrasé sous la cloche, sueur et fissures en mort subite,
+  ricanement du gagnant. `Audio/BustusVoice` : 9 voix en charabia générées par le code. `Bust/BustusShatter` : il se
+  brise en gros morceaux à l'impact (entier s'il tombe dans le vide). Rien de plus sur le réseau.
+  `Editor/LegionnaireBuilder` et `Player/LegionnaireLook` : légionnaire aux couleurs de l'équipe, marche, s'accroupit,
+  tient son objet ; même taille que la zone de touche, seul le plumet dépasse.
+  Vérifié en réseau (hôte dans l'éditeur, client compilé à 100 ms) : couleurs, marche, casse à l'impact, ralenti,
+  remise debout ; 0 erreur côté hôte, 0 exception côté client ; build sans erreur ni avertissement. **Non vérifié** :
+  l'écoute des voix ; l'écran du client (casse et visage vus de son côté) ; filet, soupir et cloche avec de vraies pièces.
+- Défaut trouvé et corrigé : les joueurs distants manquaient à `PlayerMotor.All`, donc sur l'hôte la porte d'équipe
+  ne s'ouvrait pas pour un coéquipier distant. La liste est vérifiée ; la porte elle-même est à essayer à deux.
 
 ### M5 (validé le 15/12/2026)
 
@@ -360,7 +373,7 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M6, étape 4c : Bustus complet et légionnaires** (modèles faits dans Unity), puis 4d et 4e. L'utilisateur doit écouter les nouveaux sons et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
+**M6, étape 4d : décor des bases et du centre** (modèles faits dans Unity), puis 4e. L'utilisateur doit écouter les nouveaux sons et les voix de Bustus, et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -583,3 +596,4 @@ Aucun (pas encore de code).
 - M6 étape 3 : marqueurs Steam (6 moments, mode de jeu, une phase par partie).
 - M6 étape 4a : sons des packs Kenney (27 sons, variantes au hasard).
 - M6 étape 4b : rendu cel-shading, contours, ciel et brouillard selon la phase.
+- M6 étape 4c : Bustus complet (visage, voix, casse) et légionnaires ; porte d'équipe corrigée pour les joueurs distants.

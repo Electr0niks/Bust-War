@@ -57,14 +57,24 @@ M2, étape 1 faite (réseau local, sans Steam) : FishNet 4.7.5 (paquet git figé
 - Interface (barre, viseur, messages) liée au joueur local au moment où il apparaît (`Network/LocalPlayer`).
 - Vérifié : hôte dans l'éditeur + version Windows qui rejoint en 127.0.0.1 ; 2 joueurs, aucune erreur des deux
   côtés ; client fermé brutalement retiré par l'hôte, la partie continue.
-- **Pas encore synchronisés** : objets, inventaire, mannequin, buste (chacun a les siens). Déplacements pilotés par
-  le propriétaire, sans contrôle de l'hôte ni prédiction.
+M2, étape 2 faite : **l'hôte arbitre le monde**.
+- `Network/Net` : « cette machine décide-t-elle ? » (hors réseau ou hôte), apparition / disparition pour tous.
+- Caisses, planches, briques, buste et mannequin sont des objets réseau ; leur physique ne tourne que chez l'hôte,
+  les clients suivent (`NetworkItem`, `NetworkBust`, `NetworkDummy`, NetworkTransform piloté par l'hôte).
+- `Network/PlayerActions` : ramasser, lâcher, lancer, frapper, pousser le buste = demandes à l'hôte, qui applique
+  les mêmes règles qu'hors réseau (méthodes `Authority…`) et renvoie l'inventaire au joueur (`PlayerInventory.SetSlot`).
+- Impacts, « paf », cri du mannequin, coups et chute du buste, « Victoire ! » relayés à tous ; jauge synchronisée.
+- Outils d'éditeur : re-sérialisation FishNet automatique (identifiants de scène, liste des prefabs réseau).
+- Vérifié par le CLI (hôte) : objets présents au démarrage, ramassage via l'hôte, poing (2,15 m), ragdoll, buste
+  +2° par caisse, lancer contre un mur refusé, caisse dans le vide supprimée ; client Windows qui rejoint sans erreur.
+  **Non vérifié** : actions faites depuis le client (je ne peux pas piloter ses touches) ; à tester à deux.
+- Déplacements toujours pilotés par le propriétaire, sans contrôle de l'hôte ni prédiction.
 
 ## Prochaine tâche
 
-M2 étape 2 : l'hôte arbitre les objets (caisses, planches, briques en NetworkObject), l'inventaire (ramasser,
-lâcher, lancer par demande à l'hôte), le mannequin et le buste (inclinaison synchronisée, chute, victoire).
-Puis étape 3 : déplacements contrôlés par l'hôte avec prédiction (`MovementModel` est déjà déterministe) et 100 ms
+Toi : tester à deux sur ton PC (Unity en hôte + `unity/Builds/Client/BustWars.exe` qui rejoint) : ramasser, lancer
+sur le buste orange depuis le client, vérifier que l'hôte voit tout.
+Ensuite étape 3 : déplacements contrôlés par l'hôte avec prédiction (`MovementModel` est déjà déterministe) et 100 ms
 de latence simulée. Étape 4 : lobby Steam (FishySteamworks, App ID 480), invitations.
 Installer le SDK .NET 8 pour relancer `dotnet test` en local.
 À confirmer en test : les 3 corrections d'équilibrage de la v1.6 (section 17 du GDD).

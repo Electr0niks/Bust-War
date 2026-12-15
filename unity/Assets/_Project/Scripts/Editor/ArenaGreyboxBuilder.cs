@@ -51,6 +51,7 @@ namespace BustWars.Editor
             CreateBase(arena, -1, mats.Blue, mats);
             CreateBase(arena, +1, mats.Orange, mats);
             CreateCenter(arena, mats);
+            DecorBuilder.Dress(arena, mats.Blue, mats.Orange);
 
             // M2: players join over the network and appear on the blue then the orange spawn, facing the center.
             var catalog = PlayerRigBuilder.CreateServices();
@@ -122,8 +123,8 @@ namespace BustWars.Editor
                 // A gold coin sign on top, so the counter reads as a shop from afar.
                 GameObject sign = Cylinder(marker, "Sign", Vector3.zero, 1f, 1f, mats.Gold);
                 Object.DestroyImmediate(sign.GetComponent<Collider>());
-                sign.transform.localPosition = new Vector3(0f, 1.1f, 0f);
-                sign.transform.localScale = new Vector3(0.4f, 0.04f, 0.4f);
+                sign.transform.localPosition = new Vector3(0f, 3.4f, 0f); // over the awning
+                sign.transform.localScale = new Vector3(0.5f, 0.05f, 0.5f);
                 sign.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             }
         }
@@ -178,7 +179,7 @@ namespace BustWars.Editor
             marker.name = center ? "Generator_Center" : "Generator";
             GameObject spinner = Cylinder(marker, "Spinner", Vector3.zero, 1f, 1f, gold);
             Object.DestroyImmediate(spinner.GetComponent<Collider>());
-            spinner.transform.localPosition = new Vector3(0f, 1.1f, 0f);
+            spinner.transform.localPosition = new Vector3(0f, center ? 1.2f : 2.2f, 0f); // over the little Bustus of the fountains
             spinner.transform.localScale = new Vector3(0.6f, 0.05f, 0.6f);
             spinner.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             var gen = marker.gameObject.AddComponent<BustWars.Game.Economy.GoldGeneratorView>();

@@ -17,6 +17,9 @@ namespace BustWars.Game.Bust
         [SerializeField] private Transform pieces;
         [SerializeField] private float minImpactSpeed = 3f;
         [SerializeField] private float stoppedSec = 0.06f;
+        [Tooltip("Fallen but held up by a column or a wall: he breaks once he has been still this long.")]
+        [SerializeField] private float leaningSec = 0.4f;
+        [SerializeField] private float stillSpeed = 0.3f;
         [SerializeField] private float burstSpeed = 3.5f;
         [SerializeField] private float gravity = 18f;
         [SerializeField] private float restHeightM = 0.5f;
@@ -35,6 +38,7 @@ namespace BustWars.Game.Bust
         private Vector3 _lastHeadPos;
         private float _topSpeed;
         private float _slowSec;
+        private float _stillSec;
         private bool _replaying;
 
         public bool IsBroken => _broken != null;
@@ -63,13 +67,16 @@ namespace BustWars.Game.Bust
             {
                 _topSpeed = 0f;
                 _slowSec = 0f;
+                _stillSec = 0f;
                 return;
             }
             _topSpeed = Mathf.Max(speed, _topSpeed * Mathf.Exp(-dt * 2f));
             _slowSec = speed < _topSpeed * 0.45f ? _slowSec + dt : 0f;
+            _stillSec = speed < stillSpeed ? _stillSec + dt : 0f;
             // Rocking on the edge of the pedestal is not an impact: he must be lying down.
             bool down = transform.up.y < 0.5f;
-            if (down && _topSpeed > minImpactSpeed && _slowSec >= stoppedSec) Break();
+            bool impact = down && _topSpeed > minImpactSpeed && _slowSec >= stoppedSec;
+            if (impact || _stillSec >= leaningSec) Break();
         }
 
         private void Break()
@@ -137,6 +144,7 @@ namespace BustWars.Game.Bust
         {
             _topSpeed = 0f;
             _slowSec = 0f;
+            _stillSec = 0f;
             if (_broken == null) return;
             model.gameObject.SetActive(true);
             foreach (Collider c in GetComponentsInChildren<Collider>(true)) c.enabled = true;

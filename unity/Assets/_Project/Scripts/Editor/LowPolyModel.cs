@@ -15,6 +15,29 @@ namespace BustWars.Editor
         private readonly List<Material> _materials = new List<Material>();
         private readonly List<List<Vector3>> _soups = new List<List<Vector3>>(); // triangles, three points each
 
+        /// <summary>Where the next shapes go (a group of shapes drawn around its own origin).</summary>
+        public Matrix4x4 Place = Matrix4x4.identity;
+
+        /// <summary>Uneven band between two rings of the same number of points, closed at the bottom if asked.</summary>
+        public LowPolyModel Band(Material mat, Vector3[] upper, Vector3[] lower, bool closeBottom)
+        {
+            Vector3 up = Average(upper), down = Average(lower), inside = (up + down) * 0.5f;
+            for (int i = 0; i < upper.Length; i++)
+            {
+                int k = (i + 1) % upper.Length;
+                Quad(mat, Matrix4x4.identity, inside, upper[i], upper[k], lower[k], lower[i]);
+                if (closeBottom) Tri(mat, Matrix4x4.identity, inside, down, lower[i], lower[k]);
+            }
+            return this;
+        }
+
+        private static Vector3 Average(Vector3[] points)
+        {
+            Vector3 sum = Vector3.zero;
+            foreach (Vector3 p in points) sum += p;
+            return sum / points.Length;
+        }
+
         /// <summary>Box with cut edges.</summary>
         public LowPolyModel Box(Material mat, Vector3 center, Vector3 size, Vector3 euler = default, float bevel = 0.04f)
         {
@@ -54,6 +77,20 @@ namespace BustWars.Editor
                         var s = new Vector3(x, y, z);
                         Tri(mat, m, Vector3.zero, P(0, s), P(1, s), P(2, s));
                     }
+            return this;
+        }
+
+        /// <summary>Flat ring (or disc with inner 0) facing up: patterns on a floor, side by side at one height.</summary>
+        public LowPolyModel Ring(Material mat, Vector3 center, float inner, float outer, int sides)
+        {
+            Matrix4x4 m = Matrix4x4.Translate(center);
+            Vector3 P(int i, float r)
+            {
+                float a = (i + 0.5f) / sides * Mathf.PI * 2f;
+                return new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r);
+            }
+            for (int i = 0; i < sides; i++)
+                Quad(mat, m, Vector3.down, P(i, inner), P(i + 1, inner), P(i + 1, outer), P(i, outer));
             return this;
         }
 
@@ -138,13 +175,21 @@ namespace BustWars.Editor
         {
             var points = new List<Vector3>();
             var normals = new List<Vector3>();
-            var mesh = new Mesh { name = name };
+            System.IO.Directory.CreateDirectory(MeshDir);
+            string path = $"{MeshDir}/{name}.asset";
+            // Rewritten in place: the scenes keep their reference, and the graphics card gets the new sub-meshes
+            // (copying a new mesh over the old asset left it drawing the old ranges with the new materials).
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            bool isNew = mesh == null;
+            if (isNew) mesh = new Mesh { name = name };
+            else mesh.Clear(false);
             foreach (List<Vector3> soup in _soups)
                 for (int i = 0; i < soup.Count; i += 3)
                 {
                     Vector3 n = Vector3.Cross(soup[i + 1] - soup[i], soup[i + 2] - soup[i]).normalized;
                     for (int k = 0; k < 3; k++) { points.Add(soup[i + k]); normals.Add(n); }
                 }
+            mesh.indexFormat = points.Count > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
             mesh.SetVertices(points);
             mesh.SetNormals(normals);
             mesh.SetUVs(0, new Vector2[points.Count]);
@@ -158,19 +203,10 @@ namespace BustWars.Editor
                 start += indices.Length;
             }
             mesh.RecalculateBounds();
-
-            System.IO.Directory.CreateDirectory(MeshDir);
-            string path = $"{MeshDir}/{name}.asset";
-            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (existing == null)
-            {
-                AssetDatabase.CreateAsset(mesh, path);
-                return mesh;
-            }
-            EditorUtility.CopySerialized(mesh, existing); // keeps the references of prefabs and scenes
-            Object.DestroyImmediate(mesh);
-            EditorUtility.SetDirty(existing);
-            return existing;
+            mesh.UploadMeshData(false);
+            if (isNew) AssetDatabase.CreateAsset(mesh, path);
+            else EditorUtility.SetDirty(mesh);
+            return mesh;
         }
 
         private void Quad(Material mat, in Matrix4x4 m, Vector3 inside, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
@@ -182,10 +218,11 @@ namespace BustWars.Editor
         // Always turned away from a point inside the shape, so shapes never worry about winding.
         private void Tri(Material mat, in Matrix4x4 m, Vector3 inside, Vector3 a, Vector3 b, Vector3 c)
         {
-            a = m.MultiplyPoint3x4(a); b = m.MultiplyPoint3x4(b); c = m.MultiplyPoint3x4(c);
+            Matrix4x4 world = Place * m;
+            a = world.MultiplyPoint3x4(a); b = world.MultiplyPoint3x4(b); c = world.MultiplyPoint3x4(c);
             Vector3 n = Vector3.Cross(b - a, c - a);
             if (n.sqrMagnitude < 1e-12f) return; // flat triangle (tip of a cone)
-            if (Vector3.Dot(n, (a + b + c) / 3f - m.MultiplyPoint3x4(inside)) < 0f) (b, c) = (c, b);
+            if (Vector3.Dot(n, (a + b + c) / 3f - world.MultiplyPoint3x4(inside)) < 0f) (b, c) = (c, b);
             int index = _materials.IndexOf(mat);
             if (index < 0)
             {

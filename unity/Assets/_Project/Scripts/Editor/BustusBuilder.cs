@@ -43,19 +43,7 @@ namespace BustWars.Editor
             head.localPosition = new Vector3(0f, 2.75f, 0f);
             head.localRotation = Quaternion.Euler(-7f, 0f, 0f);
 
-            var skull = new LowPolyModel()
-                .Box(marble, new Vector3(0f, 0.2f, 0f), new Vector3(1.3f, 1.35f, 1.35f), default, 0.14f)
-                .Box(marble, new Vector3(0f, -0.55f, 0.1f), new Vector3(1.6f, 0.72f, 1.25f), default, 0.12f)
-                .Box(shade, new Vector3(0.7f, 0.1f, -0.05f), new Vector3(0.16f, 0.4f, 0.3f))
-                .Box(shade, new Vector3(-0.7f, 0.1f, -0.05f), new Vector3(0.16f, 0.4f, 0.3f));
-            const int leaves = 16;
-            for (int i = 0; i < leaves; i++)
-            {
-                float a = (i + 0.5f) / leaves * 360f;
-                if (Mathf.Abs(Mathf.DeltaAngle(a, 0f)) < 20f) continue; // the wreath is open at the front
-                Vector3 around = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
-                skull.Frustum(team, new Vector3(around.x * 0.8f, 0.78f + 0.05f * (i % 2), around.z * 0.82f), 0.16f, 0f, 0.5f, 3, new Vector3(62f, a + 35f, 0f));
-            }
+            LowPolyModel skull = AddSkull(new LowPolyModel(), marble, shade, team);
             skull.Build(head, "Skull", id + "Skull");
 
             Renderer chin = new LowPolyModel()
@@ -146,6 +134,25 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(shatter, "model", model);
             GreyboxKit.SetRef(shatter, "head", head);
             GreyboxKit.SetRef(shatter, "pieces", pieces);
+        }
+
+        /// <summary>Skull, jaw, ears and laurels, shared with his statues (DecorBuilder).</summary>
+        public static LowPolyModel AddSkull(LowPolyModel skull, Material stone, Material shade, Material laurel)
+        {
+            skull
+                .Box(stone, new Vector3(0f, 0.2f, 0f), new Vector3(1.3f, 1.35f, 1.35f), default, 0.14f)
+                .Box(stone, new Vector3(0f, -0.55f, 0.1f), new Vector3(1.6f, 0.72f, 1.25f), default, 0.12f)
+                .Box(shade, new Vector3(0.7f, 0.1f, -0.05f), new Vector3(0.16f, 0.4f, 0.3f))
+                .Box(shade, new Vector3(-0.7f, 0.1f, -0.05f), new Vector3(0.16f, 0.4f, 0.3f));
+            const int leaves = 16;
+            for (int i = 0; i < leaves; i++)
+            {
+                float a = (i + 0.5f) / leaves * 360f;
+                if (Mathf.Abs(Mathf.DeltaAngle(a, 0f)) < 20f) continue; // the wreath is open at the front
+                Vector3 around = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
+                skull.Frustum(laurel, new Vector3(around.x * 0.8f, 0.78f + 0.05f * (i % 2), around.z * 0.82f), 0.16f, 0f, 0.5f, 3, new Vector3(62f, a + 35f, 0f));
+            }
+            return skull;
         }
 
         private static void SetArray(SerializedProperty array, Object[] values)

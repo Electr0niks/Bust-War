@@ -43,6 +43,20 @@ Le schéma est généré par `python3 tools/map_svg.py` : modifier les cotes dan
 rencontres deviendraient rares. Tout passe par le centre ; ceux qui veulent l'éviter construisent leur pont
 dans le vide, ce qui met la construction (un pilier du jeu) au cœur des choix d'attaque.
 
+## Décor solide (M6)
+
+Les éléments ci-dessous arrêtent les joueurs et les tirs ; tout le reste du décor se traverse. Même disposition des
+deux côtés (X en miroir). Construits par `Editor/DecorBuilder`.
+
+| Élément | Position (côté orange) | Notes |
+| --- | --- | --- |
+| Porte du pont | X 39, piliers en Z ±2,9 | Passage de 4,7 m, linteau à 4,2 m |
+| Colonnade | Z +5,7 (4 colonnes) et Z −5,7 (3, dont une cassée) | X 53,6 à 60,8 ; laisse la place de la cloche et du filet |
+| Temple | Autour de (50, −9), rayon 3,3 | 6 colonnes fines, ouvert de tous les côtés |
+| Auvent de la boutique | (50, +9), à 3 m de haut | Les poteaux se traversent |
+| Ruines du centre | 8 colonnes, 2 tambours, au bord | Hors de la trajectoire des tremplins |
+| Tête du père | (0, −9,1) | Escaladable : barbe, mâchoire, crâne (2,2 m au plus haut) |
+
 ## Pour le M1
 
 - Monter tout ça en cubes et cylindres gris (ProBuilder ou primitives Unity).

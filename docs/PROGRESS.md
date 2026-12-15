@@ -138,6 +138,22 @@ séparés et musique en couches.
   Vérifié en réseau (hôte dans l'éditeur, client compilé à 100 ms) : couleurs, marche, casse à l'impact, ralenti,
   remise debout ; 0 erreur côté hôte, 0 exception côté client ; build sans erreur ni avertissement. **Non vérifié** :
   l'écoute des voix ; l'écran du client (casse et visage vus de son côté) ; filet, soupir et cloche avec de vraies pièces.
+- d. fait : **décor des bases et du centre** (`Editor/DecorBuilder`, appelé par la construction de l'arène). Le plan de
+  jeu, les positions et les colliders d'avant ne changent pas : le décor les habille. Par base : forum pavé en ruine,
+  mosaïque sous le socle, colonnade à moitié écroulée, temple rond (réapparition), fontaine au petit Bustus
+  (générateur), étal à auvent rayé (boutique), porte aux deux têtes (pont), main de pierre (tremplin), cyprès et
+  bannières ; marbre et lapis côté bleu, grès et terre cuite côté orange. Centre : statue du père en morceaux, tête
+  escaladable, main ouverte sous l'objet rare. Îlots et nuages au loin. Les ruines solides sont en miroir exact.
+  `Match/CliffCrumble` : morceaux de falaise qui tombent en mort subite (cosmétique, local à chaque machine).
+  Vérifié : trajets réapparition, pont, centre, buste, boutique et tremplin parcourus par une sonde de la taille du
+  joueur, des deux côtés ; les deux tremplins arrivent à 0,1 m de leur cible ; pièces d'or visibles autour de la
+  fontaine ; hôte et client à 100 ms sans erreur, 190 images/s en orage avec les deux programmes, 330 seul ; build
+  sans erreur ni avertissement (179 Mo). **Non vérifié** : escalade de la tête à la main (seules les hauteurs sont
+  mesurées : 1,10 m puis 1,12 m pour un saut de 1,2 m), écran du client, pose de pièces contre les colonnes, PC modeste.
+- Défaut trouvé et corrigé : le buste tombé sur le côté restait appuyé contre une colonne sans se briser. Tombé et
+  immobile 0,4 s, il se brise maintenant (vaut aussi contre un mur posé). Vérifié dans les 5 directions en Entraînement.
+- Défaut trouvé et corrigé : un maillage régénéré gardait l'ancien découpage des couleurs (`LowPolyModel` réécrit
+  maintenant le fichier sur place).
 - Défaut trouvé et corrigé : les joueurs distants manquaient à `PlayerMotor.All`, donc sur l'hôte la porte d'équipe
   ne s'ouvrait pas pour un coéquipier distant. La liste est vérifiée ; la porte elle-même est à essayer à deux.
 
@@ -373,7 +389,7 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M6, étape 4d : décor des bases et du centre** (modèles faits dans Unity), puis 4e. L'utilisateur doit écouter les nouveaux sons et les voix de Bustus, et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
+**M6, étape 4e : volumes séparés (effets, musique, voix de Bustus) et musique en couches**, puis étape 5 (accessibilité). L'utilisateur doit écouter les nouveaux sons et les voix de Bustus, et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -597,3 +613,4 @@ Aucun (pas encore de code).
 - M6 étape 4a : sons des packs Kenney (27 sons, variantes au hasard).
 - M6 étape 4b : rendu cel-shading, contours, ciel et brouillard selon la phase.
 - M6 étape 4c : Bustus complet (visage, voix, casse) et légionnaires ; porte d'équipe corrigée pour les joueurs distants.
+- M6 étape 4d : décor des bases et du centre, falaises qui s'effritent en mort subite ; casse du buste appuyé corrigée.

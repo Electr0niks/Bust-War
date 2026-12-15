@@ -28,16 +28,17 @@ namespace BustWars.Game.Network
         private Text _status;
         private Text _steamLabel;
         private GameObject _inviteButton;
+        private Selectable[] _panelControls = new Selectable[0];
+        private bool _connecting;
 
         /// <summary>Starts a server and its own client (the host plays too).</summary>
         public void Host()
         {
+            if (!BeginConnecting()) return;
             multipass.StartConnection(true, IndexOf(local));
-            if (SteamSession.Ready)
-            {
-                multipass.StartConnection(true, IndexOf(steam));
-                lobby.CreateLobby();
-            }
+            // Advertise a lobby only if the Steam relay really listens, or invited friends would reach nobody.
+            if (SteamSession.Ready && multipass.StartConnection(true, IndexOf(steam))) lobby.CreateLobby();
+            else if (SteamSession.Ready) _steamLabel.text = Localizer.Get("net.lobbyFailed");
             multipass.SetClientTransport(local); // the host's own player joins locally
             network.ClientManager.StartConnection();
             SetStatus("net.connecting");
@@ -46,6 +47,7 @@ namespace BustWars.Game.Network
         /// <summary>Joins a host on the local network by address.</summary>
         public void Join(string address)
         {
+            if (!BeginConnecting()) return;
             multipass.SetClientTransport(local);
             local.SetClientAddress(string.IsNullOrWhiteSpace(address) ? defaultAddress : address.Trim());
             network.ClientManager.StartConnection();
@@ -55,10 +57,32 @@ namespace BustWars.Game.Network
         /// <summary>Joins a friend's game through Steam (host SteamID from the lobby).</summary>
         public void JoinSteam(string hostSteamId)
         {
+            // An invite accepted during a game: one game at a time.
+            if (_connecting || network.ClientManager.Started || network.ServerManager.Started)
+            {
+                _steamLabel.text = Localizer.Get("net.leaveFirst");
+                return;
+            }
+            BeginConnecting();
             multipass.SetClientTransport(steam);
             steam.SetClientAddress(hostSteamId);
             network.ClientManager.StartConnection();
             SetStatus("net.joiningFriend");
+        }
+
+        // One connection attempt at a time: the buttons stay off until it succeeds or stops.
+        private bool BeginConnecting()
+        {
+            if (_connecting) return false;
+            _connecting = true;
+            foreach (Selectable s in _panelControls) s.interactable = false;
+            return true;
+        }
+
+        private void EndConnecting()
+        {
+            _connecting = false;
+            foreach (Selectable s in _panelControls) s.interactable = true;
         }
 
         private int IndexOf(Transport transport)
@@ -80,7 +104,7 @@ namespace BustWars.Game.Network
             network.ClientManager.OnClientConnectionState += OnClientState;
             lobby.LobbyReady += OnLobbyReady;
             lobby.JoinHost += JoinSteam;
-            lobby.Failed += SetStatus;
+            lobby.Failed += OnLobbyFailed;
 
             string[] args = System.Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length; i++)
@@ -105,15 +129,17 @@ namespace BustWars.Game.Network
             if (lobby == null) return;
             lobby.LobbyReady -= OnLobbyReady;
             lobby.JoinHost -= JoinSteam;
-            lobby.Failed -= SetStatus;
+            lobby.Failed -= OnLobbyFailed;
         }
 
         private void OnClientState(ClientConnectionStateArgs args)
         {
             bool connected = args.ConnectionState == LocalConnectionState.Started;
             _panel.SetActive(!connected);
+            if (args.ConnectionState == LocalConnectionState.Started) _connecting = false;
             if (args.ConnectionState == LocalConnectionState.Stopped)
             {
+                EndConnecting();
                 SetStatus("net.disconnected");
                 lobby.Leave();
                 _inviteButton.SetActive(false);
@@ -132,6 +158,13 @@ namespace BustWars.Game.Network
         }
 
         private void SetStatus(string key) => _status.text = Localizer.Get(key);
+
+        // Shown at the top right: the menu panel is hidden while a game runs.
+        private void OnLobbyFailed(string key)
+        {
+            _steamLabel.text = Localizer.Get(key);
+            if (!network.ClientManager.Started) SetStatus(key);
+        }
 
         private void BuildUi()
         {
@@ -154,6 +187,7 @@ namespace BustWars.Game.Network
                 Localizer.Get("net.join"));
             join.onClick.AddListener(() => Join(_address.text));
 
+            _panelControls = new Selectable[] { host, _address, join };
             _status = UiFactory.Text(_panel.transform, "Status", center, new Vector2(0f, -100f), new Vector2(480f, 30f), 20);
             _status.text = string.Empty;
 

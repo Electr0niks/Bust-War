@@ -6,13 +6,12 @@ namespace BustWars.Game.Network
 {
     /// <summary>
     /// M2 step 4: private Steam lobby (GDD: invite friends, no public matchmaking). The host creates a
-    /// friends-only lobby and stores its SteamID in it; friends join from the invite or the Steam friends list
+    /// friends-only lobby (network.maxPlayers, 3v3 at most) and stores its SteamID in it; friends join from the invite or the Steam friends list
     /// ("Join game"), read the host's SteamID and connect through the Steam relay (FishySteamworks).
     /// </summary>
     public sealed class SteamLobby : MonoBehaviour
     {
         private const string HostKey = "bw_host";
-        [SerializeField] private int maxPlayers = 4; // 2v2 standard (GDD)
 
         private CallResult<LobbyCreated_t> _created;
         private Callback<GameLobbyJoinRequested_t> _joinRequested;
@@ -48,6 +47,7 @@ namespace BustWars.Game.Network
         {
             if (!SteamSession.Ready) { Failed?.Invoke("net.steamUnavailable"); return; }
             _hosting = true;
+            int maxPlayers = BustWars.Game.Config.BalanceLoader.Current?.network.maxPlayers ?? 6;
             _created.Set(SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, maxPlayers));
         }
 
@@ -60,7 +60,7 @@ namespace BustWars.Game.Network
         public void Leave()
         {
             if (!HasLobby) return;
-            SteamMatchmaking.LeaveLobby(_lobby);
+            if (SteamSession.Ready) SteamMatchmaking.LeaveLobby(_lobby); // after quitting, Steam drops it itself
             _lobby = CSteamID.Nil;
             _hosting = false;
         }
@@ -84,10 +84,22 @@ namespace BustWars.Game.Network
 
         private void OnLobbyEntered(LobbyEnter_t entered)
         {
+            if (_hosting) { _lobby = new CSteamID(entered.m_ulSteamIDLobby); return; } // the host enters its own lobby too
+            // Full, closed or forbidden lobby: say so instead of connecting to nobody.
+            if (entered.m_EChatRoomEnterResponse != (uint)EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess)
+            {
+                Failed?.Invoke("net.lobbyFailed");
+                return;
+            }
             _lobby = new CSteamID(entered.m_ulSteamIDLobby);
-            if (_hosting) return; // the host enters its own lobby too
             string host = SteamMatchmaking.GetLobbyData(_lobby, HostKey);
             if (string.IsNullOrEmpty(host)) host = SteamMatchmaking.GetLobbyOwner(_lobby).m_SteamID.ToString();
+            if (!ulong.TryParse(host, out ulong id) || id == 0)
+            {
+                Leave();
+                Failed?.Invoke("net.lobbyFailed");
+                return;
+            }
             JoinHost?.Invoke(host);
         }
     }

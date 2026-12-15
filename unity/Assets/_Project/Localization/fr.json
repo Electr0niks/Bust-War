@@ -504,6 +504,14 @@
     {
       "key": "net.joiningFriend",
       "text": "Connexion à la partie de ton ami…"
+    },
+    {
+      "key": "net.leaveFirst",
+      "text": "Quitte la partie en cours pour rejoindre ton ami"
+    },
+    {
+      "key": "throw.blocked",
+      "text": "Trop près d'un mur pour lancer"
     }
   ]
 }

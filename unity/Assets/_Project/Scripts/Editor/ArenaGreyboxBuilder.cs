@@ -52,9 +52,17 @@ namespace BustWars.Editor
 
             // M2: players join over the network and appear on the blue then the orange spawn, facing the center.
             var catalog = PlayerRigBuilder.CreateServices();
-            Transform blueSpawn = PlayerRigBuilder.CreateSpawnPoint("SpawnPoint_Blue", new Vector3(-50f, 0f, -9f), 90f);
-            Transform orangeSpawn = PlayerRigBuilder.CreateSpawnPoint("SpawnPoint_Orange", new Vector3(50f, 0f, -9f), -90f);
-            PlayerRigBuilder.CreateNetworking(catalog, new[] { blueSpawn, orangeSpawn });
+            // Three spawn points per base (3v3), 2.5 m apart around the marker, taken blue, orange, blue...
+            // so no two players ever appear inside each other.
+            var spawns = new Transform[6];
+            for (int i = 0; i < 3; i++)
+            {
+                float dz = (i - 1) * 2.5f;
+                spawns[i * 2] = PlayerRigBuilder.CreateSpawnPoint($"SpawnPoint_Blue_{i + 1}", new Vector3(-50f, 0f, -9f + dz), 90f);
+                spawns[i * 2 + 1] = PlayerRigBuilder.CreateSpawnPoint($"SpawnPoint_Orange_{i + 1}", new Vector3(50f, 0f, -9f + dz), -90f);
+            }
+            // Order: blue 1, orange 1, blue 2, orange 2... with the middle points first.
+            PlayerRigBuilder.CreateNetworking(catalog, new[] { spawns[2], spawns[3], spawns[0], spawns[1], spawns[4], spawns[5] });
 
             // M1 props: both busts on their pedestals (the orange one is the target), a dummy, item piles.
             Material marble = GetMaterial("Greybox_Marble", new Color(0.93f, 0.92f, 0.88f));

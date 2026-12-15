@@ -9,7 +9,7 @@ namespace BustWars.Game.Network
     /// steam_appid.txt next to the project or the executable). If Steam is not running, the game still works
     /// on the local network: Steam features are simply unavailable (no error, it is a normal situation).
     /// </summary>
-    [DefaultExecutionOrder(-980)]
+    [DefaultExecutionOrder(-980)] // OnApplicationQuit still closes the network itself before shutting Steam down
     [NoAutoStaticsCleanup] // Ready is reset by ResetStatics below.
     public sealed class SteamSession : MonoBehaviour
     {
@@ -46,6 +46,15 @@ namespace BustWars.Game.Network
         private void OnApplicationQuit()
         {
             if (!Ready) return;
+            // Close the network and the Steam transport first: their sockets call Steam while closing.
+            if (FishNet.Managing.NetworkManager.Instances.Count > 0)
+            {
+                var nm = FishNet.Managing.NetworkManager.Instances[0];
+                if (nm.ClientManager.Started) nm.ClientManager.StopConnection();
+                if (nm.ServerManager.Started) nm.ServerManager.StopConnection(true);
+            }
+            foreach (var transport in FindObjectsByType<FishySteamworks.FishySteamworks>()) transport.Shutdown();
+            foreach (var lobby in FindObjectsByType<SteamLobby>()) lobby.Leave();
             SteamAPI.Shutdown();
             Ready = false;
         }

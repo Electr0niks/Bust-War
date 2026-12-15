@@ -504,6 +504,14 @@
     {
       "key": "net.joiningFriend",
       "text": "Joining your friend's game…"
+    },
+    {
+      "key": "net.leaveFirst",
+      "text": "Leave the current game to join your friend"
+    },
+    {
+      "key": "throw.blocked",
+      "text": "Too close to a wall to throw"
     }
   ]
 }

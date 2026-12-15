@@ -26,6 +26,7 @@ namespace BustWars.Game.Bust
 
         private WorldItem _lastItem;
         private float _lastItemTime;
+        private bool _fallShown;
 
         private BalanceConfig _balance;
         private BustTilt _tilt;
@@ -129,7 +130,11 @@ namespace BustWars.Game.Bust
             else RaiseReset();
         }
 
-        public void RaiseReset() => WasReset?.Invoke();
+        public void RaiseReset()
+        {
+            _fallShown = false;
+            WasReset?.Invoke();
+        }
 
         private void FixedUpdate()
         {
@@ -163,9 +168,14 @@ namespace BustWars.Game.Bust
             else PlayFallFeedback();
         }
 
-        /// <summary>Crash, jingle, dust, a heavy hit-stop and the Fallen event (victory banner), on every machine.</summary>
+        /// <summary>
+        /// Crash, jingle, dust, a heavy hit-stop and the Fallen event (victory banner), on every machine.
+        /// Once per fall: online it can come both from the announcement and from the synced state.
+        /// </summary>
         public void PlayFallFeedback()
         {
+            if (_fallShown) return;
+            _fallShown = true;
             SfxPlayer.PlayAt(Sfx.Crash, transform.position);
             SfxPlayer.Play2D(Sfx.Jingle, 0.8f);
             ImpactFx.Emit(Fx.Dust, transform.position + Vector3.up, 30, new Color(0.9f, 0.88f, 0.82f, 0.7f));

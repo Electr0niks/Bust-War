@@ -23,6 +23,17 @@ namespace BustWars.Core.Config
         public ArenaConfig arena = new ArenaConfig();
         public ItemsConfig items = new ItemsConfig();
         public ThrowingConfig throwing = new ThrowingConfig();
+        public NetworkConfig network = new NetworkConfig();
+    }
+
+    /// <summary>Online play (M2): lobby size, simulation rate and what the host accepts from clients.</summary>
+    [Serializable]
+    public class NetworkConfig
+    {
+        public int maxPlayers;          // Steam lobby size: 3v3 at most (GDD formats 1v1, 2v2, 3v3)
+        public int tickRate;            // network ticks per second; movement is simulated on ticks online
+        public float maxActionReachM;   // a throw or punch must start this close to the player's feet on the host
+        public float cooldownToleranceSec; // network jitter allowed on the hand cooldown checked by the host
     }
 
     /// <summary>Physical objects in the world (M1 steps 4 and 5).</summary>

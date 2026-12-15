@@ -103,10 +103,12 @@ namespace BustWars.Editor
             var transportManager = netGo.AddComponent<FishNet.Managing.Transporting.TransportManager>();
             transportManager.Transport = multipass;
             var manager = netGo.AddComponent<NetworkManager>();
-            // 60 ticks per second: movement runs on ticks online, 30 would feel coarse for a shooter.
+            // network.tickRate (60): movement runs on ticks online, 30 would feel coarse for a shooter.
             var time = netGo.AddComponent<FishNet.Managing.Timing.TimeManager>();
             var timeSo = new SerializedObject(time);
-            timeSo.FindProperty("_tickRate").intValue = 60;
+            var balance = JsonUtility.FromJson<BustWars.Core.Config.BalanceConfig>(
+                AssetDatabase.LoadAssetAtPath<TextAsset>(GreyboxKit.BalancePath).text);
+            timeSo.FindProperty("_tickRate").intValue = balance.network.tickRate;
             timeSo.ApplyModifiedPropertiesWithoutUndo();
             // FishNet keeps every NetworkObject prefab of the project in this generated list.
             var prefabs = AssetDatabase.LoadAssetAtPath<FishNet.Managing.Object.PrefabObjects>("Assets/DefaultPrefabObjects.asset");
@@ -243,7 +245,7 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(sounds, "cameraFeel", feel);
 
             // Saved as someone else's player; the local one is switched on at runtime.
-            Behaviour[] localOnly = { input, motor, look, fade, respawn, launchFx, holder, thrower, hand, pusher, sounds };
+            Behaviour[] localOnly = { input, motor, look, fade, respawn, launchFx, holder, thrower, hand, sounds };
             foreach (Behaviour b in localOnly) b.enabled = false;
             rig.SetActive(false);
             var toggle = player.AddComponent<PlayerRigToggle>();

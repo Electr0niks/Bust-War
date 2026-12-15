@@ -84,7 +84,7 @@ M2, étape 4 faite : **Steam**.
 - Steamworks.NET 2025.165.0 (paquet git figé) ; FishySteamworks 4.1.1 intégré en source dans
   `Assets/ThirdParty/FishySteamworks` (licence BSD, le paquet git de cette version ne contient pas le code).
 - `Network/SteamSession` : démarre Steam (App ID 480 via `steam_appid.txt`) ; sans Steam, le jeu reste en réseau local.
-- `Network/SteamLobby` : lobby « amis seulement » de 4, bouton « Inviter des amis » (overlay Steam), rejoindre depuis
+- `Network/SteamLobby` : lobby « amis seulement » de 6 (3v3, `network.maxPlayers`), bouton « Inviter des amis » (overlay Steam), rejoindre depuis
   l'invitation ou la liste d'amis (`+connect_lobby`), connexion à l'hôte par son SteamID via le relais Steam.
 - Le NetworkManager utilise `Multipass` (Tugboat + FishySteamworks) : l'hôte écoute en local et sur Steam.
 - Vérifié : Steam démarre (éditeur et version Windows), lobby créé, bouton d'invitation affiché, client local qui
@@ -92,16 +92,32 @@ M2, étape 4 faite : **Steam**.
   sur un 2e PC ; Steam refuse de se connecter à soi-même).
 - Pour tester une version Windows hors Steam en développement : copier `unity/steam_appid.txt` à côté de l'exe.
 
+### Revue de code du M2 (15/12/2026) : 10 points, tous corrigés
+- Jonction Steam : réponse du lobby vérifiée (plein, fermé, refusé) et hôte inconnu refusé, avec un message.
+- Lobby créé seulement si le serveur Steam a démarré ; invitation acceptée en pleine partie refusée avec un message.
+- Boutons Héberger et Rejoindre désactivés pendant une connexion (plus d'erreurs au double clic).
+- Arrêt propre : réseau, transport Steam et lobby fermés avant l'arrêt de Steam (plus d'erreur en quittant).
+- 3 points d'apparition par base, à 2,5 m d'écart, pris dans l'ordre bleu, orange, bleu…
+- Poussée du buste calculée par l'hôte à partir du déplacement qu'il simule déjà : plus de message réseau, rien à tricher.
+- L'hôte vérifie le délai du coup de poing ; un lancer refusé par l'hôte est signalé au joueur (« Trop près d'un mur »)
+  et l'objet quitte la main tout de suite chez le client (pas de double lancer).
+- Un joueur qui arrive après la chute d'un buste voit quand même la victoire.
+- Nouvelle section `network` de `balance.json` : joueurs max, fréquence réseau, portée des actions, tolérance du délai.
+- Vérifié : hôte avec Steam, client à 100 ms (marche, chute, réapparition), poussée chez l'hôte, scène hors réseau ;
+  console à 0 erreur et 0 avertissement, y compris en quittant. Non vérifié : jonction Steam d'un PC à l'autre.
+
 ## Prochaine tâche
 
 **Validation du M2** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
 bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session
-dans `docs/PLAYTESTS.md`. Puis revue de code de fin de jalon et passage au M3 (combat et économie).
+dans `docs/PLAYTESTS.md`. La revue de code de fin de jalon est faite ; ensuite, passage au M3 (combat et économie).
 Installer le SDK .NET 8 pour relancer `dotnet test` en local.
 À confirmer en test : les 3 corrections d'équilibrage de la v1.6 (section 17 du GDD).
 En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTORM.md`).
 
 ## Décisions récentes
+
+- 15/12/2026 : lobby à 6 joueurs (3v3 possible) ; la poussée du buste est calculée par l'hôte, sans message du client.
 
 - 14/12/2026 : M1 validé (« c'est pas mal »). M2 avec FishNet + FishySteamworks ; tests d'abord en local (pas de 2e PC ni 2e compte Steam pour l'instant).
 - 14/12/2026 : M2 par étapes : joueurs pilotés par leur propriétaire d'abord, puis objets et buste arbitrés par l'hôte, puis prédiction, puis Steam.

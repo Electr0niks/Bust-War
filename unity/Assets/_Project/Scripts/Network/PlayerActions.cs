@@ -17,9 +17,12 @@ namespace BustWars.Game.Network
         private PlayerInventoryHolder _holder;
         private ItemThrower _thrower;
         private HandAttack _hand;
+        private Core.Config.BalanceConfig _balance;
+        private float _punchReadyAt;
 
         private void Awake()
         {
+            _balance = Config.BalanceLoader.Current;
             _holder = GetComponent<PlayerInventoryHolder>();
             _thrower = GetComponent<ItemThrower>();
             _hand = GetComponent<HandAttack>();
@@ -51,11 +54,6 @@ namespace BustWars.Game.Network
 
         public void RequestPunch(Vector3 eye, Vector3 dir, Vector3 velocity) => PunchRpc(eye, dir, velocity);
 
-        public void RequestPushBust(BustController bust, float deltaSec)
-        {
-            if (bust.TryGetComponent(out NetworkObject nob)) PushBustRpc(nob, deltaSec);
-        }
-
         // ---- Run on the host ----
 
         [ServerRpc]
@@ -76,26 +74,27 @@ namespace BustWars.Game.Network
         private void ThrowRpc(int selected, Vector3 eye, Vector3 dir, Vector3 velocity, float charge)
         {
             // The eyes must be where the player is: a client cannot throw from across the map.
-            if ((eye - transform.position).sqrMagnitude > 9f) return;
-            _thrower.AuthorityThrow(selected, eye, dir, velocity, charge);
+            if (!InReach(eye, Net_.maxActionReachM)) return;
+            if (!_thrower.AuthorityThrow(selected, eye, dir, velocity, charge))
+                _holder.OnRefused("throw.blocked"); // sent to the owner by OnDeniedOnServer
             SendInventory(-1);
         }
 
         [ServerRpc]
         private void PunchRpc(Vector3 eye, Vector3 dir, Vector3 velocity)
         {
-            if ((eye - transform.position).sqrMagnitude > 9f) return;
+            if (!InReach(eye, Net_.maxActionReachM)) return;
+            // The host checks the hand's cooldown too (with a little network jitter allowed).
+            float now = Time.time;
+            if (now < _punchReadyAt - Net_.cooldownToleranceSec) return;
+            _punchReadyAt = now + _balance.weapons.hand.cooldownSec;
             bool hit = _hand.AuthorityPunch(eye, dir, velocity, out Vector3 point);
             PunchFeedbackRpc(hit, point);
         }
 
-        [ServerRpc]
-        private void PushBustRpc(NetworkObject bust, float deltaSec)
-        {
-            if (bust == null || !bust.TryGetComponent(out BustController controller)) return;
-            if ((bust.transform.position - transform.position).sqrMagnitude > 25f) return; // must be touching it
-            controller.Push(Mathf.Min(deltaSec, 0.1f));
-        }
+        private bool InReach(Vector3 point, float reachM) => (point - transform.position).sqrMagnitude <= reachM * reachM;
+
+        private Core.Config.NetworkConfig Net_ => _balance.network;
 
         private void SendInventory(int filledSlot)
         {

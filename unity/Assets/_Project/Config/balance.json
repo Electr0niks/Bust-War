@@ -221,5 +221,11 @@
     "maxSpeed": 22,
     "chargeSec": 0.8,
     "spinDegPerSec": 240
+  },
+  "network": {
+    "maxPlayers": 6,
+    "tickRate": 60,
+    "maxActionReachM": 3,
+    "cooldownToleranceSec": 0.05
   }
 }

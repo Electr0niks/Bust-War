@@ -111,8 +111,15 @@ namespace BustWars.Game.Inventory
                 return;
             }
             int selected = holder.Inventory.SelectedIndex;
-            if (Net.IsOnline) _actions.RequestThrow(selected, eye, dir, motor.Velocity, charge);
-            else AuthorityThrow(selected, eye, dir, motor.Velocity, charge);
+            if (Net.HasAuthority) AuthorityThrow(selected, eye, dir, motor.Velocity, charge); // offline or host
+            else
+            {
+                // Client: the object leaves the hand at once (a second click cannot throw it twice); the
+                // host's inventory snapshot puts it back if the throw is refused.
+                if (holder.TakeSelectedThrowable() == null) return;
+                holder.OnContentsChanged(-1);
+                _actions.RequestThrow(selected, eye, dir, motor.Velocity, charge);
+            }
             ThrewFrame = Time.frameCount;
             SfxPlayer.Play2D(Sfx.Whoosh, 0.35f + 0.65f * charge);
         }

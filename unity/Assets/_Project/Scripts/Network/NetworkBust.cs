@@ -26,7 +26,22 @@ namespace BustWars.Game.Network
         public override void OnStartClient()
         {
             base.OnStartClient();
-            if (!IsServerInitialized) GetComponent<Rigidbody>().isKinematic = true; // the host moves it
+            if (IsServerInitialized) return;
+            GetComponent<Rigidbody>().isKinematic = true; // the host moves it
+            // A player joining after the fall still gets the "Victoire !" banner (announcements are not replayed).
+            if (_fallen.Value) _bust.PlayFallFeedback();
+            _fallen.OnChange += OnFallenChanged;
+        }
+
+        public override void OnStopClient()
+        {
+            base.OnStopClient();
+            _fallen.OnChange -= OnFallenChanged;
+        }
+
+        private void OnFallenChanged(bool previous, bool next, bool asServer)
+        {
+            if (!asServer && next) _bust.PlayFallFeedback();
         }
 
         /// <summary>Host: latest state of the rules.</summary>

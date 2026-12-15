@@ -154,6 +154,7 @@ namespace BustWars.Game.Combat
             // Pushed into the void by the last enemy who hit this player a moment ago (GDD section 11.2).
             bool recent = _lastEnemyHitBy != null && Time.time - _lastEnemyHitAt <= _balance.match.voidCreditSec;
             Match.MatchStats.FellIntoVoid(this, recent ? _lastEnemyHitBy : null);
+            Match.MatchMoments.AuthorityReport(MomentKind.VoidFall, recent ? _lastEnemyHitBy : null, this);
             _lastEnemyHitBy = null;
             _health.FallIntoVoid();
             AuthorityDie(DeathCause.Void);

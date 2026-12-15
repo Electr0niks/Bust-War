@@ -928,6 +928,50 @@
     {
       "key": "lobby.why.NotReady",
       "text": "Waiting for players who are not ready yet…"
+    },
+    {
+      "key": "marker.bustFell.Blue",
+      "text": "The blue bust falls!"
+    },
+    {
+      "key": "marker.bustFell.Orange",
+      "text": "The orange bust falls!"
+    },
+    {
+      "key": "marker.netSaved.Blue",
+      "text": "The net saves the blue bust"
+    },
+    {
+      "key": "marker.netSaved.Orange",
+      "text": "The net saves the orange bust"
+    },
+    {
+      "key": "marker.alarm.Blue",
+      "text": "The blue bust screams for help"
+    },
+    {
+      "key": "marker.alarm.Orange",
+      "text": "The orange bust screams for help"
+    },
+    {
+      "key": "marker.sentToVoid",
+      "text": "Opponent sent into the void"
+    },
+    {
+      "key": "marker.fellIntoVoid",
+      "text": "Fell into the void"
+    },
+    {
+      "key": "marker.swap",
+      "text": "Swap ball hit"
+    },
+    {
+      "key": "marker.magnetGold",
+      "text": "The magnet steals gold"
+    },
+    {
+      "key": "marker.format",
+      "text": "Format"
     }
   ]
 }

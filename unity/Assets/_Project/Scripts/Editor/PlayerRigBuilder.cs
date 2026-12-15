@@ -42,6 +42,7 @@ namespace BustWars.Editor
             services.AddComponent<HitStop>();
             services.AddComponent<SteamSession>(); // M2: Steam if it runs, local network otherwise
             services.AddComponent<BustWars.Game.Settings.SettingsApplier>(); // M6: volume, screen, graphics quality
+            services.AddComponent<SteamTimelineMarkers>(); // M6: markers in Steam's game recording
             return ItemPrefabBuilder.BuildAll();
         }
 

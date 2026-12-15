@@ -186,12 +186,25 @@ namespace BustWars.Game.Bust
             if (result == BustHitResult.Ignored) return result;
             Match.MatchStats.BustHit(this, by, before, _tilt.Angle, result == BustHitResult.Fallen);
             if (result == BustHitResult.SafetyNetTriggered) ConsumeSafetyNet();
+            ReportMoment(result, before, by);
 
             Publish();
             if (Net.IsOnline && _net != null) _net.AnnounceHit(result, point);
             else PlayHitFeedback(result, point);
             if (result == BustHitResult.Fallen) Fall();
             return result;
+        }
+
+        // Steam timeline markers (GDD section 11.2): the fall, a save by the net, the alarm angle crossed.
+        private void ReportMoment(BustHitResult result, float before, Combat.PlayerVitals by)
+        {
+            if (result == BustHitResult.Fallen) Match.MatchMoments.AuthorityReport(MomentKind.BustFell, by, null, Team);
+            else if (result == BustHitResult.SafetyNetTriggered) Match.MatchMoments.AuthorityReport(MomentKind.SafetyNetSaved, by, null, Team);
+            else
+            {
+                float alarm = TimelineMarkers.AlarmAngleDeg(_balance.bust);
+                if (before < alarm && _tilt.Angle >= alarm) Match.MatchMoments.AuthorityReport(MomentKind.BustAlarm, by, null, Team);
+            }
         }
 
         /// <summary>Bonk, marble chips and a small shake, on every machine.</summary>

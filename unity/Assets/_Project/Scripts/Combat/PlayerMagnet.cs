@@ -25,6 +25,8 @@ namespace BustWars.Game.Combat
         private float _shownUntil = -1f;
         private Transform[] _sparks;
         private AudioSource _hum;
+        private bool _wasActive;
+        private bool _pulledGold; // gold pulled during this activation (Steam marker "magnet stole gold")
 
         public bool IsActive => Time.time < _activeUntil;
 
@@ -57,7 +59,11 @@ namespace BustWars.Game.Combat
         private void FixedUpdate()
         {
             if (_vitals != null && _vitals.IsDead) _activeUntil = -1f; // knocked out: the magnet is lost
-            if (!IsActive || !Net.HasAuthority) return;
+            if (!Net.HasAuthority) return;
+            if (_wasActive && !IsActive && _pulledGold)
+                Match.MatchMoments.AuthorityReport(Core.Match.MomentKind.MagnetGold, _vitals);
+            if (!IsActive) { _wasActive = false; _pulledGold = false; return; }
+            _wasActive = true;
             MagnetConfig m = _balance.rareItems.magnet;
             Vector3 center = transform.position + Vector3.up * 1f;
             float r2 = m.radiusM * m.radiusM;
@@ -71,6 +77,7 @@ namespace BustWars.Game.Combat
                 Vector3 to = center - item.transform.position;
                 if (to.sqrMagnitude > r2 || to.sqrMagnitude < 0.25f) continue;
                 body.linearVelocity = Vector3.MoveTowards(body.linearVelocity, to.normalized * m.pullSpeed, step);
+                if (item.ItemId == Core.Inventory.ItemIds.Gold) _pulledGold = true;
                 body.WakeUp();
             }
         }

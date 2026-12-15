@@ -928,6 +928,50 @@
     {
       "key": "lobby.why.NotReady",
       "text": "En attente des joueurs pas encore prêts…"
+    },
+    {
+      "key": "marker.bustFell.Blue",
+      "text": "Le buste bleu tombe !"
+    },
+    {
+      "key": "marker.bustFell.Orange",
+      "text": "Le buste orange tombe !"
+    },
+    {
+      "key": "marker.netSaved.Blue",
+      "text": "Le filet sauve le buste bleu"
+    },
+    {
+      "key": "marker.netSaved.Orange",
+      "text": "Le filet sauve le buste orange"
+    },
+    {
+      "key": "marker.alarm.Blue",
+      "text": "Le buste bleu crie à l'aide"
+    },
+    {
+      "key": "marker.alarm.Orange",
+      "text": "Le buste orange crie à l'aide"
+    },
+    {
+      "key": "marker.sentToVoid",
+      "text": "Adversaire envoyé dans le vide"
+    },
+    {
+      "key": "marker.fellIntoVoid",
+      "text": "Chute dans le vide"
+    },
+    {
+      "key": "marker.swap",
+      "text": "Boule d'échange réussie"
+    },
+    {
+      "key": "marker.magnetGold",
+      "text": "L'aimant vole de l'or"
+    },
+    {
+      "key": "marker.format",
+      "text": "Format"
     }
   ]
 }

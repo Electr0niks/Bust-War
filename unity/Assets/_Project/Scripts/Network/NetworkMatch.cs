@@ -27,6 +27,17 @@ namespace BustWars.Game.Network
             _result.Value = isOver ? (int)winner : -1;
         }
 
+        /// <summary>Host: a moment for the Steam timeline; each client checks whether it involves its own player.</summary>
+        public void AnnounceMoment(MomentKind kind, int actorOwner, int targetOwner, Team team) =>
+            MomentRpc((byte)kind, actorOwner, targetOwner, (byte)team);
+
+        [ObserversRpc]
+        private void MomentRpc(byte kind, int actorOwner, int targetOwner, byte team)
+        {
+            int me = ClientManager.Connection != null ? ClientManager.Connection.ClientId : -2;
+            MatchMoments.Deliver((MomentKind)kind, actorOwner >= 0 && actorOwner == me, targetOwner >= 0 && targetOwner == me, (Team)team);
+        }
+
         public override void OnStartServer()
         {
             base.OnStartServer();

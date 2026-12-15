@@ -71,6 +71,7 @@ namespace BustWars.Game.Combat
             b.GetComponent<PlayerMotor>().Teleport(pa, rb);
             Physics.SyncTransforms();
             RareItemFx.Announce(gameObject, RareFx.Swap, pa, pb);
+            Match.MatchMoments.AuthorityReport(Core.Match.MomentKind.Swap, a, b);
             Net.Despawn(gameObject);
         }
 

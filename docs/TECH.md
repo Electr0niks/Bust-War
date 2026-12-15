@@ -48,6 +48,7 @@ Points d'attention relevés dans la documentation :
 SDK Steamworks 1.65, qui contient l'API Timeline (les marqueurs de l'enregistrement de jeu, GDD section 11.2).
 Je n'ai pas trouvé de note de version qui confirme noir sur blanc que Steamworks.NET expose déjà cette API :
 à vérifier dans le paquet au moment de l'installer (chercher `SteamTimeline`).
+**Vérifié au M6** : la version installée (2025.165.0) expose bien `SteamTimeline` (marqueurs, mode de jeu, phases).
 
 ## Assets gratuits
 

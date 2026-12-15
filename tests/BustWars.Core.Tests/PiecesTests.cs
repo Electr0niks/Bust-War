@@ -137,7 +137,7 @@ public class DefenseTests
     [Fact]
     public void A_team_door_is_as_high_as_a_stone_wall_and_a_trampoline_is_a_small_step()
     {
-        Assert.Equal(_cfg.building.stoneWallHeightM, Pieces.Size(_cfg, StructureKind.TeamDoor).HeightM, 3);
+        Assert.Equal(_cfg.building.stoneWallHeightM, Pieces.Size(_cfg, StructureKind.TeamDoor).HeightM, 0.001f);
         Assert.True(Pieces.Size(_cfg, StructureKind.Trampoline).HeightM <= _cfg.movement.stepHeightM);
         Assert.True(Pieces.Size(_cfg, StructureKind.SlipperyFloor).HeightM <= _cfg.movement.stepHeightM);
     }

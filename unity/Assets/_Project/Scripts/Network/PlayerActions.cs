@@ -3,6 +3,7 @@ using BustWars.Game.Combat;
 using BustWars.Game.Inventory;
 using FishNet.Connection;
 using FishNet.Object;
+using FishNet.Object.Synchronizing;
 using UnityEngine;
 
 namespace BustWars.Game.Network
@@ -16,28 +17,79 @@ namespace BustWars.Game.Network
     {
         private PlayerInventoryHolder _holder;
         private ItemThrower _thrower;
-        private HandAttack _hand;
+        private MeleeAttack _melee;
+        private BowAttack _bow;
+        private HeldItemView _heldView;
         private Core.Config.BalanceConfig _balance;
-        private float _punchReadyAt;
+        private float _meleeReadyAt;
+        private float _bowReadyAt;
+        private readonly SyncVar<string> _held = new SyncVar<string>(string.Empty);
+
+        /// <summary>What this player holds, as the host sees it (shown in the hands of other players).</summary>
+        public string HeldItem => _held.Value;
 
         private void Awake()
         {
             _balance = Config.BalanceLoader.Current;
             _holder = GetComponent<PlayerInventoryHolder>();
             _thrower = GetComponent<ItemThrower>();
-            _hand = GetComponent<HandAttack>();
+            _melee = GetComponent<MeleeAttack>();
+            _bow = GetComponent<BowAttack>();
+            _heldView = GetComponent<HeldItemView>();
         }
 
         public override void OnStartServer()
         {
             base.OnStartServer();
             _holder.Denied += OnDeniedOnServer;
+            _holder.Changed += PublishHeld;
+            PublishHeld();
         }
 
         public override void OnStopServer()
         {
             base.OnStopServer();
             _holder.Denied -= OnDeniedOnServer;
+            _holder.Changed -= PublishHeld;
+        }
+
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            // The owner tells the host which slot is in hand, so everyone sees the right object.
+            if (IsOwner) _holder.Changed += SendSelection;
+        }
+
+        public override void OnStopClient()
+        {
+            base.OnStopClient();
+            _holder.Changed -= SendSelection;
+        }
+
+        private int _sentSelection = -1;
+
+        private void SendSelection()
+        {
+            int slot = _holder.Inventory.SelectedIndex;
+            if (slot == _sentSelection || IsServerInitialized) return; // the host's own player is already there
+            _sentSelection = slot;
+            SelectRpc(slot);
+        }
+
+        [ServerRpc]
+        private void SelectRpc(int slot)
+        {
+            if (slot < 0 || slot >= _holder.Inventory.SlotCount) return;
+            _holder.Inventory.Select(slot);
+            PublishHeld();
+        }
+
+        // Host: the synced "in hand" value follows the host's copy of the inventory.
+        private void PublishHeld()
+        {
+            if (!IsServerInitialized) return;
+            string id = _holder.Inventory.Selected.ItemId ?? string.Empty;
+            if (_held.Value != id) _held.Value = id;
         }
 
         // ---- Requests from the local player ----
@@ -52,7 +104,11 @@ namespace BustWars.Game.Network
         public void RequestThrow(int selected, Vector3 eye, Vector3 dir, Vector3 velocity, float charge) =>
             ThrowRpc(selected, eye, dir, velocity, charge);
 
-        public void RequestPunch(Vector3 eye, Vector3 dir, Vector3 velocity) => PunchRpc(eye, dir, velocity);
+        public void RequestWindup(float windupSec) => WindupRpc(windupSec);
+
+        public void RequestMelee(int slot, Vector3 eye, Vector3 dir, Vector3 velocity) => MeleeRpc(slot, eye, dir, velocity);
+
+        public void RequestShoot(int slot, Vector3 eye, Vector3 dir, float charge) => ShootRpc(slot, eye, dir, charge);
 
         // ---- Run on the host ----
 
@@ -81,15 +137,30 @@ namespace BustWars.Game.Network
         }
 
         [ServerRpc]
-        private void PunchRpc(Vector3 eye, Vector3 dir, Vector3 velocity)
+        private void WindupRpc(float windupSec) => WindupObserversRpc(Mathf.Clamp(windupSec, 0f, 1f));
+
+        [ServerRpc]
+        private void MeleeRpc(int slot, Vector3 eye, Vector3 dir, Vector3 velocity)
+        {
+            if (!InReach(eye, Net_.maxActionReachM) || slot < 0 || slot >= _holder.Inventory.SlotCount) return;
+            // The host checks the weapon's cooldown too (with a little network jitter allowed).
+            float now = Time.time;
+            if (now < _meleeReadyAt - Net_.cooldownToleranceSec) return;
+            _meleeReadyAt = now + Core.Combat.WeaponRules.Melee(_balance, _holder.Inventory[slot].ItemId).cooldownSec;
+            bool hit = _melee.AuthorityMelee(slot, eye, dir, velocity, out Vector3 point, out string itemId);
+            MeleeFeedbackRpc(itemId ?? string.Empty, hit, point);
+            MeleeSwingRpc();
+        }
+
+        [ServerRpc]
+        private void ShootRpc(int slot, Vector3 eye, Vector3 dir, float charge)
         {
             if (!InReach(eye, Net_.maxActionReachM)) return;
-            // The host checks the hand's cooldown too (with a little network jitter allowed).
             float now = Time.time;
-            if (now < _punchReadyAt - Net_.cooldownToleranceSec) return;
-            _punchReadyAt = now + _balance.weapons.hand.cooldownSec;
-            bool hit = _hand.AuthorityPunch(eye, dir, velocity, out Vector3 point);
-            PunchFeedbackRpc(hit, point);
+            if (now < _bowReadyAt - Net_.cooldownToleranceSec) return;
+            _bowReadyAt = now + _balance.weapons.bow.cooldownSec;
+            if (_bow.AuthorityShoot(slot, eye, dir, charge)) ShotObserversRpc(charge);
+            SendInventory(-1);
         }
 
         private bool InReach(Vector3 point, float reachM) => (point - transform.position).sqrMagnitude <= reachM * reachM;
@@ -137,6 +208,23 @@ namespace BustWars.Game.Network
         }
 
         [ObserversRpc]
-        private void PunchFeedbackRpc(bool hit, Vector3 point) => _hand.PlayFeedback(hit, point, IsOwner);
+        private void MeleeFeedbackRpc(string itemId, bool hit, Vector3 point) =>
+            _melee.PlayFeedback(string.IsNullOrEmpty(itemId) ? null : itemId, hit, point, IsOwner);
+
+        // The owner already raised its weapon and shot locally (instant feedback); the others see it here.
+        [ObserversRpc]
+        private void WindupObserversRpc(float windupSec)
+        {
+            if (!IsOwner && _heldView != null) _heldView.PlayWindup(windupSec);
+        }
+
+        [ObserversRpc]
+        private void ShotObserversRpc(float charge)
+        {
+            if (!IsOwner) _bow.PlayShotFeedback(charge, false);
+        }
+
+        [ObserversRpc(ExcludeOwner = true)]
+        private void MeleeSwingRpc() { if (_heldView != null) _heldView.PlaySwing(); }
     }
 }

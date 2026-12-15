@@ -14,6 +14,13 @@ namespace BustWars.Editor
         public static readonly Color CrateColor = new Color(0.72f, 0.52f, 0.3f);
         public static readonly Color PlankColor = new Color(0.86f, 0.72f, 0.48f);
         public static readonly Color BrickColor = new Color(0.72f, 0.33f, 0.24f);
+        public static readonly Color PickaxeColor = new Color(0.55f, 0.58f, 0.62f);
+        public static readonly Color BatColor = new Color(0.8f, 0.6f, 0.35f);
+        public static readonly Color MalletColor = new Color(0.55f, 0.35f, 0.2f);
+        public static readonly Color BowColor = new Color(0.45f, 0.3f, 0.18f);
+        public static readonly Color ArrowColor = new Color(0.9f, 0.9f, 0.85f);
+
+        public const string ArrowProjectilePath = PrefabDir + "/Arrow_Projectile.prefab";
 
         public static ItemCatalog BuildAll()
         {
@@ -23,6 +30,13 @@ namespace BustWars.Editor
             WorldItem crate = BuildPrefab(ItemIds.Crate, new Vector3(0.8f, 0.8f, 0.8f), GreyboxKit.GetMaterial("Item_Crate", CrateColor));
             WorldItem plank = BuildPrefab(ItemIds.Plank, new Vector3(0.4f, 0.1f, 2f), GreyboxKit.GetMaterial("Item_Plank", PlankColor));
             WorldItem brick = BuildPrefab(ItemIds.Brick, new Vector3(0.4f, 0.2f, 0.25f), GreyboxKit.GetMaterial("Item_Brick", BrickColor));
+            // M3: weapons and arrows lie on the ground as simple shapes (a dead player drops them).
+            WorldItem pickaxe = BuildPrefab(ItemIds.Pickaxe, new Vector3(0.5f, 0.12f, 0.9f), GreyboxKit.GetMaterial("Item_Pickaxe", PickaxeColor));
+            WorldItem bat = BuildPrefab(ItemIds.Bat, new Vector3(0.14f, 0.14f, 1f), GreyboxKit.GetMaterial("Item_Bat", BatColor));
+            WorldItem mallet = BuildPrefab(ItemIds.Mallet, new Vector3(0.5f, 0.5f, 1.2f), GreyboxKit.GetMaterial("Item_Mallet", MalletColor));
+            WorldItem bow = BuildPrefab(ItemIds.Bow, new Vector3(0.12f, 0.12f, 1.1f), GreyboxKit.GetMaterial("Item_Bow", BowColor));
+            WorldItem arrows = BuildPrefab(ItemIds.Arrow, new Vector3(0.2f, 0.12f, 0.8f), GreyboxKit.GetMaterial("Item_Arrow", ArrowColor));
+            BuildArrowProjectile();
 
             var catalog = AssetDatabase.LoadAssetAtPath<ItemCatalog>(CatalogPath);
             if (catalog == null)
@@ -35,10 +49,44 @@ namespace BustWars.Editor
                 new ItemCatalog.Entry { itemId = ItemIds.Crate, prefab = crate, iconColor = CrateColor },
                 new ItemCatalog.Entry { itemId = ItemIds.Plank, prefab = plank, iconColor = PlankColor },
                 new ItemCatalog.Entry { itemId = ItemIds.Brick, prefab = brick, iconColor = BrickColor },
+                new ItemCatalog.Entry { itemId = ItemIds.Pickaxe, prefab = pickaxe, iconColor = PickaxeColor },
+                new ItemCatalog.Entry { itemId = ItemIds.Bat, prefab = bat, iconColor = BatColor },
+                new ItemCatalog.Entry { itemId = ItemIds.Mallet, prefab = mallet, iconColor = MalletColor },
+                new ItemCatalog.Entry { itemId = ItemIds.Bow, prefab = bow, iconColor = BowColor },
+                new ItemCatalog.Entry { itemId = ItemIds.Arrow, prefab = arrows, iconColor = ArrowColor },
             });
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
             return catalog;
+        }
+
+        // The flying arrow: a thin shaft with a light head, moved by the host (M3 step 2).
+        private static void BuildArrowProjectile()
+        {
+            var root = new GameObject("Arrow_Projectile");
+            var body = root.AddComponent<Rigidbody>();
+            body.mass = 0.1f;
+            var box = root.AddComponent<BoxCollider>();
+            box.size = new Vector3(0.06f, 0.06f, 0.8f);
+            var shaft = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.DestroyImmediate(shaft.GetComponent<BoxCollider>());
+            shaft.name = "Shaft";
+            shaft.transform.SetParent(root.transform, false);
+            shaft.transform.localScale = new Vector3(0.03f, 0.03f, 0.8f);
+            shaft.GetComponent<Renderer>().sharedMaterial = GreyboxKit.GetMaterial("Item_Arrow", ArrowColor);
+            var tip = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.DestroyImmediate(tip.GetComponent<BoxCollider>());
+            tip.name = "Tip";
+            tip.transform.SetParent(root.transform, false);
+            tip.transform.localPosition = new Vector3(0f, 0f, 0.4f);
+            tip.transform.localScale = new Vector3(0.07f, 0.07f, 0.1f);
+            tip.GetComponent<Renderer>().sharedMaterial = GreyboxKit.GetMaterial("Item_Pickaxe", PickaxeColor);
+            root.AddComponent<BustWars.Game.Combat.Arrow>();
+            GreyboxKit.AddHostDrivenNetworking(root);
+            root.AddComponent<BustWars.Game.Network.NetworkArrow>();
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, ArrowProjectilePath);
+            Object.DestroyImmediate(root);
+            GreyboxKit.ReserializePrefab(prefab);
         }
 
         private static WorldItem BuildPrefab(string itemId, Vector3 size, Material mat)

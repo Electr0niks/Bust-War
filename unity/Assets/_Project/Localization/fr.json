@@ -463,7 +463,7 @@
     },
     {
       "key": "debug.help",
-      "text": "F5 : 50 caisses  F6 : reset du buste  F1 : masquer"
+      "text": "F5 : 50 caisses  F6 : reset du buste  F7 : armes  F1 : masquer"
     },
     {
       "key": "net.host",
@@ -524,6 +524,10 @@
     {
       "key": "death.fell",
       "text": "Tombé dans le vide !"
+    },
+    {
+      "key": "bow.noArrows",
+      "text": "Plus de flèches"
     }
   ]
 }

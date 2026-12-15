@@ -54,28 +54,36 @@
       "knockbackM": 2,
       "cooldownSec": 0.4,
       "structureDamage": 1,
-      "price": 0
+      "price": 0,
+      "windupSec": 0.0,
+      "rangeM": 2.2
     },
     "pickaxe": {
       "damage": 10,
       "knockbackM": 2,
       "cooldownSec": 0.8,
       "structureDamage": 15,
-      "price": 12
+      "price": 12,
+      "windupSec": 0.12,
+      "rangeM": 2.4
     },
     "bat": {
       "damage": 20,
       "knockbackM": 6,
       "cooldownSec": 0.6,
       "structureDamage": 3,
-      "price": 10
+      "price": 10,
+      "windupSec": 0.15,
+      "rangeM": 2.6
     },
     "mallet": {
       "damage": 40,
       "knockbackM": 12,
       "cooldownSec": 1.5,
       "structureDamage": 10,
-      "price": 25
+      "price": 25,
+      "windupSec": 0.35,
+      "rangeM": 2.8
     },
     "bow": {
       "damageMin": 15,
@@ -83,7 +91,11 @@
       "chargeSec": 1,
       "knockbackM": 2,
       "structureDamage": 2,
-      "price": 15
+      "price": 15,
+      "arrowSpeedMin": 22,
+      "arrowSpeedMax": 48,
+      "arrowLifeSec": 6,
+      "cooldownSec": 0.35
     },
     "brick": {
       "damage": 10,
@@ -163,7 +175,6 @@
     "momentumMaxBonus": 0.5,
     "momentumFullSpeed": 9,
     "ragdollMinHitSpeed": 14,
-    "handRangeM": 2.2,
     "handRadiusM": 0.3,
     "handObjectSpeedPerM": 2.5,
     "knockbackAngleDeg": 30,

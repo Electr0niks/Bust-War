@@ -24,6 +24,12 @@ namespace BustWars.Game.Audio
         HitPlayer,    // a hit lands on another player (heard by everyone)
         KnockOut,     // a player dies from hits
         Revive,       // back in the game after the respawn delay
+        PickaxeHit,   // metallic clink
+        BatHit,       // wooden tock
+        MalletHit,    // big heavy bong
+        BowDraw,      // creak when drawing
+        BowShot,      // twang
+        ArrowThunk,   // arrow lands in wood or stone
     }
 
     /// <summary>Builds the clips of <see cref="Sfx"/>. Keep one instance and destroy it with its owner.</summary>
@@ -69,6 +75,12 @@ namespace BustWars.Game.Audio
                 case Sfx.HitPlayer: return Tone("HitPlayer", 0.11f, 520f, 180f, 0.7f, 0.85f);
                 case Sfx.KnockOut: return Wobble("KnockOut", 0.6f, 500f, 160f, 0.4f);
                 case Sfx.Revive: return Arpeggio("Revive", new[] { 392f, 523f, 659f }, 0.09f);
+                case Sfx.PickaxeHit: return Tone("PickaxeHit", 0.14f, 1800f, 1500f, 0.35f, 0.55f);
+                case Sfx.BatHit: return Tone("BatHit", 0.12f, 520f, 300f, 0.45f, 0.85f);
+                case Sfx.MalletHit: return Tone("MalletHit", 0.45f, 180f, 70f, 0.4f, 1f);
+                case Sfx.BowDraw: return Noise("BowDraw", 0.35f, 0.7f, 0.25f, attack: 0.8f);
+                case Sfx.BowShot: return Tone("BowShot", 0.2f, 140f, 110f, 0.1f, 0.7f);
+                case Sfx.ArrowThunk: return Tone("ArrowThunk", 0.1f, 300f, 160f, 0.6f, 0.6f);
                 default: return Tone(s.ToString(), 0.1f, 440f, 440f, 0f, 0.3f);
             }
         }

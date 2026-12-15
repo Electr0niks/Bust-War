@@ -13,7 +13,7 @@ namespace BustWars.Game.DebugTools
     /// <summary>
     /// M1 step 10: measures for the acceptance criteria. Frame rate, bust angle, a timer from the first
     /// bust hit to its fall (criterion 2: 1 to 2 minutes), physics objects and how many sleep (criterion 3).
-    /// F1 hides it, F5 drops 50 crates, F6 stands the bust back up. Text refreshes 4 times a second.
+    /// F1 hides it, F5 drops 50 crates, F6 stands the bust back up, F7 gives every player the weapons. Text refreshes 4 times a second.
     /// </summary>
     public sealed class DebugOverlay : MonoBehaviour
     {
@@ -74,6 +74,7 @@ namespace BustWars.Game.DebugTools
                 // Cheats for measuring: never in a release build.
                 if (kb.f5Key.wasPressedThisFrame) DropCrates(50);
                 if (kb.f6Key.wasPressedThisFrame && bust != null) bust.ResetBust();
+                if (kb.f7Key.wasPressedThisFrame) GiveWeaponKit();
 #endif
             }
 
@@ -105,6 +106,21 @@ namespace BustWars.Game.DebugTools
             _sb.AppendLine(Localizer.Table?.Format("debug.objects", items.Count, asleep));
             _sb.Append(Localizer.Get("debug.help"));
             _text.text = _sb.ToString();
+        }
+
+        // Until the shop (M3 step 3): every player gets one of each weapon and 20 arrows.
+        private void GiveWeaponKit()
+        {
+            if (!Net.HasAuthority) return; // the host changes everyone's inventory
+            foreach (var h in FindObjectsByType<PlayerInventoryHolder>())
+            {
+                if (h.Inventory == null) continue;
+                foreach (string id in new[] { ItemIds.Bat, ItemIds.Mallet, ItemIds.Pickaxe, ItemIds.Bow })
+                    if (h.Inventory.CountOf(id) == 0) h.Inventory.Add(id, 1);
+                h.Inventory.Add(ItemIds.Arrow, 20);
+                h.OnContentsChanged(-1);
+                if (Net.IsOnline && h.TryGetComponent(out PlayerActions actions)) actions.SendInventoryToOwner();
+            }
         }
 
         private void DropCrates(int count)

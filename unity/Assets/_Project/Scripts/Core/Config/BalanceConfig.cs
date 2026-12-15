@@ -144,6 +144,8 @@ namespace BustWars.Core.Config
         public float damage;
         public float knockbackM;
         public float cooldownSec;
+        public float windupSec;      // visible preparation before the hit lands (readable, never blocks moving)
+        public float rangeM;         // reach from the eyes
         public float structureDamage;
         public int price;
     }
@@ -157,6 +159,10 @@ namespace BustWars.Core.Config
         public float knockbackM;
         public float structureDamage;
         public int price;
+        public float arrowSpeedMin;  // m/s, quick shot
+        public float arrowSpeedMax;  // m/s, full charge
+        public float arrowLifeSec;   // a stuck or lost arrow disappears after this long
+        public float cooldownSec;    // between two shots
     }
 
     [Serializable]
@@ -267,7 +273,6 @@ namespace BustWars.Core.Config
         public float momentumMaxBonus;    // extra melee knockback at full momentum (0.5 = +50 %)
         public float momentumFullSpeed;   // attacker speed (m/s) that gives the full bonus
         public float ragdollMinHitSpeed;  // a thrown object at least this fast (m/s) knocks a body into ragdoll
-        public float handRangeM;          // bare hand reach from the eyes
         public float handRadiusM;         // thickness of the punch (forgiving, never random)
         public float handObjectSpeedPerM; // speed given to a loose object per meter of knockback
         public float knockbackAngleDeg;   // take-off angle of a knocked player (the distance is the weapon's knockbackM)

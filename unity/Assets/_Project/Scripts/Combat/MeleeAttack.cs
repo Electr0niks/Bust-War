@@ -1,0 +1,191 @@
+using BustWars.Core.Bust;
+using BustWars.Core.Combat;
+using BustWars.Core.Config;
+using BustWars.Core.Inventory;
+using BustWars.Game.Audio;
+using BustWars.Game.Bust;
+using BustWars.Game.Config;
+using BustWars.Game.Feel;
+using BustWars.Game.Inventory;
+using BustWars.Game.Network;
+using BustWars.Game.Player;
+using UnityEngine;
+
+namespace BustWars.Game.Combat
+{
+    /// <summary>
+    /// M3 step 2: left click hits with what is in hand: bare hand, pickaxe, bat or mallet (GDD section 6).
+    /// Each weapon has a short visible preparation (windupSec, seen by everyone) before the hit lands, then
+    /// its cooldown. The hit itself is resolved where the rules run (offline or on the host): players,
+    /// training dummies, busts (only heavy hits really move them) and loose objects.
+    /// Thrown objects and the bow have their own scripts.
+    /// </summary>
+    public sealed class MeleeAttack : MonoBehaviour
+    {
+        [SerializeField] private PlayerInputReader input;
+        [SerializeField] private PlayerMotor motor;
+        [SerializeField] private ItemThrower thrower;
+        [SerializeField] private PlayerInventoryHolder holder;
+        [SerializeField] private HeldItemView held;
+        [SerializeField] private Transform view;
+
+        private readonly RaycastHit[] _hits = new RaycastHit[8];
+        private BalanceConfig _balance;
+        private CharacterController _body;
+        private PlayerActions _actions; // online only: the requests sent to the host
+        private PlayerVitals _vitals;
+        private float _readyAt;
+        private float _windupLeft = -1f; // >= 0 while the weapon is raised
+        private int _windupSlot;
+
+        private void Awake()
+        {
+            _balance = BalanceLoader.Current;
+            if (_balance == null) { enabled = false; return; }
+            _body = GetComponent<CharacterController>();
+            _actions = GetComponent<PlayerActions>();
+            _vitals = GetComponent<PlayerVitals>();
+        }
+
+        private void OnDisable() => _windupLeft = -1f;
+
+        private bool Dead => _vitals != null && _vitals.IsDead;
+
+        private void Update()
+        {
+            if (_windupLeft >= 0f)
+            {
+                _windupLeft -= Time.deltaTime;
+                if (Dead) _windupLeft = -1f;
+                else if (_windupLeft < 0f) Strike();
+                return;
+            }
+
+            // One click, one action: a click that just threw the last object never hits too.
+            string item = holder.Inventory.Selected.ItemId;
+            if (!input.AttackPressed || thrower.HasThrowableSelected || item == ItemIds.Bow
+                || thrower.ThrewFrame == Time.frameCount || motor.Model.Launched || Dead) return;
+            if (Time.time < _readyAt) return;
+
+            MeleeWeaponConfig weapon = WeaponRules.Melee(_balance, item);
+            _readyAt = Time.time + weapon.cooldownSec;
+            _windupSlot = holder.Inventory.SelectedIndex;
+            if (weapon.windupSec <= 0f)
+            {
+                Strike();
+                return;
+            }
+            _windupLeft = weapon.windupSec;
+            if (held != null) held.PlayWindup(weapon.windupSec);
+            if (Net.IsOnline) _actions.RequestWindup(weapon.windupSec); // the others see the weapon go up
+        }
+
+        // The preparation is over: the hit lands where the player looks now (aiming during the windup counts).
+        private void Strike()
+        {
+            _windupLeft = -1f;
+            if (held != null) held.PlaySwing();
+            if (Net.IsOnline)
+            {
+                _actions.RequestMelee(_windupSlot, view.position, view.forward, motor.Velocity);
+                return;
+            }
+            bool hit = AuthorityMelee(_windupSlot, view.position, view.forward, motor.Velocity, out Vector3 point, out string itemId);
+            PlayFeedback(itemId, hit, point, true);
+        }
+
+        /// <summary>
+        /// Rules of a melee hit (offline or on the host), with the weapon in the given slot: the closest thing
+        /// in reach takes the weapon's damage and knockback (HitResolver: head zone, momentum).
+        /// Returns whether something was hit, where, and with what.
+        /// </summary>
+        public bool AuthorityMelee(int slot, Vector3 eye, Vector3 dir, Vector3 attackerVelocity, out Vector3 point, out string itemId)
+        {
+            var inv = holder.Inventory;
+            itemId = slot >= 0 && slot < inv.SlotCount ? inv[slot].ItemId : null;
+            if (!WeaponRules.IsMelee(itemId)) itemId = null; // anything else in hand punches
+            MeleeWeaponConfig weapon = WeaponRules.Melee(_balance, itemId);
+            point = eye + dir * weapon.rangeM;
+            if (Dead) return false;
+            if (_vitals != null) _vitals.AuthorityNotifyAction(); // hitting ends the spawn invulnerability
+
+            dir = dir.normalized;
+            int n = Physics.SphereCastNonAlloc(eye, _balance.combat.handRadiusM, dir, _hits, weapon.rangeM, ~0, QueryTriggerInteraction.Ignore);
+            int best = -1;
+            for (int i = 0; i < n; i++)
+            {
+                if (_hits[i].collider == _body || _hits[i].distance <= 0f) continue;
+                if (best < 0 || _hits[i].distance < _hits[best].distance) best = i;
+            }
+            if (best < 0) return false;
+
+            RaycastHit hit = _hits[best];
+            point = hit.point;
+            Vector3 v = attackerVelocity;
+            var target = hit.collider.GetComponentInParent<PlayerVitals>();
+            HitZone zone = target != null ? ZoneOf(target, hit.point) : HitZone.Body;
+            HitOutcome outcome = HitResolver.Melee(_balance, weapon, zone, new Vector2(v.x, v.z).magnitude, v.y);
+            Vector3 push = Vector3.ProjectOnPlane(dir, Vector3.up).normalized;
+
+            if (target != null)
+                target.AuthorityHit(outcome.Damage, push, outcome.KnockbackM, _vitals, hit.point);
+            else if (hit.collider.GetComponentInParent<TrainingDummy>() is TrainingDummy dummy)
+                dummy.Push(push, outcome.KnockbackM);
+            else if (hit.collider.GetComponentInParent<BustController>() is BustController bust)
+            {
+                Bounds b = hit.collider.bounds;
+                if (WeaponRules.BustHit(itemId, hit.point.y >= b.center.y, out BustHitKind kind))
+                    bust.ApplyHit(kind, push, hit.point);
+            }
+            else if (hit.rigidbody != null && !hit.rigidbody.isKinematic)
+                hit.rigidbody.AddForce((push + Vector3.up * 0.3f) * (outcome.KnockbackM * _balance.combat.handObjectSpeedPerM),
+                    ForceMode.VelocityChange);
+            return true;
+        }
+
+        // Head: the top of the body (GDD: a sphere glued to the silhouette), lower when crouched.
+        private HitZone ZoneOf(PlayerVitals target, Vector3 point)
+        {
+            var cc = target.GetComponent<CharacterController>();
+            float top = target.transform.position.y + (cc != null ? cc.height : 1.8f);
+            return point.y >= top - _balance.combat.headHeightM ? HitZone.Head : HitZone.Body;
+        }
+
+        /// <summary>
+        /// Hit feedback on every machine: each weapon has its own impact sound and flash, a swing otherwise;
+        /// the attacker feels heavy hits more.
+        /// </summary>
+        public void PlayFeedback(string itemId, bool hit, Vector3 point, bool isAttacker)
+        {
+            if (!hit)
+            {
+                if (isAttacker) SfxPlayer.Play2D(Sfx.Swing, itemId == ItemIds.Mallet ? 0.8f : 0.5f);
+                return;
+            }
+            switch (itemId)
+            {
+                case ItemIds.Mallet:
+                    SfxPlayer.PlayAt(Sfx.MalletHit, point);
+                    ImpactFx.Emit(Fx.Dust, point, 10, new Color(0.9f, 0.88f, 0.8f, 0.8f));
+                    ImpactFx.Emit(Fx.Flash, point, 1, new Color(1f, 0.9f, 0.6f, 1f));
+                    if (isAttacker) GameFeel.Heavy();
+                    break;
+                case ItemIds.Bat:
+                    SfxPlayer.PlayAt(Sfx.BatHit, point);
+                    ImpactFx.Emit(Fx.Flash, point, 1, new Color(1f, 0.95f, 0.7f, 0.9f));
+                    if (isAttacker) GameFeel.Light();
+                    break;
+                case ItemIds.Pickaxe:
+                    SfxPlayer.PlayAt(Sfx.PickaxeHit, point);
+                    ImpactFx.Emit(Fx.Chips, point, 6, new Color(0.6f, 0.6f, 0.62f));
+                    if (isAttacker) GameFeel.Light();
+                    break;
+                default:
+                    SfxPlayer.PlayAt(Sfx.Paf, point);
+                    ImpactFx.Emit(Fx.Flash, point, 1, new Color(1f, 0.95f, 0.7f, 0.9f));
+                    if (isAttacker) GameFeel.Light();
+                    break;
+            }
+        }
+    }
+}

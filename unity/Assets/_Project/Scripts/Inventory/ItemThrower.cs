@@ -36,7 +36,7 @@ namespace BustWars.Game.Inventory
         /// <summary>0..1 while the charge button is held, 0 otherwise.</summary>
         public float Charge01 => _charging ? ThrowRules.ChargeFraction(_cfg, _heldSec) : 0f;
 
-        /// <summary>Frame of the last throw: the same click must not also punch (HandAttack).</summary>
+        /// <summary>Frame of the last throw: the same click must not also hit (MeleeAttack).</summary>
         public int ThrewFrame { get; private set; } = -1;
 
         /// <summary>True when the selected slot holds something to throw (the bare hand is used otherwise).</summary>

@@ -463,7 +463,7 @@
     },
     {
       "key": "debug.help",
-      "text": "F5: 50 crates  F6: reset bust  F1: hide"
+      "text": "F5: 50 crates  F6: reset bust  F7: weapons  F1: hide"
     },
     {
       "key": "net.host",
@@ -524,6 +524,10 @@
     {
       "key": "death.fell",
       "text": "Fell into the void!"
+    },
+    {
+      "key": "bow.noArrows",
+      "text": "Out of arrows"
     }
   ]
 }

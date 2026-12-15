@@ -88,14 +88,14 @@ namespace BustWars.Game.Combat
             if (piece != null)
             {
                 // Each piece once per roll: 10 resistance, enough for a plank (section 7).
-                if (_hitPieces.Add(piece)) piece.AuthorityHit(Core.Building.DamageSource.BowlingBall, point);
+                if (_hitPieces.Add(piece)) piece.AuthorityHit(Core.Building.DamageSource.BowlingBall, point, _item.Thrower);
                 return;
             }
             var bust = collision.collider.GetComponentInParent<BustController>();
             if (bust != null && !_bustHit)
             {
                 _bustHit = true;
-                bust.ApplyHit(BustHitKind.BowlingBall, dir, point);
+                bust.ApplyHit(BustHitKind.BowlingBall, dir, point, _item.Thrower);
                 RareItemFx.Announce(gameObject, RareFx.Strike, point, point);
             }
         }

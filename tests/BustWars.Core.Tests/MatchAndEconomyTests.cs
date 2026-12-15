@@ -63,6 +63,18 @@ public class MatchAndEconomyTests
     }
 
     [Fact]
+    public void Rematch_restarts_the_preparation()
+    {
+        var clock = new MatchClock(_cfg);
+        clock.Tick(700f);
+        clock.EndWithFallOf(Team.Blue);
+        clock.Restart();
+        Assert.False(clock.IsOver);
+        Assert.Equal(MatchPhase.Preparation, clock.Phase);
+        Assert.True(clock.EndWithFallOf(Team.Orange)); // a new match can end again
+    }
+
+    [Fact]
     public void Clients_follow_the_host_clock()
     {
         var clock = new MatchClock(_cfg);

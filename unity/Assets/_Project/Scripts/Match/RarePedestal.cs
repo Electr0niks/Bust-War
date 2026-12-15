@@ -53,6 +53,13 @@ namespace BustWars.Game.Match
             if (id != null) SpawnNow(id);
         }
 
+        /// <summary>Rules, rematch: the countdown starts over (the item on the pedestal is cleared with the others).</summary>
+        public void AuthorityReset()
+        {
+            _spawner = new RareItemSpawner(_balance, new System.Random());
+            _current = null;
+        }
+
         /// <summary>Rules: puts this item on the pedestal now (also the F8 debug key).</summary>
         public void SpawnNow(string itemId)
         {

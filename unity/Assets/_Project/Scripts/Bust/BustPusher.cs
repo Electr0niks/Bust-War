@@ -34,7 +34,7 @@ namespace BustWars.Game.Bust
             float now = Time.time;
             float dt = _lastContact < 0f ? 0f : Mathf.Min(now - _lastContact, MaxStepSec);
             _lastContact = now;
-            if (dt > 0f) bust.Push(dt);
+            if (dt > 0f) bust.Push(dt, GetComponent<Combat.PlayerVitals>());
         }
     }
 }

@@ -430,7 +430,8 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
 {
   "player": { "maxHp": 100, "regenDelaySec": 5, "regenPerSec": 5, "respawnSec": 5, "respawnInvulnSec": 2, "ragdollSec": 1.5, "friendlyDamage": false,
               "inventorySlots": 5, "maxStack": 99 },
-  "match": { "prepSec": 120, "tensionAtSec": 900, "suddenDeathAtSec": 1500, "startPlanksPerPlayer": 4, "startGoldPerPlayer": 10, "endTitlesCount": 4 },
+  "match": { "prepSec": 120, "tensionAtSec": 900, "suddenDeathAtSec": 1500, "startPlanksPerPlayer": 4, "startGoldPerPlayer": 10, "voidCreditSec": 6,
+             "endTitlesCount": 4 },
   "bust": { "fallAngleDeg": 35, "recoverDelaySec": 20, "recoverDegPerSec": 1, "pushBackDegPerSec": 3,
             "malletTopDeg": 7, "malletBaseDeg": 4, "bombDeg": 12, "bombRangeM": 2, "lightHitDeg": 2, "handHitDeg": 0,
             "reinforcedFactor": 0.7, "wedgeFactor": 0.5, "suddenDeathFactor": 2, "safetyNetResetDeg": 20 },

@@ -16,6 +16,7 @@
     "suddenDeathAtSec": 1500,
     "startPlanksPerPlayer": 4,
     "startGoldPerPlayer": 10,
+    "voidCreditSec": 6,
     "endTitlesCount": 4
   },
   "bust": {

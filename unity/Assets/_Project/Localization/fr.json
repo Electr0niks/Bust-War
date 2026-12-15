@@ -676,6 +676,30 @@
     {
       "key": "match.phase.suddenDeath",
       "text": "Mort subite !"
+    },
+    {
+      "key": "results.titleLine",
+      "text": "{0} : {1}"
+    },
+    {
+      "key": "results.waitHost",
+      "text": "En attente de l'hôte…"
+    },
+    {
+      "key": "team.Blue",
+      "text": "bleue"
+    },
+    {
+      "key": "team.Orange",
+      "text": "orange"
+    },
+    {
+      "key": "player.numbered",
+      "text": "Joueur {0}"
+    },
+    {
+      "key": "results.replay",
+      "text": "Ralenti"
     }
   ]
 }

@@ -155,9 +155,9 @@ namespace BustWars.Editor
             hud.AddComponent<GoldView>();
             hud.AddComponent<BuildHintView>();
             hud.AddComponent<ShopView>();
-            var messages = hud.AddComponent<MessageView>();
+            hud.AddComponent<MessageView>();
             hud.AddComponent<MatchClockView>();
-            if (enemyBust != null) GreyboxKit.SetRef(messages, "enemyBust", enemyBust);
+            hud.AddComponent<ResultsView>();
             if (enemyBust != null)
             {
                 var gauge = hud.AddComponent<TiltGaugeView>();

@@ -118,7 +118,7 @@ namespace BustWars.Game.Combat
                 var piece = col.GetComponentInParent<Building.Structure>();
                 if (piece != null)
                 {
-                    if (seenPieces.Add(piece)) piece.AuthorityHit(Core.Building.DamageSource.Bomb, col.ClosestPoint(c));
+                    if (seenPieces.Add(piece)) piece.AuthorityHit(Core.Building.DamageSource.Bomb, col.ClosestPoint(c), thrower);
                     continue;
                 }
                 Rigidbody body = col.attachedRigidbody;
@@ -133,7 +133,7 @@ namespace BustWars.Game.Combat
                 if ((closest - c).magnitude > _balance.bust.bombRangeM) continue;
                 toBust.y = 0f;
                 bust.AuthorityRefreshSafetyNet(); // a net this bomb just broke does not save the bust
-                bust.ApplyHit(BustHitKind.Bomb, toBust.sqrMagnitude > 1e-4f ? toBust : Vector3.forward, closest);
+                bust.ApplyHit(BustHitKind.Bomb, toBust.sqrMagnitude > 1e-4f ? toBust : Vector3.forward, closest, thrower);
             }
             RareItemFx.Announce(gameObject, RareFx.Explosion, c, c);
             if (_net != null && _net.IsSpawned) _net.SetLit(false); // pooled: comes back unlit

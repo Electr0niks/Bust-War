@@ -1,0 +1,178 @@
+using System.Collections.Generic;
+using BustWars.Core.Match;
+using BustWars.Game.Audio;
+using BustWars.Game.Combat;
+using BustWars.Game.Match;
+using BustWars.Game.Network;
+using BustWars.Game.Player;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace BustWars.Game.UI
+{
+    /// <summary>
+    /// M5: the end of the match (GDD section 3). Controls stop as soon as a bust falls; after the replay,
+    /// "Victoire !" or "Défaite…", the winning team, then the titles one by one with a little jingle each
+    /// (docs/AUDIO_VFX.md). The host chooses the rematch; the others wait for it.
+    /// </summary>
+    public sealed class ResultsView : MonoBehaviour
+    {
+        [SerializeField] private float firstTitleDelaySec = 1f;
+        [SerializeField] private float titleEverySec = 0.8f;
+        [SerializeField] private Color blue = new Color(0.35f, 0.6f, 1f);
+        [SerializeField] private Color orange = new Color(1f, 0.55f, 0.2f);
+
+        [Tooltip("Black bars over the game HUD while the fall is replayed.")]
+        [SerializeField] private float barHeight = 140f;
+
+        private GameObject _panel;
+        private GameObject _replayBars;
+        private Text _headline;
+        private Text _winner;
+        private readonly List<Text> _lines = new List<Text>();
+        private Button _rematch;
+        private Text _waiting;
+        private MatchDirector _director;
+        private FallReplay _replay;
+        private List<(EndTitle title, string player)> _titles = new List<(EndTitle, string)>();
+        private float _shownAt = -1f;
+        private int _revealed;
+
+        private void Start()
+        {
+            Canvas canvas = UiFactory.CreateCanvas(transform, "ResultsCanvas", 40);
+            _panel = new GameObject("Results", typeof(RectTransform));
+            _panel.transform.SetParent(canvas.transform, false);
+            var centre = new Vector2(0.5f, 0.5f);
+            UiFactory.Image(_panel.transform, "Dim", centre, Vector2.zero, new Vector2(4000f, 3000f), new Color(0f, 0f, 0f, 0.65f));
+            _headline = UiFactory.Text(_panel.transform, "Headline", centre, new Vector2(0f, 230f), new Vector2(1000f, 120f), 96);
+            _winner = UiFactory.Text(_panel.transform, "Winner", centre, new Vector2(0f, 150f), new Vector2(1000f, 40f), 30);
+            for (int i = 0; i < 6; i++)
+            {
+                Text line = UiFactory.Text(_panel.transform, "Title_" + i, centre, new Vector2(0f, 70f - i * 46f), new Vector2(1000f, 40f), 30);
+                _lines.Add(line);
+            }
+            _rematch = UiFactory.Button(_panel.transform, "Rematch", centre, new Vector2(0f, -250f), new Vector2(320f, 56f), Localizer.Get("results.rematch"));
+            _rematch.onClick.AddListener(OnRematch);
+            _waiting = UiFactory.Text(_panel.transform, "Waiting", centre, new Vector2(0f, -250f), new Vector2(800f, 40f), 24);
+            _waiting.text = Localizer.Get("results.waitHost");
+            _panel.SetActive(false);
+
+            _replayBars = new GameObject("ReplayBars", typeof(RectTransform));
+            _replayBars.transform.SetParent(canvas.transform, false);
+            var full = (RectTransform)_replayBars.transform; // the whole screen, so the bars sit at its edges
+            full.anchorMin = Vector2.zero;
+            full.anchorMax = Vector2.one;
+            full.offsetMin = full.offsetMax = Vector2.zero;
+            UiFactory.Image(_replayBars.transform, "Top", new Vector2(0.5f, 1f), new Vector2(0f, -barHeight * 0.5f), new Vector2(4000f, barHeight), Color.black);
+            UiFactory.Image(_replayBars.transform, "Bottom", new Vector2(0.5f, 0f), new Vector2(0f, barHeight * 0.5f), new Vector2(4000f, barHeight), Color.black);
+            Text label = UiFactory.Text(_replayBars.transform, "Label", new Vector2(0.5f, 0f), new Vector2(0f, barHeight * 0.5f), new Vector2(600f, 40f), 30);
+            label.text = Localizer.Get("results.replay");
+            label.color = new Color(1f, 0.85f, 0.3f);
+            _replayBars.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (_director != null)
+            {
+                _director.Ended -= OnEnded;
+                _director.Restarted -= OnRestarted;
+            }
+            if (_replay != null) _replay.Finished -= Show;
+        }
+
+        private void Update()
+        {
+            if (_director == null)
+            {
+                _director = MatchDirector.Current;
+                if (_director == null) return;
+                _director.Ended += OnEnded;
+                _director.Restarted += OnRestarted;
+                _replay = _director.GetComponent<FallReplay>();
+                if (_replay != null) _replay.Finished += Show;
+                if (_director.Clock.IsOver) OnEnded(_director.Clock.Winner); // joined a finished match
+            }
+            bool replaying = _replay != null && _replay.Playing;
+            if (_replayBars.activeSelf != replaying) _replayBars.SetActive(replaying);
+            if (_shownAt < 0f) return;
+            KeepCursorFree();
+            // The titles appear one by one.
+            if (_titles.Count == 0) _titles = _director.Results(); // a client may get them a moment later
+            float since = Time.unscaledTime - _shownAt - firstTitleDelaySec;
+            int due = since < 0f ? 0 : Mathf.Min(_titles.Count, 1 + Mathf.FloorToInt(since / titleEverySec));
+            while (_revealed < due && _revealed < _lines.Count)
+            {
+                var (title, player) = _titles[_revealed];
+                _lines[_revealed].text = Localizer.Table != null
+                    ? Localizer.Table.Format("results.titleLine", Localizer.Get("title." + title), player)
+                    : title + " " + player;
+                _lines[_revealed].rectTransform.localScale = Vector3.one * 1.4f;
+                SfxPlayer.Play2D(_revealed % 2 == 0 ? Sfx.Revive : Sfx.Coin, 0.7f);
+                _revealed++;
+            }
+            foreach (Text line in _lines)
+            {
+                Transform t = line.rectTransform;
+                if (t.localScale.x > 1f) t.localScale = Vector3.one * Mathf.MoveTowards(t.localScale.x, 1f, Time.unscaledDeltaTime * 2f);
+            }
+        }
+
+        // A bust fell: no more control; the results come after the replay.
+        private void OnEnded(Team winner)
+        {
+            SetLocked(true);
+            if (_replay == null || _replay.Done) Show();
+        }
+
+        private void Show()
+        {
+            if (_director == null || !_director.Clock.IsOver || _shownAt >= 0f) return;
+            Team winner = _director.Clock.Winner;
+            PlayerVitals me = LocalPlayer.Root != null ? LocalPlayer.Root.GetComponent<PlayerVitals>() : null;
+            bool won = me == null || me.Team == winner;
+            _headline.text = Localizer.Get(won ? "results.victory" : "results.defeat");
+            _headline.color = winner == Team.Blue ? blue : orange;
+            _winner.text = Localizer.Table != null
+                ? Localizer.Table.Format("results.teamWins", Localizer.Get("team." + winner))
+                : winner.ToString();
+            _titles = _director.Results();
+            _revealed = 0;
+            foreach (Text line in _lines) line.text = string.Empty;
+            _rematch.gameObject.SetActive(Net.HasAuthority);
+            _waiting.gameObject.SetActive(!Net.HasAuthority);
+            _panel.SetActive(true);
+            _shownAt = Time.unscaledTime;
+            SfxPlayer.Play2D(won ? Sfx.Jingle : Sfx.KnockOut, 0.8f);
+        }
+
+        private void OnRestarted()
+        {
+            _panel.SetActive(false);
+            _shownAt = -1f;
+            _titles.Clear();
+            SetLocked(false);
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+
+        private void OnRematch()
+        {
+            SfxPlayer.Play2D(Sfx.ShopOpen, 0.6f);
+            if (_director != null) _director.AuthorityRematch();
+        }
+
+        private static void SetLocked(bool locked)
+        {
+            if (LocalPlayer.Root != null && LocalPlayer.Root.TryGetComponent(out PlayerInputReader input)) input.Locked = locked;
+        }
+
+        private static void KeepCursorFree()
+        {
+            if (Cursor.lockState == CursorLockMode.None && Cursor.visible) return;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+    }
+}

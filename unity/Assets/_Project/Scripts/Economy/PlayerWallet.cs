@@ -43,13 +43,14 @@ namespace BustWars.Game.Economy
         {
             if (!Net.HasAuthority || holder.Inventory == null) return;
             if (Net.IsOnline && (_actions == null || !_actions.IsSpawned)) return;
-            if (!_startStockGiven && Time.time >= _startStockAt) GiveStartStock();
+            if (!_startStockGiven && Time.time >= _startStockAt) AuthorityGiveStartStock();
             if (Time.time < _nextScan || (_vitals != null && _vitals.IsDead)) return;
             _nextScan = Time.time + ScanIntervalSec;
             CollectCoins();
         }
 
-        private void GiveStartStock()
+        /// <summary>Rules: the starting gold and planks (on arrival, and again at a rematch).</summary>
+        public void AuthorityGiveStartStock()
         {
             _startStockGiven = true;
             int gold = holder.Inventory.Add(ItemIds.Gold, _balance.match.startGoldPerPlayer);
@@ -71,6 +72,7 @@ namespace BustWars.Game.Economy
                 if ((coin.transform.position - body).sqrMagnitude > r * r) continue;
                 int added = holder.Inventory.Add(ItemIds.Gold, coin.Count);
                 if (added == 0) return; // no room: the coins stay for someone else
+                Match.MatchStats.GoldCollected(_vitals, added);
                 if (added < coin.Count) coin.Count -= added;
                 else if (Net.IsOnline) Net.Despawn(coin.gameObject);
                 else PickupFlight.Begin(coin, transform);

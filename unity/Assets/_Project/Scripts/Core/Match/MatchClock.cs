@@ -43,6 +43,14 @@ namespace BustWars.Core.Match
             return true;
         }
 
+        /// <summary>Rematch: back to the start of the preparation.</summary>
+        public void Restart()
+        {
+            ElapsedSec = 0f;
+            IsOver = false;
+            Winner = Team.Blue;
+        }
+
         /// <summary>Online clients follow the host's clock.</summary>
         public void Follow(float elapsedSec, bool isOver, Team winner)
         {

@@ -30,20 +30,25 @@ namespace BustWars.Game.Player
         /// </summary>
         public bool MenuOpen { get; set; }
 
-        public Vector2 Move => _move.ReadValue<Vector2>();
-        public Vector2 LookDelta => MenuOpen ? Vector2.zero : _look.ReadValue<Vector2>();
-        public bool JumpPressed => !MenuOpen && _jump.WasPressedThisFrame();
-        public bool SprintHeld => _sprint.IsPressed();
-        public bool CrouchHeld => _crouch.IsPressed();
-        public bool CrouchPressed => _crouch.WasPressedThisFrame();
-        public bool AttackPressed => !MenuOpen && _attack.WasPressedThisFrame();
-        public bool ChargeHeld => !MenuOpen && _charge.IsPressed();
-        public bool ChargeReleased => !MenuOpen && _charge.WasReleasedThisFrame();
-        public bool InteractPressed => !MenuOpen && _interact.WasPressedThisFrame();
+        /// <summary>The match is over (replay and results): no control at all.</summary>
+        public bool Locked { get; set; }
+
+        private bool Blocked => MenuOpen || Locked;
+
+        public Vector2 Move => Locked ? Vector2.zero : _move.ReadValue<Vector2>();
+        public Vector2 LookDelta => Blocked ? Vector2.zero : _look.ReadValue<Vector2>();
+        public bool JumpPressed => !Blocked && _jump.WasPressedThisFrame();
+        public bool SprintHeld => !Locked && _sprint.IsPressed();
+        public bool CrouchHeld => !Locked && _crouch.IsPressed();
+        public bool CrouchPressed => !Locked && _crouch.WasPressedThisFrame();
+        public bool AttackPressed => !Blocked && _attack.WasPressedThisFrame();
+        public bool ChargeHeld => !Blocked && _charge.IsPressed();
+        public bool ChargeReleased => !Blocked && _charge.WasReleasedThisFrame();
+        public bool InteractPressed => !Blocked && _interact.WasPressedThisFrame();
         /// <summary>The interact key even while a menu is open (it also closes the shop).</summary>
-        public bool InteractPressedInMenu => _interact.WasPressedThisFrame();
-        public bool RotatePressed => !MenuOpen && _rotate.WasPressedThisFrame();
-        public bool DropPressed => !MenuOpen && _drop.WasPressedThisFrame();
+        public bool InteractPressedInMenu => !Locked && _interact.WasPressedThisFrame();
+        public bool RotatePressed => !Blocked && _rotate.WasPressedThisFrame();
+        public bool DropPressed => !Blocked && _drop.WasPressedThisFrame();
         public bool CancelPressed => _cancel.WasPressedThisFrame();
 
         /// <summary>-1, 0 or +1 notches of the mouse wheel this frame (down = next slot).</summary>
@@ -51,7 +56,7 @@ namespace BustWars.Game.Player
         {
             get
             {
-                if (MenuOpen) return 0;
+                if (Blocked) return 0;
                 float y = _scroll.ReadValue<Vector2>().y;
                 return y > 0.01f ? -1 : y < -0.01f ? 1 : 0;
             }
@@ -62,7 +67,7 @@ namespace BustWars.Game.Player
         {
             get
             {
-                if (MenuOpen) return -1;
+                if (Blocked) return -1;
                 for (int i = 0; i < _slots.Length; i++)
                     if (_slots[i].WasPressedThisFrame()) return i;
                 return -1;

@@ -222,6 +222,7 @@ namespace BustWars.Game.Building
                 piece.AnnouncePlaced();
             }
             if (_vitals != null) _vitals.AuthorityNotifyAction(); // building ends the spawn invulnerability
+            Match.MatchStats.PiecePlaced(_vitals);
             holder.OnContentsChanged(-1);
             if (Net.IsOnline && _actions != null) _actions.SendInventoryToOwner();
             return true;

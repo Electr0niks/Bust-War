@@ -187,10 +187,11 @@ namespace BustWars.Game.Building
         // ---- Resistance (rules: offline or host) ----
 
         /// <summary>A hit on this piece. Returns true on the hit that breaks it.</summary>
-        public bool AuthorityHit(DamageSource source, Vector3 point)
+        public bool AuthorityHit(DamageSource source, Vector3 point, Combat.PlayerVitals by = null)
         {
             if (!Net.HasAuthority || _broken || _health == null) return false;
             bool broke = _health.ApplyHit(source);
+            if (broke) Match.MatchStats.PieceBroken(this, by);
             float fraction = StructureRules.Fraction(_cfg, kind, _health.Hp);
             if (_net != null && _netObject != null && _netObject.IsSpawned)
             {
@@ -223,11 +224,11 @@ namespace BustWars.Game.Building
         }
 
         /// <summary>Rules side: the piece hit by a collider, if any, takes the hit.</summary>
-        public static bool TryHit(Collider collider, DamageSource source, Vector3 point)
+        public static bool TryHit(Collider collider, DamageSource source, Vector3 point, Combat.PlayerVitals by = null)
         {
             Structure piece = collider != null ? collider.GetComponentInParent<Structure>() : null;
             if (piece == null) return false;
-            piece.AuthorityHit(source, point);
+            piece.AuthorityHit(source, point, by);
             return true;
         }
 

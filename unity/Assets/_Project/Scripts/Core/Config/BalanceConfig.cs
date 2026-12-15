@@ -92,6 +92,7 @@ namespace BustWars.Core.Config
         public float suddenDeathAtSec;
         public int startPlanksPerPlayer;
         public int startGoldPerPlayer;
+        public float voidCreditSec;     // a fall into the void counts for the last enemy who hit within this time (titles)
         public int endTitlesCount;
     }
 

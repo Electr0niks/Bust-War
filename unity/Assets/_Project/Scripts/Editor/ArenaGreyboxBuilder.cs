@@ -139,6 +139,7 @@ namespace BustWars.Editor
             director.AddComponent<FishNet.Object.NetworkObject>();
             director.AddComponent<BustWars.Game.Network.NetworkMatch>();
             director.AddComponent<BustWars.Game.Match.PhaseAmbience>();
+            director.AddComponent<BustWars.Game.Match.FallReplay>();
 
             foreach (Team team in new[] { Team.Blue, Team.Orange })
             {

@@ -31,6 +31,8 @@ namespace BustWars.Game.Combat
 
         private BalanceConfig _balance;
         private PlayerHealth _health; // the rules: offline or host only
+        private PlayerVitals _lastEnemyHitBy; // who gets the credit for a fall into the void (titles)
+        private float _lastEnemyHitAt;
         private NetworkVitals _net;
         private bool _shownDead;
         private bool _shownVisible = true;
@@ -111,10 +113,34 @@ namespace BustWars.Game.Combat
         {
             if (!Authority || _health.IsDead || _health.IsInvulnerable) return;
             bool teammate = attacker != null && attacker != this && attacker.Team == Team;
+            Match.MatchStats.PlayerHit(this, attacker);
+            if (attacker != null && attacker != this && !teammate)
+            {
+                _lastEnemyHitBy = attacker;
+                _lastEnemyHitAt = Time.time;
+            }
             float applied = _health.ApplyDamage(damage, teammate);
             motor.Knockback(pushDirection, knockbackM);
             if (applied > 0f) AnnounceHurt(applied, point);
             if (_health.IsDead) AuthorityDie(DeathCause.Damage);
+        }
+
+        /// <summary>Rules, rematch: full health, back home, empty hands then the starting stock.</summary>
+        public void AuthorityResetForMatch()
+        {
+            if (!Authority) return;
+            bool wasDead = _health.IsDead;
+            _health = new PlayerHealth(_balance);
+            _lastEnemyHitBy = null;
+            ClearInventory();
+            GoHome();
+            IsDead = false;
+            if (wasDead)
+            {
+                if (_net != null && _net.IsSpawned) _net.AnnounceRevive();
+                else PlayRevive();
+            }
+            if (TryGetComponent(out Economy.PlayerWallet wallet)) wallet.AuthorityGiveStartStock();
         }
 
         /// <summary>Hitting, throwing or placing something ends the spawn invulnerability.</summary>
@@ -127,6 +153,10 @@ namespace BustWars.Game.Combat
         private void OnFellIntoVoid()
         {
             if (!Authority || _health.IsDead) return;
+            // Pushed into the void by the last enemy who hit this player a moment ago (GDD section 11.2).
+            bool recent = _lastEnemyHitBy != null && Time.time - _lastEnemyHitAt <= _balance.match.voidCreditSec;
+            Match.MatchStats.FellIntoVoid(this, recent ? _lastEnemyHitBy : null);
+            _lastEnemyHitBy = null;
             _health.FallIntoVoid();
             AuthorityDie(DeathCause.Void);
         }

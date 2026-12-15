@@ -178,11 +178,13 @@ namespace BustWars.Game.Bust
         }
 
         /// <summary>A hit pushing the bust along a flat direction (from the attacker toward the bust). Rules only run offline or on the host.</summary>
-        public BustHitResult ApplyHit(BustHitKind kind, Vector3 direction, Vector3 point)
+        public BustHitResult ApplyHit(BustHitKind kind, Vector3 direction, Vector3 point, Combat.PlayerVitals by = null)
         {
             if (!Net.HasAuthority || _tilt.HasFallen) return BustHitResult.Ignored;
+            float before = _tilt.Angle;
             BustHitResult result = _tilt.ApplyHit(kind, new FlatVector(direction.x, direction.z));
             if (result == BustHitResult.Ignored) return result;
+            Match.MatchStats.BustHit(this, by, before, _tilt.Angle, result == BustHitResult.Fallen);
             if (result == BustHitResult.SafetyNetTriggered) ConsumeSafetyNet();
 
             Publish();
@@ -228,14 +230,16 @@ namespace BustWars.Game.Bust
             Vector3 dir = transform.position - point;
             dir.y = 0f;
             if (dir.sqrMagnitude < 1e-4f) dir = -collision.relativeVelocity;
-            ApplyHit(BustHitKind.Light, dir, point);
+            ApplyHit(BustHitKind.Light, dir, point, item.Thrower);
         }
 
         /// <summary>A player leaning on the bust straightens it (only ever reduces the tilt).</summary>
-        public void Push(float deltaSec)
+        public void Push(float deltaSec, Combat.PlayerVitals by = null)
         {
             if (!Net.HasAuthority) return;
+            float before = _tilt.Angle;
             _tilt.ApplyPush(deltaSec);
+            Match.MatchStats.BustPushed(this, by, before - _tilt.Angle);
             Publish();
         }
 
@@ -251,6 +255,14 @@ namespace BustWars.Game.Bust
         public void SetSuddenDeath(bool on)
         {
             if (_tilt != null) _tilt.SuddenDeath = on;
+        }
+
+        /// <summary>Every machine: the pedestal is whole again (rematch).</summary>
+        public void ClearCrumble()
+        {
+            if (_cracks == null) return;
+            Destroy(_cracks.gameObject);
+            _cracks = null;
         }
 
         /// <summary>Every machine: sudden death cracks the pedestal (docs/AUDIO_VFX.md), with a puff of dust.</summary>

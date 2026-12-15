@@ -52,6 +52,15 @@ namespace BustWars.Game.Economy
             else PlayBought(team, upgrade);
         }
 
+        /// <summary>Rules, rematch: no team upgrade any more (the reinforced pedestals go back to normal).</summary>
+        public void AuthorityReset()
+        {
+            _flags = 0;
+            if (blueBust != null) blueBust.SetReinforced(false);
+            if (orangeBust != null) orangeBust.SetReinforced(false);
+            if (_net != null && NetSpawned) _net.Publish(_flags, Team.Blue, TeamUpgrade.None);
+        }
+
         /// <summary>Every machine: the purchase is announced.</summary>
         public void PlayBought(Team team, TeamUpgrade upgrade) => Bought?.Invoke(team, upgrade);
     }

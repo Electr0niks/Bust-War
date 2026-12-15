@@ -676,6 +676,30 @@
     {
       "key": "match.phase.suddenDeath",
       "text": "Sudden death!"
+    },
+    {
+      "key": "results.titleLine",
+      "text": "{0}: {1}"
+    },
+    {
+      "key": "results.waitHost",
+      "text": "Waiting for the host…"
+    },
+    {
+      "key": "team.Blue",
+      "text": "Blue"
+    },
+    {
+      "key": "team.Orange",
+      "text": "Orange"
+    },
+    {
+      "key": "player.numbered",
+      "text": "Player {0}"
+    },
+    {
+      "key": "results.replay",
+      "text": "Slow motion"
     }
   ]
 }

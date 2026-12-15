@@ -69,8 +69,29 @@ M5, étape 1 faite : **les phases de la partie**.
   préparation puis acceptée, tremplin coupé puis actif, valeurs des générateurs et des objets rares par phase, coup de
   maillet à 14° en mort subite, chute en 3 coups, victoire bleue et chrono arrêté ; captures de la barrière et des
   fissures ; 0 erreur, 0 avertissement. Non vérifié : ressenti à la main, bandeaux et sons vus côté client, éclairs.
-- Pas encore fait : la musique en couches (aucune musique dans le jeu pour l'instant), le replay de la chute et
-  l'écran de résultats (étape 2). Le bandeau « Victoire ! » reste celui du M1 (affiché aussi à l'équipe perdante).
+- Pas encore fait : la musique en couches (aucune musique dans le jeu pour l'instant).
+
+M5, étape 2 faite : **la fin de partie**.
+- Statistiques comptées par l'hôte (`Match/MatchStats`) pour les 10 titres de la section 11.2 : dernier coup au buste,
+  inclinaison infligée et retirée, joueurs envoyés dans le vide (le dernier adversaire qui a frappé dans les 6 s,
+  nouvelle valeur `match.voidCreditSec`), chutes, pièces posées et adverses détruites, or ramassé, coéquipiers
+  poussés, coups donnés. Chaque source de coup (poing, armes, objets lancés, flèche, bombe, boule) dit qui l'a donné.
+- Nom des joueurs : le nom Steam, sinon « Joueur N » (synchronisé par `NetworkPlayer`).
+- Dès qu'un buste tombe : plus de contrôle. Ralenti de la chute (`Match/FallReplay`) : chaque machine enregistre la
+  position des bustes, puis rejoue la chute (0,4 s avant, 1,6 s après) en 3 s, caméra qui tourne autour, bandes
+  noires et « Ralenti ». Rien ne passe par le réseau.
+- Écran de résultats (`UI/ResultsView`) : « Victoire ! » ou « Défaite… » aux couleurs de l'équipe gagnante,
+  « L'équipe bleue gagne ! », puis les titres un par un avec un petit jingle. L'hôte a le bouton « Revanche », les
+  autres « En attente de l'hôte… ». L'ancien bandeau « Victoire ! » du M1 est retiré.
+- Revanche (même lobby, mêmes équipes) : chrono à zéro, bustes relevés, socles réparés, pièces et objets posés en
+  cours de partie retirés, achats d'équipe et objets rares remis à zéro, joueurs soignés, renvoyés chez eux avec le
+  stock de départ, statistiques effacées.
+- Vérifié en réseau (client à 100 ms) : victoire bleue, titres envoyés au client, ralenti (capture), écran de
+  résultats (capture), revanche complète puis deuxième fin de partie ; 0 erreur, 0 avertissement ; 1 test `Core`.
+  Non vérifié : l'écran vu côté client, un vrai joueur qui pousse quelqu'un dans le vide.
+- Reporté à l'étape 3 (lobby et formats) : « Revanche, équipes mélangées » et « Retour au lobby », car le jeu n'a pas
+  encore d'écran de lobby ni de choix d'équipe.
+- Petits défauts visibles pendant le ralenti : le point du viseur et le bouton « Inviter des amis » restent affichés.
 
 **M3 : combat et économie** (GDD section 13). M2 validé **provisoirement** le 15/12/2026 sur les tests en local :
 la partie à 4 sur deux PC avec deux comptes Steam reste à faire (voir « Prochaine tâche »).
@@ -217,9 +238,9 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M5, étape 2 : fin de partie** : replay au ralenti de la chute (3 s), écran de résultats avec les titres de fin de
-partie (section 11.2), choix de l'hôte (Revanche, Revanche équipes mélangées, Retour au lobby). Ensuite : étape 3
-(formats 1v1, 2v2, 3v3), étape 4 (Entraînement), étape 5 (tests et revue du M5).
+**M5, étape 3 : lobby et formats** : écran de lobby (choix des équipes, format 1v1, 2v2 ou 3v3, lancement par
+l'hôte), puis « Revanche, équipes mélangées » et « Retour au lobby ». Ensuite : étape 4 (Entraînement), étape 5
+(tests et revue du M5).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -429,3 +450,4 @@ Aucun (pas encore de code).
   journaliser des erreurs). Règles de défense validées par l'utilisateur et reportées dans le GDD v1.21.
 - M3 et M4 validés par l'utilisateur sans essai à la main ; M5 lancé.
 - M5 étape 1 : phases de la partie (préparation, milieu, tension, mort subite), fin de partie à la chute d'un buste.
+- M5 étape 2 : fin de partie (statistiques et titres, ralenti de la chute, écran de résultats, Revanche).

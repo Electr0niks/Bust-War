@@ -118,6 +118,15 @@ séparés et musique en couches.
   arc, aimant…) restent générés par le code. Vérifié : les 27 se chargent dans l'éditeur, build sans erreur ni
   avertissement, lancée en Entraînement sans exception. **Non vérifié** : l'écoute (Claude n'entend pas) ; les
   sons ont été choisis sur leur nom et leur durée.
+- b. fait : **rendu**. Shader `BustWars/Toon` (deux plages de lumière, ombres bleutées et lisibles, liseré de
+  lumière sur les arêtes, occlusion ambiante, brouillard), contours dessinés à l'écran à partir de la profondeur
+  et des normales (`BustWars/Outline`, passe plein écran sur les deux renderers URP, s'efface au loin), ciel en
+  dégradé (`BustWars/SkyGradient`), brouillard de profondeur et bloom léger réservé aux éléments lumineux.
+  `Editor/ToonRenderingSetup` (menu **Bust Wars > Apply Toon Rendering**) convertit les matériaux opaques ;
+  les transparents (aperçus, verre, barrière) restent en URP Lit. Le ciel et le brouillard suivent les phases
+  (`Match/PhaseAmbience` : ciel bleu, coucher de soleil, orage). Vérifié par captures dans l'éditeur (jour,
+  coucher, orage), 300 à 400 images/s, build sans erreur ni avertissement, lancée sans exception. **Non vérifié** :
+  le rendu en plein écran dans la build et sur un PC modeste.
 
 ### M5 (validé le 15/12/2026)
 
@@ -351,7 +360,7 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M6, étape 4b : rendu** (cel-shading, contours, ciel selon la phase), puis 4c à 4e. L'utilisateur doit écouter les nouveaux sons et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
+**M6, étape 4c : Bustus complet et légionnaires** (modèles faits dans Unity), puis 4d et 4e. L'utilisateur doit écouter les nouveaux sons et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -573,3 +582,4 @@ Aucun (pas encore de code).
 - M6 étape 2 : astuces (menu, lobby, préparation) tirées de la configuration.
 - M6 étape 3 : marqueurs Steam (6 moments, mode de jeu, une phase par partie).
 - M6 étape 4a : sons des packs Kenney (27 sons, variantes au hasard).
+- M6 étape 4b : rendu cel-shading, contours, ciel et brouillard selon la phase.

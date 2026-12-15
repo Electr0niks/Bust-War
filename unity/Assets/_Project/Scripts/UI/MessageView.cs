@@ -18,6 +18,7 @@ namespace BustWars.Game.UI
         private PlayerInventoryHolder _holder;
         private Economy.TeamEconomy _teams;
         private Match.RarePedestal _pedestal;
+        private BustController[] _busts;
 
         private void Start()
         {
@@ -35,6 +36,8 @@ namespace BustWars.Game.UI
             if (_teams != null) _teams.Bought += ShowTeamPurchase;
             _pedestal = FindAnyObjectByType<Match.RarePedestal>(FindObjectsInactive.Include);
             if (_pedestal != null) _pedestal.Spawned += ShowRareSpawn;
+            _busts = FindObjectsByType<BustController>(FindObjectsInactive.Include);
+            foreach (BustController bust in _busts) bust.Hit += ShowBustHit;
             if (enemyBust != null)
             {
                 enemyBust.Fallen += ShowVictory;
@@ -48,6 +51,9 @@ namespace BustWars.Game.UI
             if (_holder != null) _holder.Denied -= ShowToast;
             if (_teams != null) _teams.Bought -= ShowTeamPurchase;
             if (_pedestal != null) _pedestal.Spawned -= ShowRareSpawn;
+            if (_busts != null)
+                foreach (BustController bust in _busts)
+                    if (bust != null) bust.Hit -= ShowBustHit;
             if (enemyBust != null)
             {
                 enemyBust.Fallen -= ShowVictory;
@@ -82,6 +88,14 @@ namespace BustWars.Game.UI
         {
             if (Localizer.Table == null) return;
             _toast.text = Localizer.Table.Format("rare.spawned", Localizer.Get("item." + itemId));
+            _toastUntil = Time.unscaledTime + toastSec * 2f;
+        }
+
+        // A safety net saved a bust: everyone sees it (GDD section 11, a highlight).
+        private void ShowBustHit(Core.Bust.BustHitResult result, Vector3 point)
+        {
+            if (result != Core.Bust.BustHitResult.SafetyNetTriggered) return;
+            _toast.text = Localizer.Get("bust.netSaved");
             _toastUntil = Time.unscaledTime + toastSec * 2f;
         }
 

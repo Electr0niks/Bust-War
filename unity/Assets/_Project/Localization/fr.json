@@ -628,6 +628,26 @@
     {
       "key": "shop.desc.fan",
       "text": "Souffle devant lui sur joueurs et objets (6 m). Résiste à 15."
+    },
+    {
+      "key": "shop.desc.glassBell",
+      "text": "Se pose sur ton buste : il ne penche plus tant qu'elle tient. Résiste à 40."
+    },
+    {
+      "key": "shop.desc.safetyNet",
+      "text": "Se pose derrière ton buste : le rattrape une fois à 35° (retour à 20°). Résiste à 20."
+    },
+    {
+      "key": "placement.NotNearOwnBust",
+      "text": "À poser près du buste de ton équipe"
+    },
+    {
+      "key": "build.wedge",
+      "text": "Cale : le buste penche deux fois moins de ce côté"
+    },
+    {
+      "key": "bust.netSaved",
+      "text": "Filet de sécurité !"
     }
   ]
 }

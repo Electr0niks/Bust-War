@@ -11,7 +11,8 @@ namespace BustWars.Core.Building
         TooHigh,
         TeamPieceLimitReached,
         OutsideOwnBaseDuringPreparation,
-        Blocked                    // something in the way (player, bust, another piece): checked by the game
+        Blocked,                   // something in the way (player, bust, another piece): checked by the game
+        NotNearOwnBust             // a glass bell or safety net goes on the builder's own bust, from close by
     }
 
     /// <summary>

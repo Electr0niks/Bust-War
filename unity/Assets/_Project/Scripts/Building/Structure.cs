@@ -208,6 +208,20 @@ namespace BustWars.Game.Building
             return broke;
         }
 
+        /// <summary>Rules side: the piece breaks at once, whatever its resistance (a safety net that caught its bust).</summary>
+        public void AuthorityBreak()
+        {
+            if (!Net.HasAuthority || _broken) return;
+            StopCounting();
+            _despawnAt = Time.time + DespawnDelaySec;
+            if (_net != null && _netObject != null && _netObject.IsSpawned)
+            {
+                _net.SetFraction(0f);
+                _net.AnnounceBreak();
+            }
+            else PlayBreak();
+        }
+
         /// <summary>Rules side: the piece hit by a collider, if any, takes the hit.</summary>
         public static bool TryHit(Collider collider, DamageSource source, Vector3 point)
         {

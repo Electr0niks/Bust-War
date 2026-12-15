@@ -177,7 +177,17 @@
     "trampolineHeightM": 0.4,
     "fanWidthM": 1,
     "fanHeightM": 1.2,
-    "fanDepthM": 0.6
+    "fanDepthM": 0.6,
+    "pedestalRadiusM": 1.5,
+    "pedestalHeightM": 1,
+    "wedgeSnapRangeM": 1.2,
+    "glassBellWidthM": 4.4,
+    "glassBellHeightM": 5,
+    "safetyNetWidthM": 4,
+    "safetyNetHeightM": 1.2,
+    "safetyNetThicknessM": 0.15,
+    "safetyNetOffsetM": 2.6,
+    "bustPieceRangeM": 8
   },
   "defenses": {
     "slipperyPushSpeed": 4,

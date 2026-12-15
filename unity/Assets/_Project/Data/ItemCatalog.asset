@@ -49,6 +49,14 @@ MonoBehaviour:
     prefab: {fileID: 7242370876981551342, guid: a4b61f11297ee664e97179ab85d71c00, type: 3}
     iconColor: {r: 0.5, g: 0.55, b: 0.62, a: 1}
     structure: {fileID: 6459169250065913873, guid: bfccf5a154d4ab54d82d9885f47070ed, type: 3}
+  - itemId: glassBell
+    prefab: {fileID: 7091963766564754429, guid: 8d8457db5bb2bd74c8d8d310aa82f535, type: 3}
+    iconColor: {r: 0.75, g: 0.92, b: 1, a: 1}
+    structure: {fileID: 8141457627378244393, guid: 86ac10f1908515449afcc3822c601fbd, type: 3}
+  - itemId: safetyNet
+    prefab: {fileID: 6664144817135304299, guid: 0e191bcd339dce4498afe81f0ec5ebac, type: 3}
+    iconColor: {r: 0.85, g: 0.78, b: 0.6, a: 1}
+    structure: {fileID: 4178635313944611093, guid: 2ba62f2125505274ba2e4fe4cee62ee2, type: 3}
   - itemId: brick
     prefab: {fileID: 7351669330409430342, guid: 5f3cecb4f9de39e4181d3c96a2ba5fd9, type: 3}
     iconColor: {r: 0.72, g: 0.33, b: 0.24, a: 1}

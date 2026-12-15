@@ -171,3 +171,45 @@ public class DefenseTests
             Assert.Contains(Shop.Articles(_cfg), a => a.ItemId == id && a.Tab == ShopTab.Defenses);
     }
 }
+
+public class BustDefenseTests
+{
+    private readonly BalanceConfig _cfg = TestConfig.Load();
+
+    [Theory]
+    [InlineData(ItemIds.GlassBell, StructureKind.GlassBell, true)]
+    [InlineData(ItemIds.SafetyNet, StructureKind.SafetyNet, true)]
+    [InlineData(ItemIds.Plank, StructureKind.Plank, false)]
+    public void The_bell_and_the_net_fit_themselves_onto_the_bust(string itemId, StructureKind expected, bool attaches)
+    {
+        Assert.True(ItemIds.IsPlaceable(itemId));
+        Assert.True(Pieces.TryKindOf(itemId, out StructureKind kind));
+        Assert.Equal(expected, kind);
+        Assert.Equal(attaches, Pieces.AttachesToBust(kind));
+    }
+
+    [Fact]
+    public void The_glass_bell_covers_the_pedestal()
+    {
+        PieceSize bell = Pieces.Size(_cfg, StructureKind.GlassBell);
+        Assert.True(bell.WidthM > 2f * _cfg.building.pedestalRadiusM);
+        Assert.True(bell.HeightM <= _cfg.building.maxHeightM);
+    }
+
+    [Theory]
+    [InlineData(1f, 0f, 90f)]
+    [InlineData(0f, -1f, 180f)]
+    [InlineData(1f, 1.1f, 45f)]
+    [InlineData(-1f, 0.05f, 270f)]
+    public void A_wedge_faces_out_from_the_bust_by_eighth_turns(float dx, float dz, float expectedYaw)
+    {
+        Assert.Equal(expectedYaw, Pieces.WedgeYawDeg(dx, dz, _cfg.building.rotateStepDeg), 0.01f);
+    }
+
+    [Fact]
+    public void The_bell_and_the_net_are_sold_in_the_defenses_tab()
+    {
+        Assert.Contains(Shop.Articles(_cfg), a => a.ItemId == ItemIds.GlassBell && a.Tab == ShopTab.Defenses);
+        Assert.Contains(Shop.Articles(_cfg), a => a.ItemId == ItemIds.SafetyNet && a.Tab == ShopTab.Defenses);
+    }
+}

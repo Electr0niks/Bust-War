@@ -628,6 +628,26 @@
     {
       "key": "shop.desc.fan",
       "text": "Blows players and objects in front of it (6 m). Withstands 15."
+    },
+    {
+      "key": "shop.desc.glassBell",
+      "text": "Goes over your bust: it cannot lean while the bell stands. Withstands 40."
+    },
+    {
+      "key": "shop.desc.safetyNet",
+      "text": "Goes behind your bust: catches it once at 35° (back to 20°). Withstands 20."
+    },
+    {
+      "key": "placement.NotNearOwnBust",
+      "text": "Place it near your team's bust"
+    },
+    {
+      "key": "build.wedge",
+      "text": "Wedge: the bust leans half as much this way"
+    },
+    {
+      "key": "bust.netSaved",
+      "text": "Safety net!"
     }
   ]
 }

@@ -61,6 +61,8 @@ namespace BustWars.Core.Economy
                 new ShopArticle(ItemIds.SlipperyFloor, ShopTab.Defenses, ItemIds.SlipperyFloor, 1, cfg.shop.slipperyFloor),
                 new ShopArticle(ItemIds.Trampoline, ShopTab.Defenses, ItemIds.Trampoline, 1, cfg.shop.trampoline),
                 new ShopArticle(ItemIds.Fan, ShopTab.Defenses, ItemIds.Fan, 1, cfg.shop.fan),
+                new ShopArticle(ItemIds.GlassBell, ShopTab.Defenses, ItemIds.GlassBell, 1, cfg.shop.glassBell),
+                new ShopArticle(ItemIds.SafetyNet, ShopTab.Defenses, ItemIds.SafetyNet, 1, cfg.shop.safetyNet),
                 new ShopArticle("baseGenUpgrade", ShopTab.Team, null, 0, cfg.shop.baseGenUpgrade, TeamUpgrade.BaseGenerator),
                 new ShopArticle("reinforcedPedestal", ShopTab.Team, null, 0, cfg.shop.reinforcedPedestal, TeamUpgrade.ReinforcedPedestal),
             };

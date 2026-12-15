@@ -33,11 +33,15 @@ namespace BustWars.Game.Building
         private const float DoorPostM = 0.25f;
         private const float DoorLintelM = 0.3f;
         private const float DoorPanelM = 0.1f;
+        private const float GlassM = 0.1f;
+        private const float NetPostM = 0.12f;
 
         public static PieceBox[] Boxes(BalanceConfig cfg, StructureKind kind)
         {
             PieceSize s = Pieces.Size(cfg, kind);
             if (kind == StructureKind.TeamDoor) return DoorBoxes(s);
+            if (kind == StructureKind.GlassBell) return BellBoxes(s);
+            if (kind == StructureKind.SafetyNet) return NetBoxes(s);
             if (kind != StructureKind.Ramp)
                 return new[] { new PieceBox(new Vector3(0f, s.HeightM * 0.5f, 0f), new Vector3(s.WidthM, s.HeightM, s.DepthM), Quaternion.identity) };
 
@@ -61,6 +65,32 @@ namespace BustWars.Game.Building
                 new PieceBox(new Vector3(postX, h * 0.5f, 0f), new Vector3(DoorPostM, h, d), Quaternion.identity),
                 new PieceBox(new Vector3(0f, h - DoorLintelM * 0.5f, 0f), new Vector3(w - 2f * DoorPostM, DoorLintelM, d), Quaternion.identity),
                 new PieceBox(new Vector3(0f, open * 0.5f, 0f), new Vector3(w - 2f * DoorPostM, open, DoorPanelM), Quaternion.identity, doorPanel: true),
+            };
+        }
+
+        // Four glass walls and a roof around the bust and its pedestal.
+        private static PieceBox[] BellBoxes(PieceSize s)
+        {
+            float w = s.WidthM, h = s.HeightM, half = w * 0.5f - GlassM * 0.5f;
+            return new[]
+            {
+                new PieceBox(new Vector3(0f, h * 0.5f, half), new Vector3(w, h, GlassM), Quaternion.identity),
+                new PieceBox(new Vector3(0f, h * 0.5f, -half), new Vector3(w, h, GlassM), Quaternion.identity),
+                new PieceBox(new Vector3(half, h * 0.5f, 0f), new Vector3(GlassM, h, w - 2f * GlassM), Quaternion.identity),
+                new PieceBox(new Vector3(-half, h * 0.5f, 0f), new Vector3(GlassM, h, w - 2f * GlassM), Quaternion.identity),
+                new PieceBox(new Vector3(0f, h - GlassM * 0.5f, 0f), new Vector3(w - 2f * GlassM, GlassM, w - 2f * GlassM), Quaternion.identity),
+            };
+        }
+
+        // Two posts and the net stretched between them.
+        private static PieceBox[] NetBoxes(PieceSize s)
+        {
+            float w = s.WidthM, h = s.HeightM, postX = w * 0.5f - NetPostM * 0.5f;
+            return new[]
+            {
+                new PieceBox(new Vector3(-postX, h * 0.5f, 0f), new Vector3(NetPostM, h, NetPostM), Quaternion.identity),
+                new PieceBox(new Vector3(postX, h * 0.5f, 0f), new Vector3(NetPostM, h, NetPostM), Quaternion.identity),
+                new PieceBox(new Vector3(0f, h * 0.55f, 0f), new Vector3(w - 2f * NetPostM, h * 0.8f, s.DepthM * 0.4f), Quaternion.identity),
             };
         }
 

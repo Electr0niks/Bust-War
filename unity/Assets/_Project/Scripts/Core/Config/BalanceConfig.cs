@@ -271,6 +271,16 @@ namespace BustWars.Core.Config
         public float fanWidthM;
         public float fanHeightM;
         public float fanDepthM;
+        public float pedestalRadiusM;   // the bust's pedestal (the map builds it with the same size)
+        public float pedestalHeightM;
+        public float wedgeSnapRangeM;   // a plank aimed this close to a pedestal goes against it
+        public float glassBellWidthM;
+        public float glassBellHeightM;
+        public float safetyNetWidthM;
+        public float safetyNetHeightM;
+        public float safetyNetThicknessM;
+        public float safetyNetOffsetM;  // from the bust's center toward the void
+        public float bustPieceRangeM;   // how close to its own bust a builder must be for the bell or the net
     }
 
     /// <summary>What the defenses with an effect do (GDD section 9). Starting values, to tune in tests.</summary>

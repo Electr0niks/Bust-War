@@ -37,6 +37,8 @@ namespace BustWars.Core.Building
                 case ItemIds.SlipperyFloor: kind = StructureKind.SlipperyFloor; return true;
                 case ItemIds.Trampoline: kind = StructureKind.Trampoline; return true;
                 case ItemIds.Fan: kind = StructureKind.Fan; return true;
+                case ItemIds.GlassBell: kind = StructureKind.GlassBell; return true;
+                case ItemIds.SafetyNet: kind = StructureKind.SafetyNet; return true;
                 default: kind = StructureKind.Plank; return false;
             }
         }
@@ -53,8 +55,26 @@ namespace BustWars.Core.Building
                 case StructureKind.SlipperyFloor: return new PieceSize(b.pieceWidthM, b.slipperyThicknessM, b.pieceWidthM);
                 case StructureKind.Trampoline: return new PieceSize(b.pieceWidthM, b.trampolineHeightM, b.pieceWidthM);
                 case StructureKind.Fan: return new PieceSize(b.fanWidthM, b.fanHeightM, b.fanDepthM);
+                case StructureKind.GlassBell: return new PieceSize(b.glassBellWidthM, b.glassBellHeightM, b.glassBellWidthM);
+                case StructureKind.SafetyNet: return new PieceSize(b.safetyNetWidthM, b.safetyNetHeightM, b.safetyNetThicknessM);
                 default: return new PieceSize(b.pieceWidthM, b.plankHeightM, b.plankThicknessM);
             }
+        }
+
+        /// <summary>
+        /// The bust's own defenses (glass bell, safety net) are not aimed: they fit themselves onto the bust of
+        /// the builder's team, the bell over it and the net on the void side of the pedestal.
+        /// </summary>
+        public static bool AttachesToBust(StructureKind kind) => kind == StructureKind.GlassBell || kind == StructureKind.SafetyNet;
+
+        /// <summary>
+        /// A plank against a pedestal (a wedge): the direction from the bust's center, snapped to the rotation
+        /// step, in degrees [0, 360). Its yaw is the same, so the plank lies flat against the pedestal.
+        /// </summary>
+        public static float WedgeYawDeg(float dx, float dz, float stepDeg)
+        {
+            float yaw = (float)(System.Math.Atan2(dx, dz) * 180.0 / System.Math.PI);
+            return AutoYawDeg(yaw, stepDeg > 0f ? stepDeg * 0.5f : 45f, 0);
         }
 
         /// <summary>Nearest grid line.</summary>

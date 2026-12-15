@@ -86,17 +86,16 @@ namespace BustWars.Game.Building
                 _extraSteps = (_extraSteps + 1) % 4;
                 SfxPlayer.Play2D(Sfx.Rotate, 0.5f);
             }
-            if (!PlacementSolver.TryAim(_balance, kind, view.position, view.forward, _extraSteps, _body, out Placement p))
+            if (!Aim(kind, view.forward, _extraSteps, out Placement p, out PlacementResult result))
             {
                 Show(null, false);
                 HintKey = null;
                 return;
             }
-            PlacementResult result = PlacementSolver.Check(_balance, p, MyTeam, ProtectedPoints());
             bool ok = result == PlacementResult.Ok;
             Show(Ghost(kind), ok);
             _shown.transform.SetPositionAndRotation(p.Position, p.Rotation);
-            HintKey = ok ? "build.hint" : PlacementSolver.ReasonKey(result);
+            HintKey = !ok ? PlacementSolver.ReasonKey(result) : p.Wedge ? "build.wedge" : "build.hint";
             HintIsRefusal = !ok;
 
             if (!input.AttackPressed) return;
@@ -140,12 +139,11 @@ namespace BustWars.Game.Building
                 if (!Pieces.TryKindOf(inv[i].ItemId, out StructureKind kind)) continue;
                 Vector3 flat = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
                 Vector3 look = (flat * 2f + Vector3.down * 1.6f).normalized;
-                if (!PlacementSolver.TryAim(_balance, kind, view.position, look, 0, _body, out Placement p))
+                if (!Aim(kind, look, 0, out Placement p, out PlacementResult result))
                 {
                     Debug.Log("autoplace: nothing aimed");
                     return;
                 }
-                PlacementResult result = PlacementSolver.Check(_balance, p, MyTeam, ProtectedPoints());
                 Debug.Log($"autoplace: {kind} at {p.Position} yaw {p.YawDeg} -> {result}");
                 if (result != PlacementResult.Ok) return;
                 inv.Select(i);
@@ -161,6 +159,21 @@ namespace BustWars.Game.Building
         }
 #endif
 
+        // Where the piece would go and whether it can: aimed, or fitted onto the team's bust (bell, net).
+        private bool Aim(StructureKind kind, Vector3 look, int extraSteps, out Placement p, out PlacementResult result)
+        {
+            result = PlacementResult.Ok;
+            if (Pieces.AttachesToBust(kind))
+            {
+                if (!PlacementSolver.TryBustAnchor(_balance, kind, MyTeam, transform.position, out p, out bool near)) return false;
+                result = near ? PlacementSolver.Check(_balance, p, MyTeam, ProtectedPoints()) : PlacementResult.NotNearOwnBust;
+                return true;
+            }
+            if (!PlacementSolver.TryAim(_balance, kind, view.position, look, extraSteps, _body, out p)) return false;
+            result = PlacementSolver.Check(_balance, p, MyTeam, ProtectedPoints());
+            return true;
+        }
+
         /// <summary>
         /// Rules of a placement (offline or host), from the position and yaw the builder's preview showed:
         /// within reach, the piece in that slot, the limits and nothing in the way. Returns whether it was placed.
@@ -171,11 +184,21 @@ namespace BustWars.Game.Building
             if (slot < 0 || slot >= inv.SlotCount || (_vitals != null && _vitals.IsDead)) return false;
             string id = inv[slot].ItemId;
             if (!Pieces.TryKindOf(id, out StructureKind kind)) return false;
-            float reach = _balance.building.reachM + 2f; // the eyes, the piece's size and latency
-            if ((position - transform.position).sqrMagnitude > reach * reach) return false;
-
-            var p = new Placement(kind, position, Mathf.Repeat(yawDeg, 360f));
-            PlacementResult result = PlacementSolver.Check(_balance, p, MyTeam, ProtectedPoints());
+            Placement p;
+            PlacementResult result;
+            if (Pieces.AttachesToBust(kind))
+            {
+                // Never where the client says: always the team's own bust, if the builder is close enough.
+                if (!PlacementSolver.TryBustAnchor(_balance, kind, MyTeam, transform.position, out p, out bool near)) return false;
+                result = near ? PlacementSolver.Check(_balance, p, MyTeam, ProtectedPoints()) : PlacementResult.NotNearOwnBust;
+            }
+            else
+            {
+                float reach = _balance.building.reachM + 2f; // the eyes, the piece's size and latency
+                if ((position - transform.position).sqrMagnitude > reach * reach) return false;
+                p = new Placement(kind, position, Mathf.Repeat(yawDeg, 360f));
+                result = PlacementSolver.Check(_balance, p, MyTeam, ProtectedPoints());
+            }
             if (result != PlacementResult.Ok)
             {
                 holder.OnRefused(PlacementSolver.ReasonKey(result));

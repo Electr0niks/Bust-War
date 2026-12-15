@@ -247,6 +247,25 @@ M4, étape 3 faite : **porte d'équipe, sol glissant, trampoline éjecteur, vent
   **Non vérifié** : la caisse poussée par le ventilateur (disparue de la zone, sans doute tombée), le ressenti à la main,
   le « boing » entendu par un troisième joueur.
 
+M4, étape 4 faite : **cale, cloche de verre, filet de sécurité** (règles déjà dans `Core/Bust/BustTilt`, branchées sur le jeu).
+- Cale : une planche visée sur un socle (ou au sol à moins de 1,2 m) se colle d'elle-même contre lui, par huitièmes de
+  tour, avec l'indication « Cale : le buste penche deux fois moins de ce côté ». Le buste compte toute planche au contact
+  de son socle (`BustController.RefreshDefenses`, à chaque pas physique, chez l'hôte).
+- Cloche et filet : pas de visée, ils s'accrochent au **buste de son équipe** (cloche par-dessus, filet au bord du vide
+  derrière le socle) si on est à moins de 8 m ; sinon refus « À poser près du buste de ton équipe » (`placement.NotNearOwnBust`).
+  L'hôte recalcule toujours la place lui-même. Une seule cloche par buste ; pas de pose si un joueur serait enfermé.
+- Cloche : verre transparent, prend les coups à la place du buste ; tant qu'elle tient, le buste ne penche pas ; la bombe
+  qui la casse ne fait pas pencher le buste (section 9).
+- Filet : à 35°, il est consommé (il casse sous les yeux de tous, son grave, gros impact, message « Filet de sécurité ! »)
+  et le buste revient à 20°.
+- Vérifié en réseau : maillet vers la cale +3,5° au lieu de +7° (de l'autre côté +7°) ; cloche refusée de loin, posée de
+  près ; buste à 0° sous la cloche, maillet qui abîme la cloche (75 %), bombe qui la casse sans pencher le buste, puis +7°
+  au coup suivant ; filet au bord du vide, 5e coup de maillet → filet consommé, buste à 20°, plus de filet ensuite ;
+  capture correcte ; aucune erreur chez l'hôte ni le client. **Non vérifié** : la pose à la main (aperçu de la cale et
+  de la cloche), le message vu côté client.
+- Le socle de la carte est toujours construit avec des tailles en dur (3 m × 1 m) qui doivent rester égales à
+  `pedestalRadiusM` et `pedestalHeightM`.
+
 **Validation du M2, à faire plus tard** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
 bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session
 dans `docs/PLAYTESTS.md`. La revue de code de fin de jalon est faite ; ensuite, passage au M3 (combat et économie).

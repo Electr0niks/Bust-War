@@ -12,12 +12,16 @@ namespace BustWars.Game.Building
     /// <summary>Where a piece would go: bottom center, yaw, and what it is.</summary>
     public readonly struct Placement
     {
-        public Placement(StructureKind kind, Vector3 position, float yawDeg)
+        public Placement(StructureKind kind, Vector3 position, float yawDeg, bool wedge = false)
         {
             Kind = kind;
             Position = position;
             YawDeg = yawDeg;
+            Wedge = wedge;
         }
+
+        /// <summary>A plank fitted against a bust's pedestal.</summary>
+        public bool Wedge { get; }
 
         public StructureKind Kind { get; }
         public Vector3 Position { get; }
@@ -54,6 +58,8 @@ namespace BustWars.Game.Building
             Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
             PieceSize size = Pieces.Size(cfg, kind);
 
+            if (kind == StructureKind.Plank && TryWedge(cfg, hit.point, out placement)) return true;
+
             Vector3 at = hit.point;
             if (hit.normal.y < FloorNormalY)
             {
@@ -73,6 +79,46 @@ namespace BustWars.Game.Building
             return true;
         }
 
+        // A plank aimed at a pedestal, or at the ground right next to it, lies flat against it (GDD section 9:
+        // "une planche posée contre le socle d'un buste se place d'elle-même en cale").
+        private static bool TryWedge(BalanceConfig cfg, Vector3 aimed, out Placement placement)
+        {
+            placement = default;
+            BuildingConfig b = cfg.building;
+            var busts = Bust.BustController.All;
+            for (int i = 0; i < busts.Count; i++)
+            {
+                Vector3 baseAt = busts[i].PedestalBase;
+                Vector3 flat = new Vector3(aimed.x - baseAt.x, 0f, aimed.z - baseAt.z);
+                if (flat.magnitude > b.pedestalRadiusM + b.wedgeSnapRangeM || aimed.y > baseAt.y + b.pedestalHeightM + 0.05f) continue;
+                if (flat.sqrMagnitude < 1e-4f) continue;
+                float yaw = Pieces.WedgeYawDeg(flat.x, flat.z, b.rotateStepDeg);
+                Vector3 dir = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                Vector3 at = baseAt + dir * (b.pedestalRadiusM + b.plankThicknessM * 0.5f + 0.02f);
+                placement = new Placement(StructureKind.Plank, at, yaw, wedge: true);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// The glass bell or the safety net of a team: on its bust, if the builder stands close enough.
+        /// False when the team has no bust on this map.
+        /// </summary>
+        public static bool TryBustAnchor(BalanceConfig cfg, StructureKind kind, Team team, Vector3 builder, out Placement placement,
+            out bool nearEnough)
+        {
+            placement = default;
+            nearEnough = false;
+            Bust.BustController bust = Bust.BustController.Of(team);
+            if (bust == null) return false;
+            placement = bust.AnchorFor(kind);
+            Vector3 d = builder - bust.PedestalBase;
+            d.y = 0f;
+            nearEnough = d.magnitude <= cfg.building.bustPieceRangeM;
+            return true;
+        }
+
         /// <summary>The rules (offline or host) and the local preview: OK, or why not.</summary>
         public static PlacementResult Check(BalanceConfig cfg, Placement p, Team team, IEnumerable<FlatVector> protectedPoints)
         {
@@ -80,7 +126,21 @@ namespace BustWars.Game.Building
             PlacementResult rules = PlacementRules.Check(cfg, new FlatVector(p.Position.x, p.Position.z), top,
                 Structure.CountOf(team), isPreparation: false, insideOwnBase: true, protectedPoints); // phases: M5
             if (rules != PlacementResult.Ok) return rules;
+            if (p.Kind == StructureKind.GlassBell) return BellBlocked(cfg, p) ? PlacementResult.Blocked : PlacementResult.Ok;
             return InTheWay(cfg, p) ? PlacementResult.Blocked : PlacementResult.Ok;
+        }
+
+        // The bell goes over the bust: only another bell, or a player who would be shut in, is in its way.
+        private static bool BellBlocked(BalanceConfig cfg, Placement p)
+        {
+            var pieces = Structure.Active;
+            for (int i = 0; i < pieces.Count; i++)
+                if (pieces[i].Kind == StructureKind.GlassBell && (pieces[i].transform.position - p.Position).sqrMagnitude < 0.25f) return true;
+            Bounds box = PieceShapes.Footprint(cfg, p.Kind);
+            int n = Physics.OverlapBoxNonAlloc(p.Position + box.center, box.extents, Overlaps, p.Rotation, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (Overlaps[i] is CharacterController) return true;
+            return false;
         }
 
         // Players, the bust, the islands' rock or another piece inside the space it takes. Loose objects get pushed.

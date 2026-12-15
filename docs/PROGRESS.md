@@ -107,6 +107,18 @@ M6, étape 3 faite : **marqueurs Steam** (enregistrement de partie Steam, API Ti
   **Non vérifié** : filet, échange et aimant en jeu (même chemin de code) ; l'affichage réel dans la barre de
   l'enregistrement Steam (à regarder avec l'enregistrement de partie activé dans Steam, App ID de test 480).
 
+M6, étape 4 en cours : **graphismes et sons définitifs**. Choix de l'utilisateur laissé à Claude (15/12/2026) :
+images faites dans Unity par le code (Bustus, légionnaires, statues et décor n'existent dans aucun pack), sons
+tirés des packs Kenney CC0 (téléchargés avec son accord). Découpage : a. sons Kenney ; b. rendu (cel-shading,
+contours, ciel selon la phase) ; c. Bustus complet et légionnaires ; d. décor des bases et du centre ; e. volumes
+séparés et musique en couches.
+- a. fait : 27 sons Kenney (Impact Sounds, Interface Sounds, Music Jingles) dans `Audio/Resources/Sfx/<Nom>/`,
+  ramenés en mono et au niveau des anciens sons, une variante au hasard à chaque fois (jamais deux fois la même) ;
+  licence dans `Audio/LICENSE_Kenney.txt`. Les autres sons (explosion, chute du buste, gong, cor, alarme, cri,
+  arc, aimant…) restent générés par le code. Vérifié : les 27 se chargent dans l'éditeur, build sans erreur ni
+  avertissement, lancée en Entraînement sans exception. **Non vérifié** : l'écoute (Claude n'entend pas) ; les
+  sons ont été choisis sur leur nom et leur durée.
+
 ### M5 (validé le 15/12/2026)
 
 **M5 : partie complète** (GDD section 13), lancé le 15/12/2026. M3 et M4 **validés par l'utilisateur sans essai à la
@@ -339,7 +351,7 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M6, étape 4 : graphismes et sons définitifs, Bustus complet**, après accord de l'utilisateur et sa réponse sur la source des assets (packs CC0, fournis par lui ou faits dans Unity). La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
+**M6, étape 4b : rendu** (cel-shading, contours, ciel selon la phase), puis 4c à 4e. L'utilisateur doit écouter les nouveaux sons et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -560,3 +572,4 @@ Aucun (pas encore de code).
   menu pause, boutons Réglages et Quitter du menu principal.
 - M6 étape 2 : astuces (menu, lobby, préparation) tirées de la configuration.
 - M6 étape 3 : marqueurs Steam (6 moments, mode de jeu, une phase par partie).
+- M6 étape 4a : sons des packs Kenney (27 sons, variantes au hasard).

@@ -34,6 +34,24 @@ Une entrée par session (voir `docs/QUALITY.md`, section 6). Chaque retour devie
 - [ ] Console Unity : aucune erreur ni avertissement pendant toute la session.
 - [ ] Alt-Tab, fenêtre, plein écran ; AZERTY et QWERTY ; spam des touches (E, G, clics).
 
+## Liste à vérifier : fin du M5 (partie complète, deux machines ou deux instances)
+
+Hôte : « Héberger » ; ami : invitation Steam ou adresse. F9 (hôte) saute à la phase suivante pour aller vite.
+
+- [ ] Lobby : les deux noms apparaissent dans les bonnes colonnes ; « Changer d'équipe » ; coche verte sur « Prêt ».
+- [ ] « Lancer la partie » reste grisé tant qu'un joueur n'est pas prêt ou qu'une équipe est vide ; formats 1v1, 2v2, 3v3.
+- [ ] Préparation : barrière de verre, chrono 2:00, construction limitée à sa base, tremplins coupés, 3-2-1 puis gong.
+- [ ] Milieu de partie, tension (cor, x1,5 or) et mort subite (alarme, socles fissurés, éclairs) : lisibles et sonores.
+- [ ] Chute d'un buste : plus de contrôle, ralenti de 3 s (bandes noires, « Ralenti »), puis l'écran de résultats.
+- [ ] Résultats : « Victoire ! » d'un côté, « Défaite… » de l'autre ; les titres un par un avec les bons noms.
+- [ ] « Revanche », « Revanche, équipes mélangées », « Retour au lobby » (hôte) ; l'ami voit « En attente de l'hôte… ».
+- [ ] Après une revanche : tout est remis à zéro (pièces, objets, achats d'équipe, PV, stock de départ).
+- [ ] « Agent de voyage » : pousser l'ami dans le vide donne bien le titre.
+- [ ] Entraînement (menu) : « Entraînement » à la place du chrono, boutique à 0, buste relevé 3 s après sa chute ; un ami
+  peut rejoindre et arrive en bleu.
+- [ ] Quitter l'Entraînement puis « Héberger » : partie normale (lobby, chrono, prix normaux).
+- [ ] Console Unity : aucune erreur ni avertissement pendant toute la session.
+
 ## Sessions
 
 ### 14/12/2026 : fin du M1, `Arena_Greybox`

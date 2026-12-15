@@ -181,7 +181,9 @@ namespace BustWars.Game.Match
         /// </summary>
         public void AuthorityRematch(bool shuffleTeams = false)
         {
-            if (!Net.HasAuthority || !_clock.IsOver) return;
+            if (!Net.HasAuthority || !_clock.IsOver || _training) return;
+            // More players than the format allows (late joiners): the lobby sorts the teams out instead.
+            if (shuffleTeams && Players().Count > 2 * _teamSize) { AuthorityBackToLobby(); return; }
             if (shuffleTeams) ShuffleTeams();
             StartOver();
         }
@@ -189,10 +191,23 @@ namespace BustWars.Game.Match
         /// <summary>Rules: "Retour au lobby": the world is reset and players choose their teams again.</summary>
         public void AuthorityBackToLobby()
         {
-            if (!Net.HasAuthority || !_clock.IsOver) return;
+            if (!Net.HasAuthority || !_clock.IsOver || _training) return;
             _inLobby = true;
             foreach (NetworkPlayer p in Players()) p.AuthoritySetReady(p.IsHostPlayer());
             StartOver();
+        }
+
+        /// <summary>Every machine, when the connection stops: the next session starts clean (no scene reload).</summary>
+        public void ResetForNewSession()
+        {
+            _training = false;
+            _inLobby = false;
+            _results = string.Empty;
+            _standUpAt.Clear();
+            _followed = false;
+            _clock.Restart();
+            MatchStats.Clear();
+            ShowChanges(announced: false);
         }
 
         /// <summary>Host: an online session opens on the lobby.</summary>
@@ -276,10 +291,16 @@ namespace BustWars.Game.Match
         public LaunchCheck LaunchStatus()
         {
             bool ready = true;
+            int blue = 0, orange = 0;
             foreach (NetworkPlayer p in Players())
+            {
                 if (!p.Ready) ready = false;
-            return LobbyRules.CanLaunch(Count(Team.Blue), Count(Team.Orange), _teamSize, ready);
+                if (TeamOf(p) == Team.Blue) blue++; else orange++;
+            }
+            return LobbyRules.CanLaunch(blue, orange, _teamSize, ready);
         }
+
+        public bool IsTrainingOrLobby => _training || _inLobby;
 
         /// <summary>Host: a newcomer joins the smaller team, at a free spawn point of its base.</summary>
         public void AuthorityAdmit(NetworkPlayer player)
@@ -294,7 +315,7 @@ namespace BustWars.Game.Match
         /// <summary>Host: a player asked for the other team (lobby only, if it has room).</summary>
         public void AuthoritySwitchTeam(NetworkPlayer player)
         {
-            if (!Net.HasAuthority || !_inLobby) return;
+            if (!Net.HasAuthority || !_inLobby || _training) return;
             Team other = TeamOf(player) == Team.Blue ? Team.Orange : Team.Blue;
             if (!LobbyRules.CanSwitchTo(Count(other), _teamSize)) return;
             Place(player, other);

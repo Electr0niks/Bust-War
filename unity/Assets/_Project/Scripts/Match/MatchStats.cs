@@ -21,7 +21,8 @@ namespace BustWars.Game.Match
         private static void ResetStatics() => Stats.Clear();
 
         private static bool Counting =>
-            Net.HasAuthority && (MatchDirector.Current == null || !MatchDirector.Current.Clock.IsOver);
+            Net.HasAuthority && (MatchDirector.Current == null
+                || (!MatchDirector.Current.Clock.IsOver && !MatchDirector.Current.IsTrainingOrLobby));
 
         public static void Clear() => Stats.Clear();
 

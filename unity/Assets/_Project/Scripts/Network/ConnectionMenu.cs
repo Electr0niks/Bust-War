@@ -149,6 +149,7 @@ namespace BustWars.Game.Network
             if (args.ConnectionState == LocalConnectionState.Stopped)
             {
                 EndConnecting();
+                if (Match.MatchDirector.Current != null) Match.MatchDirector.Current.ResetForNewSession();
                 Match.MatchDirector.TrainingRequested = false; // the next session is a normal one unless asked again
                 SetStatus("net.disconnected");
                 lobby.Leave();

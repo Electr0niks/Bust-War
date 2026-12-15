@@ -119,6 +119,16 @@ M5, étape 4 faite : **l'Entraînement** (GDD section 13).
 - Vérifié en réseau (client à 100 ms) : mode actif chez l'hôte, client placé en bleu, maillet et socle renforcé
   achetés sans dépenser d'or, buste orange tombé puis relevé, capture ; 0 erreur, 0 avertissement ; 1 test `Core`.
   Non vérifié : à la main, et vu côté client.
+
+M5, étape 5 faite : **revue de code du M5** (7 constats, tous corrigés).
+- Important : l'état de la partie survivait à une déconnexion (la scène n'est pas rechargée). Après un Entraînement,
+  « Héberger » donnait une partie sans chrono avec la boutique gratuite ; un client lâché par l'hôte gardait le lobby
+  ou les résultats. Le directeur de partie est maintenant remis à zéro à chaque fin de connexion (vérifié).
+- Revanche, retour au lobby et changement d'équipe refusés en Entraînement ; une revanche mélangée avec plus de
+  joueurs que le format renvoie au lobby ; statistiques arrêtées dans le lobby et l'Entraînement ; lobby rafraîchi
+  10 fois par seconde au lieu de chaque image ; nombre de lignes du lobby pris dans `maxTeamSize` ; textes de secours
+  pris dans la localisation.
+- Liste d'essais à la main ajoutée : « fin du M5 » dans `docs/PLAYTESTS.md`.
 - Petits défauts visibles pendant le ralenti : le point du viseur et le bouton « Inviter des amis » restent affichés.
 
 **M3 : combat et économie** (GDD section 13). M2 validé **provisoirement** le 15/12/2026 sur les tests en local :
@@ -266,8 +276,8 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M5, étape 5 : tests et revue du M5** (revue de code, essais à la main du lobby, de la fin de partie et de
-l'Entraînement, liste de `docs/PLAYTESTS.md`).
+**Validation du M5 par l'utilisateur** : jouer la liste « fin du M5 » de `docs/PLAYTESTS.md` (de préférence à deux,
+sur deux PC). Ensuite : M6 (GDD section 13).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -480,3 +490,4 @@ Aucun (pas encore de code).
 - M5 étape 2 : fin de partie (statistiques et titres, ralenti de la chute, écran de résultats, Revanche).
 - M5 étape 3 : lobby (équipes, format, prêt, lancement), revanche mélangée, retour au lobby.
 - M5 étape 4 : Entraînement (sans chrono ni adversaire, boutique gratuite, buste qui se relève).
+- M5 étape 5 : revue de code du M5 (7 corrections), liste d'essais « fin du M5 ».

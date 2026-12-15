@@ -113,7 +113,7 @@ namespace BustWars.Game.UI
                 var (title, player) = _titles[_revealed];
                 _lines[_revealed].text = Localizer.Table != null
                     ? Localizer.Table.Format("results.titleLine", Localizer.Get("title." + title), player)
-                    : title + " " + player;
+                    : Localizer.Get("title." + title);
                 _lines[_revealed].rectTransform.localScale = Vector3.one * 1.4f;
                 SfxPlayer.Play2D(_revealed % 2 == 0 ? Sfx.Revive : Sfx.Coin, 0.7f);
                 _revealed++;
@@ -142,7 +142,7 @@ namespace BustWars.Game.UI
             _headline.color = winner == Team.Blue ? blue : orange;
             _winner.text = Localizer.Table != null
                 ? Localizer.Table.Format("results.teamWins", Localizer.Get("team." + winner))
-                : winner.ToString();
+                : Localizer.Get("results.teamWins");
             _titles = _director.Results();
             _revealed = 0;
             foreach (Text line in _lines) line.text = string.Empty;

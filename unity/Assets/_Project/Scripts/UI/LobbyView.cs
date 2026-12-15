@@ -16,7 +16,8 @@ namespace BustWars.Game.UI
     /// </summary>
     public sealed class LobbyView : MonoBehaviour
     {
-        private const int Rows = 3;
+        [Tooltip("Seconds between two refreshes of the player list.")]
+        [SerializeField] private float refreshEverySec = 0.1f;
 
         [SerializeField] private Color blue = new Color(0.35f, 0.6f, 1f);
         [SerializeField] private Color orange = new Color(1f, 0.55f, 0.2f);
@@ -33,9 +34,12 @@ namespace BustWars.Game.UI
         private Button _launch;
         private Text _status;
         private bool _wasInLobby;
+        private int _rows;
+        private float _nextRefresh;
 
         private void Start()
         {
+            _rows = Config.BalanceLoader.Current != null ? Config.BalanceLoader.Current.match.maxTeamSize : 3;
             Canvas canvas = UiFactory.CreateCanvas(transform, "LobbyCanvas", 35);
             _panel = new GameObject("Lobby", typeof(RectTransform));
             _panel.transform.SetParent(canvas.transform, false);
@@ -51,7 +55,7 @@ namespace BustWars.Game.UI
             for (int size = 1; size <= 3; size++)
             {
                 int s = size;
-                string label = Localizer.Table != null ? Localizer.Table.Format("lobby.formatOption", s) : s + "v" + s;
+                string label = Localizer.Table != null ? Localizer.Table.Format("lobby.formatOption", s) : Localizer.Get("lobby.formatOption");
                 Button b = UiFactory.Button(_panel.transform, "Format_" + s, centre, new Vector2((s - 2) * 130f, -85f), new Vector2(110f, 44f), label);
                 b.onClick.AddListener(() => OnFormat(s));
                 _formats.Add(b);
@@ -74,7 +78,7 @@ namespace BustWars.Game.UI
             Text head = UiFactory.Text(_panel.transform, titleKey, centre, new Vector2(x, 170f), new Vector2(460f, 44f), 34);
             head.text = Localizer.Get(titleKey);
             head.color = color;
-            for (int i = 0; i < Rows; i++)
+            for (int i = 0; i < _rows; i++)
             {
                 UiFactory.Image(_panel.transform, titleKey + "_Slot" + i, centre, new Vector2(x, 115f - i * 48f), new Vector2(440f, 42f), new Color(color.r, color.g, color.b, 0.18f));
                 rows.Add(UiFactory.Text(_panel.transform, titleKey + "_Row" + i, centre, new Vector2(x, 115f - i * 48f), new Vector2(420f, 42f), 24));
@@ -90,7 +94,7 @@ namespace BustWars.Game.UI
                 _wasInLobby = inLobby;
                 _panel.SetActive(inLobby);
                 SetLocked(inLobby);
-                if (!inLobby)
+                if (!inLobby && Net.IsOnline) // after a disconnection the menu keeps the cursor
                 {
                     Cursor.lockState = CursorLockMode.Locked;
                     Cursor.visible = false;
@@ -104,6 +108,8 @@ namespace BustWars.Game.UI
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
             }
+            if (Time.unscaledTime < _nextRefresh) return;
+            _nextRefresh = Time.unscaledTime + refreshEverySec;
             Refresh(director);
         }
 

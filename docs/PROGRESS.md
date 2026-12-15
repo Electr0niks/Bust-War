@@ -129,9 +129,26 @@ M2, étape 4 faite : **Steam**.
 - Vérifié : hôte avec Steam, client à 100 ms (marche, chute, réapparition), poussée chez l'hôte, scène hors réseau ;
   console à 0 erreur et 0 avertissement, y compris en quittant. Non vérifié : jonction Steam d'un PC à l'autre.
 
+M3, étape 2 faite : **les armes**.
+- `Combat/MeleeAttack` (remplace `HandAttack`) : main, pioche, batte, maillet. Chaque arme a une courte préparation
+  visible (`windupSec`), une portée (`rangeM`) et un délai, dans `balance.json`. Le coup part dans la direction visée
+  à la fin de la préparation.
+- Contre le buste (`Core/Combat/WeaponRules`) : maillet en haut = gros coup, en bas = coup au socle, batte = coup léger,
+  pioche = rien (elle sert aux constructions).
+- `Combat/BowAttack` + `Arrow` : clic gauche = tir rapide, clic droit maintenu = tir chargé ; une flèche prise à chaque tir
+  (« Plus de flèches » sinon). La flèche vole en courbe (pilotée par l'hôte), se plante puis disparaît après 6 s.
+- `Combat/HeldItemView` : l'objet en main est visible (vue à la première personne pour soi, au côté du corps pour les autres),
+  avec la préparation, le coup et la tension de l'arc. L'hôte partage l'objet tenu.
+- L'hôte vérifie la portée et le délai propre à chaque arme. Les armes et les flèches ont un objet au sol (elles tombent à la mort).
+- Sons provisoires : pioche, batte, maillet, tension et tir de l'arc, flèche plantée. **F7** donne toutes les armes et 20 flèches
+  (en attendant la boutique).
+- Vérifié en réseau (client à 100 ms) : pioche −10 PV, batte −20 PV et projection, maillet sur le buste (7° en haut, 4° au socle),
+  pioche sans effet sur le buste, flèche chargée −34 PV et 19 flèches restantes ; scène hors réseau ; console et client
+  sans erreur. **Non vérifié** : les sensations à la main, un coup ou un tir lancé par un client (seul l'hôte a été piloté).
+
 ## Prochaine tâche
 
-**M3, étape 2 : les armes** (pioche, batte, maillet, arc et flèches) avec leur prise d'élan, leur impact et leur son.
+**M3, étape 3 : l'économie** (or, générateurs, boutique) ; puis étape 4 (objets rares).
 
 **Validation du M2, à faire plus tard** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
 bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session
@@ -142,6 +159,7 @@ En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTOR
 
 ## Décisions récentes
 
+- 15/12/2026 : chaque arme de corps à corps a une préparation visible (0,12 à 0,35 s) avant le coup ; la pioche ne pousse pas le buste.
 - 15/12/2026 : M2 validé provisoirement (l'utilisateur n'a pas de 2e PC sous la main) ; le M3 commence.
 - 15/12/2026 : une projection est un petit vol sans contrôle (angle fixe, 30°) ; un joueur invulnérable n'est pas projeté.
 

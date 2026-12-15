@@ -59,8 +59,8 @@ def ttk_report(cfg):
     hp = cfg["player"]["maxHp"]
     print("\n== Temps pour tuer un joueur à", hp, "PV (sans régénération)")
     for name, w in cfg["weapons"].items():
-        if "cooldownSec" not in w:
-            continue
+        if "cooldownSec" not in w or "damage" not in w:
+            continue  # the bow (damage by charge) is reported below
         hits = hits_to_reach(hp, w["damage"])
         secs = (hits - 1) * w["cooldownSec"]
         print(f"  {name:<8} {hits:3d} coups  ~{secs:5.1f} s  (projection {w['knockbackM']} m)")

@@ -110,7 +110,8 @@ namespace BustWars.Game.Combat
                     Vector3 push = player.transform.position - c;
                     push.y = 0f;
                     if (push.sqrMagnitude < 1e-4f) push = Vector3.forward;
-                    player.AuthorityHit(bomb.damage, push.normalized, bomb.knockbackM, thrower, c);
+                    // Its own thrower is only pushed, like a teammate.
+                    player.AuthorityHit(player == thrower ? 0f : bomb.damage, push.normalized, bomb.knockbackM, thrower, c);
                     continue;
                 }
                 Rigidbody body = col.attachedRigidbody;

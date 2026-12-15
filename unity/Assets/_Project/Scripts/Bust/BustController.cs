@@ -96,7 +96,7 @@ namespace BustWars.Game.Bust
             if (collision.rigidbody == null || !Net.HasAuthority) return;
             var item = collision.rigidbody.GetComponent<WorldItem>();
             if (item == null || item.ItemId == Core.Inventory.ItemIds.Gold) return; // a coin never tilts a bust
-            if (item.ItemId == Core.Inventory.ItemIds.BowlingBall) return;    // the ball resolves its own strike
+            if (Core.Inventory.ItemIds.IsRare(item.ItemId)) return;          // rare items resolve their own effect
             if (collision.relativeVelocity.magnitude < _balance.bust.minHitSpeed) return;
             if (item == _lastItem && Time.time - _lastItemTime < SameObjectCooldownSec) return;
             _lastItem = item;

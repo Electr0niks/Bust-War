@@ -11,6 +11,7 @@ namespace BustWars.Game.Combat
         Swap,      // swap ball: a and b are the two players' new feet
         Strike,    // bowling ball hits a player or a bust: a: point
         Lost,      // swap ball lost without hitting anyone: a: point
+        Roll,      // bowling ball sent rolling: a: where
     }
 
     /// <summary>
@@ -41,6 +42,9 @@ namespace BustWars.Game.Combat
                     ImpactFx.Emit(Fx.Flash, a, 1, new Color(1f, 0.95f, 0.8f, 1f));
                     if (NearLocalPlayer(a, 6f)) GameFeel.Light();
                     break;
+                case RareFx.Roll:
+                    SfxPlayer.PlayAt(Sfx.Roll, a, 0.8f);
+                    break;
                 case RareFx.Lost:
                     SfxPlayer.PlayAt(Sfx.Plop, a, 0.6f);
                     ImpactFx.Emit(Fx.Dust, a, 6, new Color(0.75f, 0.4f, 1f, 0.6f));
@@ -57,7 +61,11 @@ namespace BustWars.Game.Combat
         /// <summary>Rules side: plays the effect everywhere, through the item's network part when online.</summary>
         public static void Announce(GameObject item, RareFx kind, Vector3 a, Vector3 b)
         {
-            if (Net.IsOnline && item != null && item.TryGetComponent(out NetworkRareItem net) && net.IsSpawned) net.AnnounceFx(kind, a, b);
+            if (!Net.IsOnline) { Play(kind, a, b); return; }
+            // Sent through the pedestal, which stays: the item itself is often despawned in the same frame.
+            var pedestal = Object.FindAnyObjectByType<NetworkRarePedestal>();
+            if (pedestal != null && pedestal.IsSpawned) pedestal.AnnounceFx(kind, a, b);
+            else if (item != null && item.TryGetComponent(out NetworkRareItem net) && net.IsSpawned) net.AnnounceFx(kind, a, b);
             else Play(kind, a, b);
         }
     }

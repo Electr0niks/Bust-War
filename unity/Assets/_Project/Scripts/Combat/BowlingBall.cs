@@ -23,7 +23,8 @@ namespace BustWars.Game.Combat
         private readonly HashSet<PlayerVitals> _hitPlayers = new HashSet<PlayerVitals>();
         private BalanceConfig _balance;
         private WorldItem _item;
-        private bool _rolling;
+        private bool _rolled;  // sent rolling since it appeared: only then can it vanish when idle
+        private bool _rolling; // still moving from the roll: only then does it hurt
         private bool _bustHit;
         private float _idleSince;
 
@@ -35,6 +36,7 @@ namespace BustWars.Game.Combat
 
         private void OnEnable()
         {
+            _rolled = false;
             _rolling = false;
             _idleSince = Time.time;
         }
@@ -44,6 +46,7 @@ namespace BustWars.Game.Combat
         {
             _hitPlayers.Clear();
             _bustHit = false;
+            _rolled = true;
             _rolling = true;
             _idleSince = Time.time;
             Vector3 spin = Vector3.Cross(Vector3.up, velocity.normalized) * (velocity.magnitude / 0.4f);
@@ -54,9 +57,10 @@ namespace BustWars.Game.Combat
 
         private void Update()
         {
-            if (!Net.HasAuthority || _balance == null || _item.Body == null) return;
-            if (_item.Body.linearVelocity.sqrMagnitude > idleSpeed * idleSpeed) _idleSince = Time.time;
-            else if (Time.time - _idleSince >= _balance.rareItems.bowlingBall.despawnIdleSec) Net.Despawn(gameObject);
+            if (!_rolled || !Net.HasAuthority || _balance == null || _item.Body == null) return;
+            if (_item.Body.linearVelocity.sqrMagnitude > idleSpeed * idleSpeed) { _idleSince = Time.time; return; }
+            _rolling = false; // stopped: just a heavy ball now
+            if (Time.time - _idleSince >= _balance.rareItems.bowlingBall.despawnIdleSec) Net.Despawn(gameObject);
         }
 
         private void OnCollisionEnter(Collision collision)

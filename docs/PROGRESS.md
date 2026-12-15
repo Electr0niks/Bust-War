@@ -178,9 +178,20 @@ M3, étape 4 faite : **les objets rares**.
 
 Le M3 est complet côté code.
 
+Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
+- la boule de bowling ne disparaît plus au bout de 10 s si personne ne l'a lancée (piédestal, lâchée, mort) ;
+  une boule arrêtée ne fait plus de dégâts ;
+- un objet rare qui heurte un buste ne le fait plus pencher comme un objet lancé (la bombe ne compte qu'une fois) ;
+- le son de la boule qui roule est entendu par tous ;
+- l'aimant s'arrête à la mort de son porteur ;
+- sa propre bombe ne fait que projeter son lanceur (comme un coéquipier) ;
+- pas de sprint dès que la boule est dans l'inventaire (pas seulement en main) ;
+- les effets des objets rares passent par le piédestal (qui ne disparaît jamais) au lieu de l'objet qui disparaît
+  dans la même image. **Non vérifié à l'œil côté client** (aucune erreur dans son journal).
+
 ## Prochaine tâche
 
-**Revue de code du M3**, puis validation du M3 à la main (et du M2 sur deux PC). Ensuite, M4 (construction).
+Validation du M3 à la main (et du M2 sur deux PC). Ensuite, M4 (construction).
 
 **Validation du M2, à faire plus tard** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
 bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session

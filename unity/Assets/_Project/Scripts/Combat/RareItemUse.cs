@@ -1,6 +1,5 @@
 using BustWars.Core.Config;
 using BustWars.Core.Inventory;
-using BustWars.Game.Audio;
 using BustWars.Game.Config;
 using BustWars.Game.Inventory;
 using BustWars.Game.Network;
@@ -11,7 +10,7 @@ namespace BustWars.Game.Combat
 {
     /// <summary>
     /// M3 step 4: left click with a rare item that is not thrown (GDD section 7): the bowling ball is rolled
-    /// ahead along the ground, the magnet is switched on (single use). No sprinting while the ball is in hand.
+    /// ahead along the ground, the magnet is switched on (single use). No sprinting while carrying the ball.
     /// The bomb and the swap ball are thrown like any object (ItemThrower).
     /// </summary>
     public sealed class RareItemUse : MonoBehaviour
@@ -47,7 +46,7 @@ namespace BustWars.Game.Combat
         private void Update()
         {
             string id = holder.Inventory != null ? holder.Inventory.Selected.ItemId : null;
-            motor.SprintBlocked = id == ItemIds.BowlingBall; // heavy: no sprint while carried in hand
+            motor.SprintBlocked = holder.Inventory != null && holder.Inventory.CountOf(ItemIds.BowlingBall) > 0; // heavy: no sprint while carried
             if (!input.AttackPressed || !ItemIds.IsUsedOnClick(id) || (_vitals != null && _vitals.IsDead)) return;
             int slot = holder.Inventory.SelectedIndex;
             if (Net.HasAuthority) AuthorityUse(slot, view.forward);
@@ -92,7 +91,7 @@ namespace BustWars.Game.Combat
             WorldItem ball = holder.Spawn(ItemIds.BowlingBall, at, Quaternion.LookRotation(flat));
             if (ball == null || !ball.TryGetComponent(out BowlingBall bowling)) return false;
             bowling.Roll(_body, flat * _balance.rareItems.bowlingBall.rollSpeed);
-            SfxPlayer.PlayAt(Sfx.Roll, at, 0.8f);
+            RareItemFx.Announce(ball.gameObject, RareFx.Roll, at, at);
             return true;
         }
 

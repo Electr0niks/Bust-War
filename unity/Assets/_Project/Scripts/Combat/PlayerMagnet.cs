@@ -20,6 +20,7 @@ namespace BustWars.Game.Combat
         [SerializeField] private Material sparkMaterial;
 
         private BalanceConfig _balance;
+        private PlayerVitals _vitals;
         private float _activeUntil = -1f;
         private float _shownUntil = -1f;
         private Transform[] _sparks;
@@ -30,6 +31,7 @@ namespace BustWars.Game.Combat
         private void Awake()
         {
             _balance = BalanceLoader.Current;
+            _vitals = GetComponent<PlayerVitals>();
             BuildSparks();
         }
 
@@ -54,6 +56,7 @@ namespace BustWars.Game.Combat
 
         private void FixedUpdate()
         {
+            if (_vitals != null && _vitals.IsDead) _activeUntil = -1f; // knocked out: the magnet is lost
             if (!IsActive || !Net.HasAuthority) return;
             MagnetConfig m = _balance.rareItems.magnet;
             Vector3 center = transform.position + Vector3.up * 1f;
@@ -74,6 +77,7 @@ namespace BustWars.Game.Combat
 
         private void Update()
         {
+            if (_vitals != null && _vitals.IsDead) _shownUntil = -1f;
             bool shown = Time.time < _shownUntil;
             for (int i = 0; i < _sparks.Length; i++)
             {

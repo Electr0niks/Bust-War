@@ -191,7 +191,18 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-Validation du M3 à la main (et du M2 sur deux PC). Ensuite, M4 (construction).
+**M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
+1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
+   rouge avec la raison sous le viseur ; orientation automatique (R pour corriger) ; accroche à la grille et aux
+   pièces voisines ; les 3 garde-fous ; pose décidée par l'hôte et synchronisée ; son et petit écrasement.
+2. Résistance et destruction : dégâts de chaque source (section 9, bombe en zone), fissures selon les PV, morceaux
+   physiques et fracas, place libérée dans la limite de 150 ; performances avec 2 × 150 pièces.
+3. Défenses à effet : porte d'équipe, sol glissant, trampoline éjecteur, ventilateur.
+4. Défenses du buste : cale (planche contre le socle), cloche de verre, filet de sécurité (règles déjà dans `BustTilt`).
+5. Tests en réseau, puis revue de code du M4.
+Les critères de rendu du GDD v1.20 (section 11) s'appliqueront avec les vrais graphismes (M6), sauf demande contraire.
+
+Toujours à faire : validation du M3 à la main, et du M2 sur deux PC.
 
 **Validation du M2, à faire plus tard** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
 bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session

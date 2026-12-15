@@ -37,7 +37,6 @@ namespace BustWars.Editor
             Transform spawn = PlayerRigBuilder.CreateSpawnPoint("SpawnPoint", new Vector3(0f, 0f, -4f), 0f);
             PlayerRigBuilder.CreateOfflinePlayer(spawn, catalog);
             PlayerRigBuilder.CreateHud(null);
-            PropBuilder.CreatePile(null, "Pile", catalog, new Vector3(-16f, 0f, -2f), 6, 3, 3);
 
             System.IO.Directory.CreateDirectory(Root + "/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);

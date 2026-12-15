@@ -652,6 +652,7 @@ GameObject:
   - component: {fileID: 5875880573042115582}
   - component: {fileID: 8189057201322665260}
   - component: {fileID: 1270181117180568454}
+  - component: {fileID: 8102906710101857357}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1125,6 +1126,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ecf74f7ff0a58343b5e8a849667391e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BustWars.Game::BustWars.Game.Network.NetworkPlayer
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 5875880573042115582}
+  _networkObjectCache: {fileID: 0}
+--- !u!114 &8102906710101857357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6864690229957865987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c894447e7499ca41a907cc1f7d92a98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BustWars.Game::BustWars.Game.Network.PlayerActions
   _componentIndexCache: 255
   _addedNetworkObject: {fileID: 5875880573042115582}
   _networkObjectCache: {fileID: 0}

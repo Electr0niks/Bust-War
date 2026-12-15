@@ -109,6 +109,7 @@ namespace BustWars.Game.DebugTools
 
         private void DropCrates(int count)
         {
+            if (!Net.HasAuthority) return; // the host spawns for everyone
             int side = Mathf.CeilToInt(Mathf.Sqrt(count));
             for (int i = 0; i < count; i++)
             {

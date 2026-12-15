@@ -4,6 +4,7 @@ using BustWars.Core.Inventory;
 using BustWars.Game.Audio;
 using BustWars.Game.Config;
 using BustWars.Game.Feel;
+using BustWars.Game.Network;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -38,6 +39,7 @@ namespace BustWars.Game.Inventory
         public Rigidbody Body => _body;
 
         private float _deathHeightY = float.NegativeInfinity;
+        private Vector3 _lastPosition;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => ActiveItems.Clear();
@@ -74,10 +76,10 @@ namespace BustWars.Game.Inventory
 
         private void Update()
         {
-            // Lost in the void: gone for good (keeps the physics budget and float precision).
-            if (transform.position.y < _deathHeightY)
+            // Lost in the void: gone for good (keeps the physics budget and float precision). Host decides.
+            if (transform.position.y < _deathHeightY && Net.HasAuthority)
             {
-                Destroy(gameObject);
+                Net.Despawn(gameObject);
                 return;
             }
             if (_ignoredThrower != null && Time.time >= _ignoreUntil)
@@ -85,7 +87,14 @@ namespace BustWars.Game.Inventory
                 foreach (Collider c in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, _ignoredThrower, false);
                 _ignoredThrower = null;
             }
-            if (throwTrail != null) throwTrail.emitting = !_body.IsSleeping() && _body.linearVelocity.sqrMagnitude > trailMinSpeed * trailMinSpeed;
+            if (throwTrail != null)
+            {
+                // Measured from the movement, so it also works on clients where the body only follows.
+                float dt = Time.deltaTime;
+                float speedSqr = dt > 0f ? (transform.position - _lastPosition).sqrMagnitude / (dt * dt) : 0f;
+                throwTrail.emitting = speedSqr > trailMinSpeed * trailMinSpeed;
+            }
+            _lastPosition = transform.position;
         }
 
         private void OnCollisionEnter(Collision collision)
@@ -96,6 +105,14 @@ namespace BustWars.Game.Inventory
             _lastImpactTime = Time.time;
 
             Vector3 point = collision.GetContact(0).point;
+            // Online, only the host simulates: it tells every machine to play the impact.
+            if (Net.IsOnline && TryGetComponent(out NetworkItem net) && net.IsSpawned) net.AnnounceImpact(point, speed);
+            else PlayImpact(point, speed);
+        }
+
+        /// <summary>Knock sound, and chips and dust on hard impacts.</summary>
+        public void PlayImpact(Vector3 point, float speed)
+        {
             float volume = Mathf.InverseLerp(ImpactSoundMinSpeed, 15f, speed);
             SfxPlayer.PlayAt(itemId == ItemIds.Brick ? Sfx.KnockStone : Sfx.KnockWood, point, 0.3f + 0.7f * volume);
             if (speed > 6f)

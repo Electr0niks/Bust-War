@@ -69,6 +69,7 @@ namespace BustWars.Editor
 
             System.IO.Directory.CreateDirectory(Root + "/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
+            ReserializeSceneNetworkObjects(scene); // scene ids for the shared busts, dummy and items (needs the saved path)
             AddToBuildSettings(ScenePath);
             Debug.Log($"Arena greybox created: {ScenePath}. Press Play.");
         }

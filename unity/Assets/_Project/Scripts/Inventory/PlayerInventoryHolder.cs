@@ -3,6 +3,7 @@ using BustWars.Core.Config;
 using BustWars.Core.Inventory;
 using BustWars.Game.Audio;
 using BustWars.Game.Config;
+using BustWars.Game.Network;
 using BustWars.Game.Player;
 using UnityEngine;
 
@@ -11,6 +12,8 @@ namespace BustWars.Game.Inventory
     /// <summary>
     /// M1 step 5: the player's hotbar. Rules live in Core.Inventory.PlayerInventory; this script reads the
     /// keys (E pick up, 1-5 and wheel select, G drop one) and spawns or removes the world objects.
+    /// M2: "Authority..." methods run the rules (offline or on the host); online, the local player's keys
+    /// become requests to the host (PlayerActions), which sends the resulting inventory back.
     /// </summary>
     public sealed class PlayerInventoryHolder : MonoBehaviour
     {
@@ -21,6 +24,7 @@ namespace BustWars.Game.Inventory
 
         private ItemsConfig _items;
         private CharacterController _body;
+        private PlayerActions _actions; // online only: the requests sent to the host
 
         public PlayerInventory Inventory { get; private set; }
         public ItemCatalog Catalog => catalog;
@@ -44,6 +48,7 @@ namespace BustWars.Game.Inventory
             _items = balance.items;
             Inventory = new PlayerInventory(balance.player.inventorySlots, balance.player.maxStack);
             _body = GetComponent<CharacterController>();
+            _actions = GetComponent<PlayerActions>();
         }
 
         private void Update()
@@ -76,25 +81,62 @@ namespace BustWars.Game.Inventory
             return hit.collider.GetComponentInParent<WorldItem>();
         }
 
+        // Local player's key: offline the rules run here, online the host is asked.
         private void TryPickUp()
         {
             WorldItem item = ItemUnderCrosshair();
             if (item == null) return;
+            if (Net.IsOnline) { _actions.RequestPickUp(item, Inventory.SelectedIndex); return; }
+            AuthorityPickUp(item, Inventory.SelectedIndex);
+        }
+
+        /// <summary>
+        /// Rules of a pickup (offline or on the host): checks range and room, adds the item, removes it from
+        /// the world. Returns the slot that received it, or -1 when refused.
+        /// </summary>
+        public int AuthorityPickUp(WorldItem item, int selected)
+        {
+            if (item == null || !item.enabled) return -1;
+            float reach = _items.pickupRangeM + 1f; // tolerance for latency and the eye offset
+            if ((item.transform.position - view.position).sqrMagnitude > reach * reach) return -1;
+            Inventory.Select(selected);
 
             int added = Inventory.Add(item.ItemId, 1);
             if (added == 0)
             {
-                SfxPlayer.Play2D(Sfx.Denied, 0.6f);
-                Denied?.Invoke("shop.inventoryFull");
-                return;
+                OnRefused("shop.inventoryFull");
+                return -1;
             }
-
-            SfxPlayer.Play2D(Sfx.Pop, 0.8f);
             int filled = SlotHolding(item.ItemId);
-            PickupFlight.Begin(item, view);
-            Changed?.Invoke();
-            if (filled >= 0) SlotFilled?.Invoke(filled);
+            if (Net.IsOnline) Net.Despawn(item.gameObject);
+            else PickupFlight.Begin(item, view);
+            OnContentsChanged(filled);
+            return filled;
         }
+
+        /// <summary>Feedback of an accepted pickup or drop on the local player (pop, slot pulse, refresh).</summary>
+        public void OnContentsChanged(int filledSlot)
+        {
+            if (filledSlot >= 0 && IsLocalPlayer) SfxPlayer.Play2D(Sfx.Pop, 0.8f);
+            Changed?.Invoke();
+            if (filledSlot >= 0) SlotFilled?.Invoke(filledSlot);
+        }
+
+        /// <summary>A refused action, with the text key of the reason (shown and heard by the local player).</summary>
+        public void OnRefused(string reasonKey)
+        {
+            if (IsLocalPlayer) SfxPlayer.Play2D(Sfx.Denied, 0.6f);
+            Denied?.Invoke(reasonKey);
+        }
+
+        /// <summary>Client: copies the host's inventory, slot by slot.</summary>
+        public void ApplySnapshot(string[] ids, int[] counts)
+        {
+            for (int i = 0; i < Inventory.SlotCount && i < ids.Length; i++)
+                Inventory.SetSlot(i, string.IsNullOrEmpty(ids[i]) ? null : ids[i], counts[i]);
+        }
+
+        private bool IsLocalPlayer => isActiveAndEnabled;
 
         // Slot that holds the item after a pickup: the selected one when it has it, else the first match.
         private int SlotHolding(string itemId)
@@ -107,14 +149,24 @@ namespace BustWars.Game.Inventory
 
         private void DropOne()
         {
+            if (Inventory.Selected.IsEmpty) return;
+            if (Net.IsOnline) { _actions.RequestDrop(Inventory.SelectedIndex, view.forward); return; }
+            AuthorityDrop(Inventory.SelectedIndex, view.forward);
+        }
+
+        /// <summary>Rules of a drop (offline or on the host): one of the selected item, in front of the player.</summary>
+        public void AuthorityDrop(int selected, Vector3 lookDirection)
+        {
+            Inventory.Select(selected);
             string id = Inventory.TakeOneFromSelected();
             if (id == null) return;
-            Vector3 flatForward = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
+            Vector3 flatForward = Vector3.ProjectOnPlane(lookDirection, Vector3.up).normalized;
+            if (flatForward.sqrMagnitude < 0.01f) flatForward = transform.forward;
             Vector3 at = transform.position + Vector3.up * 1.0f + flatForward * _items.dropForwardM;
             WorldItem spawned = Spawn(id, at, Quaternion.LookRotation(flatForward));
             if (spawned != null && _body != null) spawned.Throw(_body, flatForward * _items.dropSpeed, Vector3.zero);
             SfxPlayer.PlayAt(Sfx.Plop, at, 0.7f);
-            Changed?.Invoke();
+            OnContentsChanged(-1);
         }
 
         /// <summary>Takes one of the selected item if it can be thrown; null otherwise.</summary>
@@ -134,7 +186,7 @@ namespace BustWars.Game.Inventory
                 Debug.LogError($"PlayerInventoryHolder: no prefab for '{itemId}' in the catalog.", this);
                 return null;
             }
-            return Instantiate(entry.prefab, position, rotation);
+            return Net.Spawn(entry.prefab, position, rotation);
         }
     }
 }

@@ -52,7 +52,7 @@ namespace BustWars.Game.Combat
 
         private void FixedUpdate()
         {
-            if (!IsDown) return;
+            if (!IsDown || !BustWars.Game.Network.Net.HasAuthority) return;
             if (_getUpT < 0f)
             {
                 if (Time.time < _downUntil) return;

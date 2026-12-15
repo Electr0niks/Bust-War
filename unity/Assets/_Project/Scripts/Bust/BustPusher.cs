@@ -1,3 +1,4 @@
+using BustWars.Game.Network;
 using UnityEngine;
 
 namespace BustWars.Game.Bust
@@ -26,7 +27,14 @@ namespace BustWars.Game.Bust
             if (move.sqrMagnitude < 1e-4f || Vector3.Dot(move.normalized, toBust.normalized) < minFacing) return;
 
             _pushedFrame = Time.frameCount;
-            bust.Push(Time.deltaTime);
+            if (Net.IsOnline)
+            {
+                if (_actions == null) _actions = GetComponent<PlayerActions>();
+                _actions.RequestPushBust(bust, Time.deltaTime); // the host decides
+            }
+            else bust.Push(Time.deltaTime);
         }
+
+        private PlayerActions _actions;
     }
 }

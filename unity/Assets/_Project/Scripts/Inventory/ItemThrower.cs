@@ -2,6 +2,7 @@ using BustWars.Core.Config;
 using BustWars.Core.Inventory;
 using BustWars.Game.Audio;
 using BustWars.Game.Config;
+using BustWars.Game.Network;
 using BustWars.Game.Player;
 using UnityEngine;
 
@@ -25,6 +26,7 @@ namespace BustWars.Game.Inventory
         private readonly Collider[] _overlaps = new Collider[8];
         private ThrowingConfig _cfg;
         private CharacterController _body;
+        private PlayerActions _actions; // online only: the requests sent to the host
         private float _heldSec;
         private bool _charging;
         private AudioClip _tension;
@@ -49,6 +51,7 @@ namespace BustWars.Game.Inventory
             }
             _cfg = balance.throwing;
             _body = GetComponent<CharacterController>();
+            _actions = GetComponent<PlayerActions>();
             _tension = BuildTension();
             tensionSource.clip = _tension;
             tensionSource.loop = true;
@@ -98,40 +101,60 @@ namespace BustWars.Game.Inventory
             tensionSource.Stop();
         }
 
+        // Local player's throw: checked here for instant feedback, then run here (offline) or asked of the host.
         private void Throw(float charge)
         {
-            Vector3 dir = view.forward;
-            Vector3 at = view.position + dir * spawnDistanceM;
-            // Never spawn into a wall: the whole object must fit between the eyes and the spawn point.
-            bool blocked = false;
-            if (Physics.Linecast(view.position, at + dir * itemRadiusM, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)
-                && hit.collider != _body)
-            {
-                blocked = hit.distance < itemRadiusM * 1.5f;
-                at = view.position + dir * (hit.distance - itemRadiusM);
-            }
-            if (blocked || !OnlyOwnBody(at))
+            Vector3 eye = view.position, dir = view.forward;
+            if (!TrySpawnPoint(eye, dir, out _))
             {
                 SfxPlayer.Play2D(Sfx.Denied, 0.5f); // pressed against a wall: keep the object
                 return;
             }
+            int selected = holder.Inventory.SelectedIndex;
+            if (Net.IsOnline) _actions.RequestThrow(selected, eye, dir, motor.Velocity, charge);
+            else AuthorityThrow(selected, eye, dir, motor.Velocity, charge);
+            ThrewFrame = Time.frameCount;
+            SfxPlayer.Play2D(Sfx.Whoosh, 0.35f + 0.65f * charge);
+        }
 
+        /// <summary>
+        /// Rules of a throw (offline or on the host): takes one of the selected object and launches it from
+        /// the eyes along dir. The thrower's own speed carries over. Refused if it would spawn in a wall.
+        /// </summary>
+        public bool AuthorityThrow(int selected, Vector3 eye, Vector3 dir, Vector3 throwerVelocity, float charge)
+        {
+            dir = dir.normalized;
+            if (dir.sqrMagnitude < 0.5f || !TrySpawnPoint(eye, dir, out Vector3 at)) return false;
+            holder.Inventory.Select(selected);
             string id = holder.TakeSelectedThrowable();
-            if (id == null) return;
+            if (id == null) return false;
             WorldItem item = holder.Spawn(id, at, Quaternion.LookRotation(dir));
             if (item == null)
             {
                 holder.Inventory.Add(id, 1); // no prefab: give the object back
-                return;
+                holder.OnContentsChanged(-1);
+                return false;
             }
 
-            float speed = ThrowRules.Speed(_cfg, charge);
-            Vector3 velocity = dir * speed + motor.Velocity; // the thrower's own speed carries over
-            Vector3 spin = view.right * (_cfg.spinDegPerSec * Mathf.Deg2Rad);
-            item.Throw(_body, velocity, spin);
-            ThrewFrame = Time.frameCount;
+            float speed = ThrowRules.Speed(_cfg, Mathf.Clamp01(charge));
+            Vector3 right = Vector3.Cross(Vector3.up, dir).normalized;
+            Vector3 spin = right * (_cfg.spinDegPerSec * Mathf.Deg2Rad);
+            item.Throw(_body, dir * speed + throwerVelocity, spin);
+            holder.OnContentsChanged(-1);
+            return true;
+        }
 
-            SfxPlayer.Play2D(Sfx.Whoosh, 0.35f + 0.65f * charge);
+        // Where the object appears: in front of the eyes, but never inside a wall right in front of the player.
+        private bool TrySpawnPoint(Vector3 eye, Vector3 dir, out Vector3 at)
+        {
+            at = eye + dir * spawnDistanceM;
+            if (Physics.Linecast(eye, at + dir * itemRadiusM, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)
+                && hit.collider != _body)
+            {
+                if (hit.distance < itemRadiusM * 1.5f) return false;
+                at = eye + dir * (hit.distance - itemRadiusM);
+            }
+            return OnlyOwnBody(at);
         }
 
         // True when the only collider at the spawn point is the thrower's own body.

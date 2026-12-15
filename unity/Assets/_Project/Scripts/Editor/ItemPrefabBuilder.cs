@@ -70,6 +70,8 @@ namespace BustWars.Editor
             if (pipeline != null) trail.sharedMaterial = pipeline.defaultParticleMaterial;
 
             var item = root.AddComponent<WorldItem>();
+            GreyboxKit.AddHostDrivenNetworking(root);
+            root.AddComponent<BustWars.Game.Network.NetworkItem>();
             var so = new SerializedObject(item);
             so.FindProperty("itemId").stringValue = itemId;
             so.FindProperty("throwTrail").objectReferenceValue = trail;
@@ -78,6 +80,7 @@ namespace BustWars.Editor
             string path = $"{PrefabDir}/Item_{itemId}.prefab";
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
+            GreyboxKit.ReserializePrefab(prefab);
             return prefab.GetComponent<WorldItem>();
         }
     }

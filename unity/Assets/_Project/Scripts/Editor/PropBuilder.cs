@@ -23,6 +23,8 @@ namespace BustWars.Editor
             body.isKinematic = true;
             body.mass = 400f;
             var bust = root.AddComponent<BustController>();
+            GreyboxKit.AddHostDrivenNetworking(root);
+            root.AddComponent<BustWars.Game.Network.NetworkBust>();
 
             // Shoulders slightly wider than the 3 m pedestal: a player on the ground can lean on them to push.
             Part(root.transform, bust, "Shoulders", PrimitiveType.Cube, new Vector3(0f, 0.8f, 0f), new Vector3(3.6f, 1.6f, 3.4f), marble, BustZone.Base);
@@ -72,6 +74,8 @@ namespace BustWars.Editor
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             root.AddComponent<Ragdoll>();
             var dummy = root.AddComponent<TrainingDummy>();
+            GreyboxKit.AddHostDrivenNetworking(root);
+            root.AddComponent<BustWars.Game.Network.NetworkDummy>();
 
             Visual(root.transform, PrimitiveType.Capsule, new Vector3(0f, 0.75f, 0f), new Vector3(0.7f, 0.75f, 0.7f), bodyMat);
             Visual(root.transform, PrimitiveType.Sphere, new Vector3(0f, 1.6f, 0f), new Vector3(0.45f, 0.45f, 0.45f), headMat);

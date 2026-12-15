@@ -6,6 +6,7 @@ using BustWars.Game.Audio;
 using BustWars.Game.Config;
 using BustWars.Game.Feel;
 using BustWars.Game.Inventory;
+using BustWars.Game.Network;
 using UnityEngine;
 
 namespace BustWars.Game.Bust
@@ -33,9 +34,13 @@ namespace BustWars.Game.Bust
         private Quaternion _homeRotation;
         private Quaternion _shownLean = Quaternion.identity;
 
-        public float Angle => _tilt?.Angle ?? 0f;
+        private NetworkBust _net;
+
+        // Online clients show what the host publishes; offline and on the host, the rules answer.
+        private bool ShowsHostState => _net != null && !Net.HasAuthority;
+        public float Angle => ShowsHostState ? _net.Angle : _tilt?.Angle ?? 0f;
         public float FallAngle => _balance?.bust.fallAngleDeg ?? 35f;
-        public bool HasFallen => _tilt != null && _tilt.HasFallen;
+        public bool HasFallen => ShowsHostState ? _net.Fallen : _tilt != null && _tilt.HasFallen;
 
         /// <summary>A hit changed the tilt: result and world point.</summary>
         public event Action<BustHitResult, Vector3> Hit;
@@ -52,28 +57,42 @@ namespace BustWars.Game.Bust
             _homePosition = transform.position;
             _homeRotation = transform.rotation;
             _tilt = new BustTilt(_balance);
+            _net = GetComponent<NetworkBust>();
         }
 
-        /// <summary>A hit pushing the bust along a flat direction (from the attacker toward the bust).</summary>
+        /// <summary>A hit pushing the bust along a flat direction (from the attacker toward the bust). Rules only run offline or on the host.</summary>
         public BustHitResult ApplyHit(BustHitKind kind, Vector3 direction, Vector3 point)
         {
-            if (_tilt.HasFallen) return BustHitResult.Ignored;
+            if (!Net.HasAuthority || _tilt.HasFallen) return BustHitResult.Ignored;
             BustHitResult result = _tilt.ApplyHit(kind, new FlatVector(direction.x, direction.z));
             if (result == BustHitResult.Ignored) return result;
 
+            Publish();
+            if (Net.IsOnline && _net != null) _net.AnnounceHit(result, point);
+            else PlayHitFeedback(result, point);
+            if (result == BustHitResult.Fallen) Fall();
+            return result;
+        }
+
+        /// <summary>Bonk, marble chips and a small shake, on every machine.</summary>
+        public void PlayHitFeedback(BustHitResult result, Vector3 point)
+        {
             SfxPlayer.PlayAt(Sfx.Bonk, point);
             ImpactFx.Emit(Fx.Chips, point, 10, new Color(0.93f, 0.92f, 0.88f));
             Hit?.Invoke(result, point);
-            if (result == BustHitResult.Fallen) Fall();
-            else GameFeel.Light();
-            return result;
+            if (result != BustHitResult.Fallen) GameFeel.Light();
+        }
+
+        private void Publish()
+        {
+            if (Net.IsOnline && _net != null) _net.Publish(_tilt.Angle, _tilt.HasFallen);
         }
 
         // A thrown object hitting any part fast enough (bust.minHitSpeed) is a light hit, pushed from the
         // impact point toward the bust's center. One object rattling against the bust only counts once.
         private void OnCollisionEnter(Collision collision)
         {
-            if (collision.rigidbody == null) return;
+            if (collision.rigidbody == null || !Net.HasAuthority) return;
             var item = collision.rigidbody.GetComponent<WorldItem>();
             if (item == null || collision.relativeVelocity.magnitude < _balance.bust.minHitSpeed) return;
             if (item == _lastItem && Time.time - _lastItemTime < SameObjectCooldownSec) return;
@@ -88,24 +107,37 @@ namespace BustWars.Game.Bust
         }
 
         /// <summary>A player leaning on the bust straightens it (only ever reduces the tilt).</summary>
-        public void Push(float deltaSec) => _tilt.ApplyPush(deltaSec);
+        public void Push(float deltaSec)
+        {
+            if (!Net.HasAuthority) return;
+            _tilt.ApplyPush(deltaSec);
+            Publish();
+        }
 
-        /// <summary>Debug (F6): stands the bust back up, untilted.</summary>
+        /// <summary>Debug (F6, host or offline): stands the bust back up, untilted.</summary>
         public void ResetBust()
         {
+            if (!Net.HasAuthority) return;
             _tilt = new BustTilt(_balance);
             _body.isKinematic = true;
             _body.position = _homePosition;
             _body.rotation = _homeRotation;
             transform.SetPositionAndRotation(_homePosition, _homeRotation);
             _shownLean = Quaternion.identity;
-            WasReset?.Invoke();
+            Publish();
+            if (Net.IsOnline && _net != null) _net.AnnounceReset();
+            else RaiseReset();
         }
+
+        public void RaiseReset() => WasReset?.Invoke();
 
         private void FixedUpdate()
         {
-            if (_tilt.HasFallen) return;
+            // Online clients: the host's NetworkTransform moves the bust.
+            if (!Net.HasAuthority || _tilt.HasFallen) return;
+            float before = _tilt.Angle;
             _tilt.Tick(Time.fixedDeltaTime);
+            if (!Mathf.Approximately(before, _tilt.Angle)) Publish();
 
             // Lean: rotate around the horizontal axis perpendicular to the tilt direction.
             FlatVector t = _tilt.Tilt;
@@ -127,7 +159,13 @@ namespace BustWars.Game.Bust
             _body.isKinematic = false;
             _body.AddForce(dir * fallPushSpeed, ForceMode.VelocityChange);
             _body.AddTorque(Vector3.Cross(Vector3.up, dir) * 1.5f, ForceMode.VelocityChange);
+            if (Net.IsOnline && _net != null) _net.AnnounceFall();
+            else PlayFallFeedback();
+        }
 
+        /// <summary>Crash, jingle, dust, a heavy hit-stop and the Fallen event (victory banner), on every machine.</summary>
+        public void PlayFallFeedback()
+        {
             SfxPlayer.PlayAt(Sfx.Crash, transform.position);
             SfxPlayer.Play2D(Sfx.Jingle, 0.8f);
             ImpactFx.Emit(Fx.Dust, transform.position + Vector3.up, 30, new Color(0.9f, 0.88f, 0.82f, 0.7f));

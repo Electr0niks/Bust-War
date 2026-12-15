@@ -3,6 +3,7 @@ using BustWars.Game.Audio;
 using BustWars.Game.Config;
 using BustWars.Game.Feel;
 using BustWars.Game.Inventory;
+using BustWars.Game.Network;
 using UnityEngine;
 
 namespace BustWars.Game.Combat
@@ -52,6 +53,7 @@ namespace BustWars.Game.Combat
 
         private void FixedUpdate()
         {
+            if (!Net.HasAuthority) return; // online clients: the host moves it
             if (transform.position.y < _balance.arena.deathHeightY) ReturnHome();
 
             if (_pushTimeLeft <= 0f || _ragdoll.IsDown) return;
@@ -65,7 +67,7 @@ namespace BustWars.Game.Combat
 
         private void OnCollisionEnter(Collision collision)
         {
-            if (collision.rigidbody == null || collision.rigidbody.GetComponent<WorldItem>() == null) return;
+            if (!Net.HasAuthority || collision.rigidbody == null || collision.rigidbody.GetComponent<WorldItem>() == null) return;
             Vector3 rel = collision.relativeVelocity;
             if (rel.magnitude < _balance.combat.ragdollMinHitSpeed) return;
 
@@ -75,9 +77,16 @@ namespace BustWars.Game.Combat
             if (_ragdoll.KnockDown(_balance.player.ragdollSec, push, spin))
             {
                 _pushTimeLeft = 0f;
-                SfxPlayer.PlayAt(Sfx.Scream, transform.position);
-                GameFeel.Heavy();
+                if (Net.IsOnline && TryGetComponent(out NetworkDummy net)) net.AnnounceKnockDown();
+                else PlayKnockDownFeedback();
             }
+        }
+
+        /// <summary>Cartoon scream and a heavy hit-stop, on every machine.</summary>
+        public void PlayKnockDownFeedback()
+        {
+            SfxPlayer.PlayAt(Sfx.Scream, transform.position);
+            GameFeel.Heavy();
         }
 
         private void ReturnHome()

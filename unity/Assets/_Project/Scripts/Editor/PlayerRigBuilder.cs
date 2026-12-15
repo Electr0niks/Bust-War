@@ -75,8 +75,11 @@ namespace BustWars.Editor
             so.FindProperty("_sendToOwner").boolValue = false;
             so.ApplyModifiedPropertiesWithoutUndo();
             built.AddComponent<NetworkPlayer>();
+            built.AddComponent<PlayerActions>();
             System.IO.Directory.CreateDirectory(GreyboxKit.Root + "/Prefabs");
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(built, PlayerPrefabPath);
+            GreyboxKit.ReserializePrefab(prefab);
+            GreyboxKit.RegenerateNetworkPrefabList(); // items and player now all have their hashes
             Object.DestroyImmediate(built);
 
             var netGo = new GameObject("NetworkManager");

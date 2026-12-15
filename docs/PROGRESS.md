@@ -92,6 +92,21 @@ M6, étape 2 faite : **les astuces**.
 - Choix fait sans demander : pas d'écran de chargement séparé (la scène est déjà chargée au menu) ; l'écran de menu
   et le lobby jouent ce rôle.
 
+M6, étape 3 faite : **marqueurs Steam** (enregistrement de partie Steam, API Timeline).
+- L'hôte signale les 6 moments du GDD 11.2 (`Match/MatchMoments`, un message réseau par moment) : chute d'un buste
+  et sauvetage par le filet (mis en avant pour les clips), buste qui passe l'angle d'alarme (30°, l'humeur
+  « terrifié »), adversaire envoyé dans le vide ou chute dans le vide, échange réussi, aimant qui attire de l'or.
+  Les moments de joueur ne sont marqués que chez les joueurs concernés ; rien dans le lobby ni en Entraînement.
+- Choix des icônes, priorités et textes dans `Core/Match/TimelineMarkers` (4 tests) ; textes `marker.*` en
+  français et en anglais.
+- `Network/SteamTimelineMarkers` (objet Services) : ajoute les marqueurs, indique à Steam si le joueur est au menu,
+  dans le lobby ou en partie (couleur de la barre), et ouvre une « phase de jeu » par partie, avec le format.
+  Sans Steam, il ne fait rien.
+- Vérifié en réseau (hôte dans l'éditeur, client compilé à 100 ms) : 0 marqueur dans le lobby, 1 après une chute
+  dans le vide, 2 de plus quand le buste orange crie puis tombe ; 0 erreur côté hôte et client ; CI à 228 tests.
+  **Non vérifié** : filet, échange et aimant en jeu (même chemin de code) ; l'affichage réel dans la barre de
+  l'enregistrement Steam (à regarder avec l'enregistrement de partie activé dans Steam, App ID de test 480).
+
 ### M5 (validé le 15/12/2026)
 
 **M5 : partie complète** (GDD section 13), lancé le 15/12/2026. M3 et M4 **validés par l'utilisateur sans essai à la
@@ -324,7 +339,7 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M6, étape 3 : marqueurs Steam** (API Timeline, GDD section 11.2), après accord de l'utilisateur. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
+**M6, étape 4 : graphismes et sons définitifs, Bustus complet**, après accord de l'utilisateur et sa réponse sur la source des assets (packs CC0, fournis par lui ou faits dans Unity). La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -544,3 +559,4 @@ Aucun (pas encore de code).
 - M6 étape 1 : réglages (souris, champ de vision, confort, qualité, écran, volume, langue), touches remappables,
   menu pause, boutons Réglages et Quitter du menu principal.
 - M6 étape 2 : astuces (menu, lobby, préparation) tirées de la configuration.
+- M6 étape 3 : marqueurs Steam (6 moments, mode de jeu, une phase par partie).

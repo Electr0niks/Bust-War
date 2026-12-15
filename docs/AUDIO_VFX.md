@@ -91,5 +91,9 @@ en montée en tension, une autre en mort subite. Courte boucle de victoire et de
 
 ## Sources
 
-Sons provisoires : packs audio de Kenney (CC0). Sons finaux : banques libres (licence à vérifier une par une,
+M6 : 27 sons viennent des packs Kenney (CC0) Impact Sounds, Interface Sounds et Music Jingles, rangés dans
+`Assets/_Project/Audio/Resources/Sfx/<Nom>/` (plusieurs variantes jouées au hasard, ramenées en mono et au niveau des
+sons d'avant ; licence dans `Audio/LICENSE_Kenney.txt`). Les sons sans équivalent dans ces packs (explosion, chute du
+buste, gong, cor, alarme, cri, arc, aimant…) restent générés par le code en attendant mieux.
+Sons provisoires d'origine : packs audio de Kenney (CC0). Sons finaux : banques libres (licence à vérifier une par une,
 fichier de licence gardé à côté) ou enregistrements maison. Pas de sons générés par IA (déclaration Steam).

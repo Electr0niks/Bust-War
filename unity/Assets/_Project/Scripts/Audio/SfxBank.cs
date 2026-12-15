@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace BustWars.Game.Audio
 {
-    /// <summary>Every placeholder sound of M1 (docs/AUDIO_VFX.md), generated once in code.</summary>
+    /// <summary>Every sound effect of the game (docs/AUDIO_VFX.md).</summary>
     public enum Sfx
     {
         Pop,          // pick up, respawn arrival
@@ -56,24 +56,52 @@ namespace BustWars.Game.Audio
         Alarm,        // sudden death starts
     }
 
-    /// <summary>Builds the clips of <see cref="Sfx"/>. Keep one instance and destroy it with its owner.</summary>
+    /// <summary>
+    /// Builds the clips of <see cref="Sfx"/>. M6: recorded sounds in Resources/Sfx/&lt;name&gt;/ (Kenney packs, CC0,
+    /// see Audio/LICENSE_Kenney.txt) win, with a random variant each time; the others stay generated in code.
+    /// Keep one instance and destroy it with its owner.
+    /// </summary>
     public sealed class SfxBank
     {
         private const int Rate = 44100;
-        private readonly AudioClip[] _clips;
+        private readonly AudioClip[][] _clips;
+        private readonly int[] _last;
+        private readonly bool[] _generated;
 
         public SfxBank()
         {
             var values = (Sfx[])System.Enum.GetValues(typeof(Sfx));
-            _clips = new AudioClip[values.Length];
-            foreach (Sfx s in values) _clips[(int)s] = Build(s);
+            _clips = new AudioClip[values.Length][];
+            _last = new int[values.Length];
+            _generated = new bool[values.Length];
+            foreach (Sfx s in values)
+            {
+                AudioClip[] recorded = Resources.LoadAll<AudioClip>("Sfx/" + s);
+                foreach (AudioClip c in recorded) c.LoadAudioData(); // no delay on the first hit
+                _generated[(int)s] = recorded.Length == 0;
+                _clips[(int)s] = recorded.Length > 0 ? recorded : new[] { Build(s) };
+            }
         }
 
-        public AudioClip this[Sfx s] => _clips[(int)s];
+        /// <summary>One variant of the sound, never the same one twice in a row.</summary>
+        public AudioClip this[Sfx s]
+        {
+            get
+            {
+                AudioClip[] v = _clips[(int)s];
+                if (v.Length == 1) return v[0];
+                int i = Random.Range(0, v.Length - 1);
+                if (i >= _last[(int)s]) i++;
+                _last[(int)s] = i;
+                return v[i];
+            }
+        }
 
         public void Destroy()
         {
-            foreach (AudioClip c in _clips) Object.Destroy(c);
+            // Only the generated clips: loaded ones are assets.
+            for (int i = 0; i < _clips.Length; i++)
+                if (_generated[i]) Object.Destroy(_clips[i][0]);
         }
 
         private static AudioClip Build(Sfx s)

@@ -57,7 +57,7 @@ public class TimelineMarkersTests
     public void The_alarm_is_the_terrified_mood_angle()
     {
         BalanceConfig cfg = TestConfig.Load();
-        Assert.Equal(cfg.bust.moodThresholdsDeg[2], TimelineMarkers.AlarmAngleDeg(cfg));
-        Assert.True(TimelineMarkers.AlarmAngleDeg(cfg) < cfg.bust.fallAngleDeg);
+        Assert.Equal(cfg.bust.moodThresholdsDeg[2], TimelineMarkers.AlarmAngleDeg(cfg.bust));
+        Assert.True(TimelineMarkers.AlarmAngleDeg(cfg.bust) < cfg.bust.fallAngleDeg);
     }
 }

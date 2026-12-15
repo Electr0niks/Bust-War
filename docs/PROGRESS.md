@@ -275,8 +275,9 @@ M4, étape 5 : **revue de code du M4** (10 constats), 9 corrigés :
 - cloche ou filet sur une carte sans buste : refus affiché ; commentaires en anglais ;
 - tolérances de cale et d'accroche passées dans `balance.json` (`wedgeContactM`, `bustPieceAttachM`).
 - Revérifié en réseau : porte, sol glissant, cale, cloche, filet, filet cassé par une bombe (le buste tombe), aucune erreur.
-- **En attente de validation** : les choix de conception pris sans le GDD (sens de poussée des défenses, valeurs du
-  trampoline et du ventilateur, portée de 8 m pour la cloche et le filet, filet cassé par une bombe).
+- Choix de conception validés par l'utilisateur et reportés dans le GDD v1.21 (section 9) : sens de poussée des
+  défenses, valeurs du sol glissant, du trampoline et du ventilateur, portée de 8 m, filet cassé par une bombe.
+- **M4 codé, en attente de validation à la main** (critères du jalon, GDD section 13).
 
 **Validation du M2, à faire plus tard** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
 bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session

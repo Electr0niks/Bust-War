@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.20 du 15/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.21 du 15/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -246,6 +246,8 @@ Règles :
   - **aperçu clair** : vert si la pose est possible, rouge sinon, avec la raison sous le viseur (`docs/UI.md`) ;
   - **pas d'aller-retour** : les pièces s'empilent dans l'inventaire (jusqu'à 99) ; on achète une fois à la boutique de sa base, puis on construit n'importe où.
 - Une pièce posée est définitive : pas d'annulation ni de remboursement (pour la reprendre, il faut la casser).
+- **Défenses à effet** (v1.21) : le sol glissant, le trampoline et le ventilateur agissent **dans le sens où regardait celui qui les a posés** (R pour corriger). Porte d'équipe, sol glissant et trampoline n'agissent que sur l'équipe adverse ; le ventilateur souffle sur tout le monde. Valeurs de départ : sol glissant 4 m/s, l'adversaire n'y garde que 30 % de son contrôle ; trampoline : projection de 10 m à 55° ; ventilateur : 4 m/s sur les joueurs jusqu'à 6 m, coupé par toute pièce posée devant lui (section 15, `defenses`).
+- **Défenses du buste** (v1.21) : la cloche de verre et le filet de sécurité ne se visent pas, ils s'accrochent d'eux-mêmes au buste de son équipe (la cloche par-dessus, le filet au bord du vide derrière le socle), à condition d'être à moins de 8 m de lui. Un filet détruit par une bombe ne sauve pas le buste dans la même explosion.
 - Les défenses sont **statiques** tant qu'elles tiennent ; elles ne deviennent des morceaux physiques qu'en cassant (allège le réseau).
 - Les bases ne sont jamais remises à zéro pendant la partie.
 
@@ -489,6 +491,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.21 (15/12/2026)** : règles des défenses validées au M4 (section 9) : sens de poussée des défenses à effet, valeurs du sol glissant, du trampoline et du ventilateur, cloche et filet accrochés au buste de son équipe à moins de 8 m, filet détruit par une bombe sans effet dans la même explosion.
 - **v1.20 (15/12/2026)** : critères de rendu (section 11) : low poly chanfreiné propre, lumière directionnelle franche et ambiance froide dans les ombres, brouillard sous les îles, bloom léger sur les émissifs, AO subtile ; la lisibilité passe avant la géométrie.
 - **v1.19 (14/12/2026)** : déplacements « Vivant » choisis dans le terrain d'essai : accélérations souples, légère inertie, caméra et arme vivantes, sons de pas, caméra qui glisse sur les marches (section 4, `balance.json`).
 - **v1.18 (14/12/2026)** : quatre mécaniques de skill validées : s'accroupir sans tomber du bord, coup à la tête ×1,5, élan (projection selon la vitesse du frappeur), aucun avantage à viser en sautant (section 4).

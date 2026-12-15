@@ -151,6 +151,11 @@ Toutes reportées dans le GDD v1.1 (14/12/2026).
 - Demandé par l'utilisateur : critères de rendu dans l'esprit de Moon Sweepers (low poly chanfreiné propre, lumière
   franche, ombres froides, brouillard sous les îles, bloom léger sur les émissifs, AO subtile, lisibilité d'abord).
 
+**GDD v1.21**
+- Validé par l'utilisateur au M4 : les défenses à effet poussent dans le sens où regardait le poseur ; sol glissant
+  4 m/s (30 % de contrôle), trampoline 10 m à 55°, ventilateur 4 m/s jusqu'à 6 m ; cloche et filet accrochés au buste
+  de son équipe à moins de 8 m ; un filet détruit par une bombe ne sauve pas le buste dans la même explosion.
+
 ## Idées rejetées (ne pas reproposer)
 
 - Annuler une pose dans les 3 s avec remboursement : une pièce posée est définitive

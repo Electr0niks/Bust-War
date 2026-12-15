@@ -97,6 +97,7 @@ namespace BustWars.Core.Config
         public float trainingBustResetSec; // training: a fallen bust stands back up after this
         public float voidCreditSec;     // a fall into the void counts for the last enemy who hit within this time (titles)
         public int endTitlesCount;
+        public float tipEverySec;       // tips (connecting, lobby, preparation) change this often
     }
 
     [Serializable]

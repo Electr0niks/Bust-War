@@ -20,7 +20,8 @@
     "defaultTeamSize": 2,
     "maxTeamSize": 3,
     "trainingBustResetSec": 3,
-    "endTitlesCount": 4
+    "endTitlesCount": 4,
+    "tipEverySec": 8
   },
   "bust": {
     "fallAngleDeg": 35,

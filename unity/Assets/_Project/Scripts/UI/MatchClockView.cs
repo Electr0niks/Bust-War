@@ -54,6 +54,11 @@ namespace BustWars.Game.UI
                 if (_shownSec != -2) { _shownSec = -2; _clock.text = Localizer.Get("menu.training"); _clock.color = Color.white; }
                 return;
             }
+            if (_director.InLobby) // the clock starts with the match, not in the lobby
+            {
+                if (_shownSec != -3) { _shownSec = -3; _clock.text = _countdown.text = string.Empty; }
+                return;
+            }
             ShowClock(clock);
             ShowCountdown(clock);
             if (_banner.text.Length > 0 && Time.unscaledTime >= _bannerUntil) _banner.text = string.Empty;

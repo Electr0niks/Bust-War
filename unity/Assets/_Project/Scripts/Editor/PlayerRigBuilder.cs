@@ -163,6 +163,7 @@ namespace BustWars.Editor
             hud.AddComponent<MatchClockView>();
             hud.AddComponent<ResultsView>();
             hud.AddComponent<LobbyView>();
+            hud.AddComponent<TipView>(); // M6: tips in the lobby and during the preparation
             if (enemyBust != null)
             {
                 var gauge = hud.AddComponent<TiltGaugeView>();

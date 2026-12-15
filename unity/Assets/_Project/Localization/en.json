@@ -567,15 +567,15 @@
     },
     {
       "key": "tip.pickaxe",
-      "text": "The pickaxe breaks walls three times faster than the mallet."
+      "text": "The pickaxe breaks buildings {0} times faster than the mallet, but it never moves the bust."
     },
     {
       "key": "tip.push",
-      "text": "Push your bust to straighten it: pushing can never topple it."
+      "text": "Empty-handed, push your bust to straighten it by {0}° per second: it can never make it fall."
     },
     {
       "key": "tip.wedge",
-      "text": "A plank wedged against the pedestal halves hits from that side."
+      "text": "A plank wedged against the pedestal, on the side the bust leans, softens hits from that side."
     },
     {
       "key": "tip.void",
@@ -588,6 +588,62 @@
     {
       "key": "tip.detour",
       "text": "Center blocked? Build your own bridge over the void."
+    },
+    {
+      "key": "tip.title",
+      "text": "Tip"
+    },
+    {
+      "key": "tip.recover",
+      "text": "A bust nobody touches for {0} s slowly straightens itself."
+    },
+    {
+      "key": "tip.malletTop",
+      "text": "Aim high: the mallet tilts the bust {0}° at the top, but only {1}° at the base."
+    },
+    {
+      "key": "tip.safetyNet",
+      "text": "The safety net catches your bust once and brings it back to {0}°."
+    },
+    {
+      "key": "tip.glassBell",
+      "text": "Under its glass bell a bust cannot lean: break the bell first."
+    },
+    {
+      "key": "tip.reinforced",
+      "text": "The reinforced pedestal removes {0}% of the tilt of every hit, except in sudden death."
+    },
+    {
+      "key": "tip.suddenDeath",
+      "text": "At {0} minutes comes sudden death: every hit on a bust counts {1} times."
+    },
+    {
+      "key": "tip.headshot",
+      "text": "A hit to the head deals {0} times the damage, arrows included."
+    },
+    {
+      "key": "tip.momentum",
+      "text": "Hit while sprinting: your blow sends people up to {0}% farther."
+    },
+    {
+      "key": "tip.crouch",
+      "text": "While crouching you cannot walk off an edge: perfect for building over the void."
+    },
+    {
+      "key": "tip.climb",
+      "text": "An enemy wall can be bypassed: put a ramp against it and go over."
+    },
+    {
+      "key": "tip.gold",
+      "text": "Gold is picked up by walking over it. Drop it to give it to a teammate."
+    },
+    {
+      "key": "tip.rare",
+      "text": "A rare item appears in the centre every {0} s, if the pedestal is empty."
+    },
+    {
+      "key": "tip.chargedThrow",
+      "text": "A charged throw flies much faster and can knock an opponent over."
     },
     {
       "key": "debug.fps",

@@ -46,11 +46,14 @@ namespace BustWars.Core.Localization
             return key;
         }
 
-        /// <summary>Text with {0}, {1}… placeholders, e.g. "Il manque {0} or".</summary>
+        /// <summary>Text with {0}, {1}… placeholders, e.g. "Il manque {0} or". Numbers follow the language (1,5 in French).</summary>
         public string Format(string key, params object[] args)
         {
-            return string.Format(CultureInfo.InvariantCulture, Get(key), args);
+            return string.Format(Culture, Get(key), args);
         }
+
+        // GetCultureInfo caches the culture: no static field needed here.
+        private CultureInfo Culture => Language == "fr" ? CultureInfo.GetCultureInfo("fr-FR") : CultureInfo.InvariantCulture;
 
         /// <summary>Convention for enums shown to players: "prefix.EnumValue", e.g. "placement.TooHigh".</summary>
         public static string KeyFor<TEnum>(string prefix, TEnum value) where TEnum : Enum

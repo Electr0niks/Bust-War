@@ -567,15 +567,15 @@
     },
     {
       "key": "tip.pickaxe",
-      "text": "La pioche casse les murs trois fois plus vite que le maillet."
+      "text": "La pioche casse les constructions {0} fois plus vite que le maillet, mais ne fait pas bouger le buste."
     },
     {
       "key": "tip.push",
-      "text": "Pousse ton buste pour le redresser, ça ne peut jamais le faire tomber."
+      "text": "Main vide, pousse ton buste pour le redresser de {0}° par seconde : ça ne peut jamais le faire tomber."
     },
     {
       "key": "tip.wedge",
-      "text": "Une planche calée contre le socle divise par deux les coups venant de ce côté."
+      "text": "Une planche calée contre le socle, du côté où le buste penche, amortit les coups venus de ce côté."
     },
     {
       "key": "tip.void",
@@ -588,6 +588,62 @@
     {
       "key": "tip.detour",
       "text": "Le centre est bloqué ? Construis ton propre pont dans le vide."
+    },
+    {
+      "key": "tip.title",
+      "text": "Astuce"
+    },
+    {
+      "key": "tip.recover",
+      "text": "Un buste que personne ne touche pendant {0} s se redresse tout seul."
+    },
+    {
+      "key": "tip.malletTop",
+      "text": "Vise le haut du buste : le maillet l'y fait pencher de {0}°, contre {1}° à la base."
+    },
+    {
+      "key": "tip.safetyNet",
+      "text": "Le filet de sécurité rattrape ton buste une fois et le remet à {0}°."
+    },
+    {
+      "key": "tip.glassBell",
+      "text": "Sous sa cloche de verre, un buste ne peut plus pencher : il faut d'abord casser la cloche."
+    },
+    {
+      "key": "tip.reinforced",
+      "text": "Le socle renforcé retire {0} % de l'inclinaison de chaque coup, sauf en mort subite."
+    },
+    {
+      "key": "tip.suddenDeath",
+      "text": "À {0} minutes, c'est la mort subite : chaque coup au buste compte {1} fois."
+    },
+    {
+      "key": "tip.headshot",
+      "text": "Un coup à la tête fait {0} fois plus de dégâts, flèches comprises."
+    },
+    {
+      "key": "tip.momentum",
+      "text": "Frappe en sprintant : ton coup projette jusqu'à {0} % plus loin."
+    },
+    {
+      "key": "tip.crouch",
+      "text": "Accroupi, tu ne tombes pas du bord : idéal pour construire au-dessus du vide."
+    },
+    {
+      "key": "tip.climb",
+      "text": "Un mur adverse se contourne : pose une rampe contre lui et passe par-dessus."
+    },
+    {
+      "key": "tip.gold",
+      "text": "L'or se ramasse en marchant dessus. Lâche-le pour le donner à un coéquipier."
+    },
+    {
+      "key": "tip.rare",
+      "text": "Un objet rare apparaît au centre toutes les {0} s, si le piédestal est vide."
+    },
+    {
+      "key": "tip.chargedThrow",
+      "text": "Un lancer chargé part beaucoup plus vite et peut renverser un adversaire."
     },
     {
       "key": "debug.fps",

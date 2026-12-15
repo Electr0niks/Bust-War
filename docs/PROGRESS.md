@@ -80,11 +80,23 @@ M2, étape 3 faite : **déplacements contrôlés par l'hôte, prédits par le jo
   des deux côtés ; tremplin, chute, ramassage, buste côté hôte ; scène hors réseau intacte ; aucune erreur.
   **Non vérifié** : la sensation à la main côté client avec latence (corrections visibles ?).
 
+M2, étape 4 faite : **Steam**.
+- Steamworks.NET 2025.165.0 (paquet git figé) ; FishySteamworks 4.1.1 intégré en source dans
+  `Assets/ThirdParty/FishySteamworks` (licence BSD, le paquet git de cette version ne contient pas le code).
+- `Network/SteamSession` : démarre Steam (App ID 480 via `steam_appid.txt`) ; sans Steam, le jeu reste en réseau local.
+- `Network/SteamLobby` : lobby « amis seulement » de 4, bouton « Inviter des amis » (overlay Steam), rejoindre depuis
+  l'invitation ou la liste d'amis (`+connect_lobby`), connexion à l'hôte par son SteamID via le relais Steam.
+- Le NetworkManager utilise `Multipass` (Tugboat + FishySteamworks) : l'hôte écoute en local et sur Steam.
+- Vérifié : Steam démarre (éditeur et version Windows), lobby créé, bouton d'invitation affiché, client local qui
+  rejoint ; aucune erreur. **Non vérifiable seul** : invitation et connexion par Steam (il faut un 2e compte Steam
+  sur un 2e PC ; Steam refuse de se connecter à soi-même).
+- Pour tester une version Windows hors Steam en développement : copier `unity/steam_appid.txt` à côté de l'exe.
+
 ## Prochaine tâche
 
-Toi : tester à deux sur ton PC (Unity en hôte + `unity\Builds\Client\BustWars.exe -bwlatency 100` qui rejoint),
-surtout la fluidité côté client.
-Ensuite étape 4 : lobby Steam (FishySteamworks, App ID 480), invitations d'amis ; puis le test final du M2 à 4 sur deux PC.
+**Validation du M2** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
+bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session
+dans `docs/PLAYTESTS.md`. Puis revue de code de fin de jalon et passage au M3 (combat et économie).
 Installer le SDK .NET 8 pour relancer `dotnet test` en local.
 À confirmer en test : les 3 corrections d'équilibrage de la v1.6 (section 17 du GDD).
 En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTORM.md`).

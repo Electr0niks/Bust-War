@@ -147,6 +147,10 @@ Toutes reportées dans le GDD v1.1 (14/12/2026).
 - Voulu par l'utilisateur : moins de routes. Une seule route fixe (base, pont, centre, pont, base) ; les
   contournements se construisent ; pas de construction hors de sa base pendant la préparation.
 
+**GDD v1.20**
+- Demandé par l'utilisateur : critères de rendu dans l'esprit de Moon Sweepers (low poly chanfreiné propre, lumière
+  franche, ombres froides, brouillard sous les îles, bloom léger sur les émissifs, AO subtile, lisibilité d'abord).
+
 ## Idées rejetées (ne pas reproposer)
 
 - Annuler une pose dans les 3 s avec remboursement : une pièce posée est définitive

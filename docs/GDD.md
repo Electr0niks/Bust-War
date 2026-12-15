@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.19 du 14/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.20 du 15/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -285,6 +285,16 @@ Règles :
 - Personnages : **petits légionnaires** un peu ridicules (maquette : `docs/art/players_lineup.png`). Gros yeux exorbités, casque en métal avec un grand **plumet aux couleurs de l'équipe** (lisible de loin), tunique, cape et jupe d'équipe, ceinture de cuir, sandales. Même silhouette et même taille pour les deux équipes ; seules les couleurs changent. Le visage reste neutre (crème), l'équipe se lit au plumet, au torse et à la cape.
 - Buste : voir section 11.1.
 - Assets : packs gratuits (Kenney, Quaternius, KayKit, licence à vérifier) et modèles simples faits dans Blender. Éviter les assets générés par IA (déclaration obligatoire sur Steam).
+- **Rendu** (critères ajoutés en v1.20, dans l'esprit de Moon Sweepers) :
+  - **Style** : low poly stylisé, propre et moderne, avec des **arêtes nettes et chanfreinées** (bevel) et des surfaces
+    simples, sans surcharge de micro-détails. Le cel-shading et les contours restent ; le chanfrein accroche la lumière
+    sur les arêtes.
+  - **Éclairage** : lumière directionnelle franche pour des ombres nettes ; lumière ambiante bleutée et froide dans
+    les ombres ; brouillard de profondeur sous les îles (le vide s'efface dans le bleu).
+  - **Post-traitement** : bloom léger, réservé aux éléments émissifs (torches, fissures du buste, ponts et zones
+    actives) ; occlusion ambiante (AO) subtile.
+  - **Priorité** : lisibilité en jeu, cohérence de la palette et retour visuel clair passent avant la complexité
+    géométrique.
 - Priorité visuelle aux **effets** : particules et léger tremblement d'écran à l'impact, traînées derrière les projectiles, ralenti sur la chute du buste, sons cartoon et cris exagérés en ragdoll.
 - Liste de référence des retours visuels et sonores de chaque action : `docs/AUDIO_VFX.md`. Interface et écrans : `docs/UI.md`.
 
@@ -471,6 +481,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.20 (15/12/2026)** : critères de rendu (section 11) : low poly chanfreiné propre, lumière directionnelle franche et ambiance froide dans les ombres, brouillard sous les îles, bloom léger sur les émissifs, AO subtile ; la lisibilité passe avant la géométrie.
 - **v1.19 (14/12/2026)** : déplacements « Vivant » choisis dans le terrain d'essai : accélérations souples, légère inertie, caméra et arme vivantes, sons de pas, caméra qui glisse sur les marches (section 4, `balance.json`).
 - **v1.18 (14/12/2026)** : quatre mécaniques de skill validées : s'accroupir sans tomber du bord, coup à la tête ×1,5, élan (projection selon la vitesse du frappeur), aucun avantage à viser en sautant (section 4).
 - **v1.17 (14/12/2026)** : principe « skill, fluide et lisible » (aucun hasard dans le combat, zone de touche identique à la silhouette, coups lisibles, compensation de latence) ; personnages en petits légionnaires (sections 4 et 11).

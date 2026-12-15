@@ -46,6 +46,38 @@
 
 ## Jalon en cours
 
+**M6 : finitions et sortie** (GDD section 13), lancé le 15/12/2026 après la validation du M5 (sans essai à la main).
+Plan validé : 1. menus et réglages ; 2. astuces ; 3. marqueurs Steam ; 4. graphismes et sons définitifs, Bustus
+complet ; 5. accessibilité ; 6. performance ; 7. build de sortie, textes de la page Steam, revue du M6.
+Questions ouvertes : source des graphismes et des sons (packs CC0, fournis par l'utilisateur ou faits dans Unity),
+compte Steamworks et App ID (la page Steam et son paiement restent à l'utilisateur).
+
+M6, étape 1 faite : **menus et réglages**.
+- Réglages du joueur (`Core/Settings/GameSettings`, 4 tests) sauvegardés sur le PC (`Settings/SettingsStore`) :
+  sensibilité, inverser l'axe vertical, langue (appliquée au prochain lancement), champ de vision (60 à 100°),
+  réduire les effets de caméra (balancement, inclinaison, champ de vision du sprint, tremblements), qualité
+  graphique (basse, moyenne, haute : `Settings/SettingsApplier` règle une copie de l'asset de rendu), plein écran ou
+  fenêtré, volume général.
+- Panneau Réglages à 4 onglets (`UI/SettingsView`), ouvert depuis le menu principal et la pause ; Échap ou Retour
+  le ferme et sauvegarde.
+- Touches remappables (`Player/PlayerControls`, partagées par le joueur et le panneau) : 17 touches, nom affiché selon
+  le clavier (Z sur AZERTY), une touche déjà prise passe à l'ancienne touche de l'autre action, bouton « Touches par
+  défaut ». Échap, la souris et la molette restent fixes.
+- Menu pause (`UI/PauseView`, Échap) : Reprendre, Réglages, Quitter la partie ; le jeu continue, le joueur s'arrête.
+  Échap ferme d'abord la boutique ou les réglages, sans ouvrir la pause dans la même image.
+- Menu principal : boutons Réglages et Quitter ajoutés.
+- Corrigé en passant : l'hôte lancé en ligne de commande (`-bwhost`, `-bwtraining`) avec Steam ouvert levait une
+  erreur (salon Steam demandé avant d'être prêt).
+- Vérifié dans l'éditeur (clavier simulé) : les 4 onglets, changement de touche avec échange, retour aux touches par
+  défaut, champ de vision et qualité appliqués, pause ouverte et fermée, Échap dans la boutique puis dans les
+  réglages, Quitter la partie ramène au menu ; build lancé en Entraînement sans aucune erreur ; 0 erreur,
+  0 avertissement ; CI à 220 tests. **Non vérifié à la main** : glisser les curseurs, changer une touche au vrai
+  clavier, plein écran ou fenêtré dans le build, langue après relancement.
+- Reporté à l'étape 4 : volumes des effets, de la musique et de la voix de Bustus (pas encore de musique ni de voix ;
+  tous les sons passent par le volume général). Le fond « deux Bustus face à face » du menu attend les graphismes.
+
+### M5 (validé le 15/12/2026)
+
 **M5 : partie complète** (GDD section 13), lancé le 15/12/2026. M3 et M4 **validés par l'utilisateur sans essai à la
 main** (à rattraper lors d'une vraie partie) ; M2 toujours à essayer sur deux PC.
 
@@ -276,8 +308,8 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M6 : finitions et sortie** (GDD section 13). Plan à faire valider par l'utilisateur avant de commencer.
-La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
+**M6, étape 2 : astuces** sur l'écran de chargement et pendant la préparation (GDD section 13), après accord de
+l'utilisateur. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -493,3 +525,6 @@ Aucun (pas encore de code).
 - M5 étape 3 : lobby (équipes, format, prêt, lancement), revanche mélangée, retour au lobby.
 - M5 étape 4 : Entraînement (sans chrono ni adversaire, boutique gratuite, buste qui se relève).
 - M5 étape 5 : revue de code du M5 (7 corrections), liste d'essais « fin du M5 ».
+- M5 validé par l'utilisateur ; M6 lancé, plan en 7 étapes validé.
+- M6 étape 1 : réglages (souris, champ de vision, confort, qualité, écran, volume, langue), touches remappables,
+  menu pause, boutons Réglages et Quitter du menu principal.

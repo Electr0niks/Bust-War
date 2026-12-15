@@ -158,6 +158,7 @@ namespace BustWars.Editor
             hud.AddComponent<MessageView>();
             hud.AddComponent<MatchClockView>();
             hud.AddComponent<ResultsView>();
+            hud.AddComponent<LobbyView>();
             if (enemyBust != null)
             {
                 var gauge = hud.AddComponent<TiltGaugeView>();

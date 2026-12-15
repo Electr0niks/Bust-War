@@ -17,6 +17,14 @@ namespace BustWars.Game.Player
 
         public ParticleSystem ArrivalPuff => arrivalPuff;
 
+        /// <summary>Every spawn point of the map, in name order (the same list and indexes on every machine).</summary>
+        public static SpawnPoint[] Sorted()
+        {
+            SpawnPoint[] all = FindObjectsByType<SpawnPoint>();
+            System.Array.Sort(all, (a, b) => string.CompareOrdinal(a.name, b.name));
+            return all;
+        }
+
         public static SpawnPoint Nearest(Vector3 position)
         {
             SpawnPoint best = null;

@@ -31,6 +31,8 @@ namespace BustWars.Game.UI
         private Text _winner;
         private readonly List<Text> _lines = new List<Text>();
         private Button _rematch;
+        private Button _shuffle;
+        private Button _lobby;
         private Text _waiting;
         private MatchDirector _director;
         private FallReplay _replay;
@@ -52,8 +54,12 @@ namespace BustWars.Game.UI
                 Text line = UiFactory.Text(_panel.transform, "Title_" + i, centre, new Vector2(0f, 70f - i * 46f), new Vector2(1000f, 40f), 30);
                 _lines.Add(line);
             }
-            _rematch = UiFactory.Button(_panel.transform, "Rematch", centre, new Vector2(0f, -250f), new Vector2(320f, 56f), Localizer.Get("results.rematch"));
-            _rematch.onClick.AddListener(OnRematch);
+            _rematch = UiFactory.Button(_panel.transform, "Rematch", centre, new Vector2(-370f, -250f), new Vector2(340f, 56f), Localizer.Get("results.rematch"));
+            _rematch.onClick.AddListener(() => OnChoice(0));
+            _shuffle = UiFactory.Button(_panel.transform, "RematchShuffle", centre, new Vector2(0f, -250f), new Vector2(380f, 56f), Localizer.Get("results.rematchShuffle"));
+            _shuffle.onClick.AddListener(() => OnChoice(1));
+            _lobby = UiFactory.Button(_panel.transform, "BackToLobby", centre, new Vector2(370f, -250f), new Vector2(340f, 56f), Localizer.Get("results.backToLobby"));
+            _lobby.onClick.AddListener(() => OnChoice(2));
             _waiting = UiFactory.Text(_panel.transform, "Waiting", centre, new Vector2(0f, -250f), new Vector2(800f, 40f), 24);
             _waiting.text = Localizer.Get("results.waitHost");
             _panel.SetActive(false);
@@ -140,7 +146,10 @@ namespace BustWars.Game.UI
             _titles = _director.Results();
             _revealed = 0;
             foreach (Text line in _lines) line.text = string.Empty;
+            bool online = _director.GetComponent<NetworkMatch>() is NetworkMatch nm && nm.IsSpawned;
             _rematch.gameObject.SetActive(Net.HasAuthority);
+            _shuffle.gameObject.SetActive(Net.HasAuthority && online); // teams and lobby only exist online
+            _lobby.gameObject.SetActive(Net.HasAuthority && online);
             _waiting.gameObject.SetActive(!Net.HasAuthority);
             _panel.SetActive(true);
             _shownAt = Time.unscaledTime;
@@ -152,15 +161,19 @@ namespace BustWars.Game.UI
             _panel.SetActive(false);
             _shownAt = -1f;
             _titles.Clear();
+            if (_director.InLobby) return; // the lobby keeps the controls off and the cursor free
             SetLocked(false);
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
 
-        private void OnRematch()
+        // 0: rematch, 1: rematch with shuffled teams, 2: back to the lobby.
+        private void OnChoice(int choice)
         {
             SfxPlayer.Play2D(Sfx.ShopOpen, 0.6f);
-            if (_director != null) _director.AuthorityRematch();
+            if (_director == null) return;
+            if (choice == 2) _director.AuthorityBackToLobby();
+            else _director.AuthorityRematch(shuffleTeams: choice == 1);
         }
 
         private static void SetLocked(bool locked)

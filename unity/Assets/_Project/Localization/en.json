@@ -700,6 +700,34 @@
     {
       "key": "results.replay",
       "text": "Slow motion"
+    },
+    {
+      "key": "lobby.formatOption",
+      "text": "{0}v{0}"
+    },
+    {
+      "key": "lobby.readyMark",
+      "text": "{0}  ✓"
+    },
+    {
+      "key": "lobby.waitHost",
+      "text": "Everyone is ready: the host will start the match"
+    },
+    {
+      "key": "lobby.why.Ok",
+      "text": "Everyone is ready!"
+    },
+    {
+      "key": "lobby.why.TeamEmpty",
+      "text": "Each team needs at least one player"
+    },
+    {
+      "key": "lobby.why.TeamTooBig",
+      "text": "A team has too many players for this format"
+    },
+    {
+      "key": "lobby.why.NotReady",
+      "text": "Waiting for players who are not ready yet…"
     }
   ]
 }

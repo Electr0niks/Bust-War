@@ -700,6 +700,34 @@
     {
       "key": "results.replay",
       "text": "Ralenti"
+    },
+    {
+      "key": "lobby.formatOption",
+      "text": "{0}v{0}"
+    },
+    {
+      "key": "lobby.readyMark",
+      "text": "{0}  ✓"
+    },
+    {
+      "key": "lobby.waitHost",
+      "text": "Tout le monde est prêt : l'hôte va lancer la partie"
+    },
+    {
+      "key": "lobby.why.Ok",
+      "text": "Tout le monde est prêt !"
+    },
+    {
+      "key": "lobby.why.TeamEmpty",
+      "text": "Il faut au moins un joueur dans chaque équipe"
+    },
+    {
+      "key": "lobby.why.TeamTooBig",
+      "text": "Une équipe a trop de joueurs pour ce format"
+    },
+    {
+      "key": "lobby.why.NotReady",
+      "text": "En attente des joueurs pas encore prêts…"
     }
   ]
 }

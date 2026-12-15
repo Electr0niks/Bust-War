@@ -17,6 +17,8 @@
     "startPlanksPerPlayer": 4,
     "startGoldPerPlayer": 10,
     "voidCreditSec": 6,
+    "defaultTeamSize": 2,
+    "maxTeamSize": 3,
     "endTitlesCount": 4
   },
   "bust": {

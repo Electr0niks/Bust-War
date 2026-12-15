@@ -91,6 +91,22 @@ M5, étape 2 faite : **la fin de partie**.
   Non vérifié : l'écran vu côté client, un vrai joueur qui pousse quelqu'un dans le vide.
 - Reporté à l'étape 3 (lobby et formats) : « Revanche, équipes mélangées » et « Retour au lobby », car le jeu n'a pas
   encore d'écran de lobby ni de choix d'équipe.
+
+M5, étape 3 faite : **le lobby et les formats**.
+- En ligne, la partie s'ouvre sur le lobby (`UI/LobbyView`, docs/UI.md) : colonnes bleue et orange avec les noms,
+  format 1v1, 2v2 ou 3v3 choisi par l'hôte, « Changer d'équipe », « Prêt » (coche verte), « Lancer la partie » pour
+  l'hôte, et une ligne qui dit ce qui manque. Pendant le lobby, le chrono est arrêté et les commandes coupées.
+- Règles (`Core/Match/LobbyRules`, 4 tests) : un arrivant rejoint l'équipe la moins remplie ; on ne change d'équipe que
+  s'il reste de la place ; lancement si chaque équipe a au moins un joueur, aucune ne dépasse le format, et tout le
+  monde est prêt (l'hôte l'est toujours). Équipes inégales permises dans la limite du format (2 contre 1 en 2v2).
+- Nouvelles valeurs : `match.defaultTeamSize` 2 et `match.maxTeamSize` 3.
+- L'équipe d'un joueur suit sa base (point d'apparition choisi par l'hôte, synchronisé par `NetworkPlayer`).
+- Résultats : « Revanche », « Revanche, équipes mélangées » (tirage au hasard, équipes équilibrées à un joueur près)
+  et « Retour au lobby ». Hors ligne, seul « Revanche » est proposé.
+- Vérifié en réseau (client à 100 ms) : arrivée en lobby, refus de lancer tant que le client n'est pas prêt, changement
+  d'équipe, limite du 1v1, lancement, victoire, revanche mélangée, deuxième victoire, retour au lobby ; capture du
+  lobby ; 0 erreur, 0 avertissement. Non vérifié : les clics à la main, le lobby vu côté client, 3 joueurs ou plus.
+- Le chrono « Préparation 2:00 » reste affiché au-dessus du lobby.
 - Petits défauts visibles pendant le ralenti : le point du viseur et le bouton « Inviter des amis » restent affichés.
 
 **M3 : combat et économie** (GDD section 13). M2 validé **provisoirement** le 15/12/2026 sur les tests en local :
@@ -238,9 +254,8 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M5, étape 3 : lobby et formats** : écran de lobby (choix des équipes, format 1v1, 2v2 ou 3v3, lancement par
-l'hôte), puis « Revanche, équipes mélangées » et « Retour au lobby ». Ensuite : étape 4 (Entraînement), étape 5
-(tests et revue du M5).
+**M5, étape 4 : Entraînement** (mode solo pour essayer armes, objets et constructions). Ensuite : étape 5 (tests et
+revue du M5).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -451,3 +466,4 @@ Aucun (pas encore de code).
 - M3 et M4 validés par l'utilisateur sans essai à la main ; M5 lancé.
 - M5 étape 1 : phases de la partie (préparation, milieu, tension, mort subite), fin de partie à la chute d'un buste.
 - M5 étape 2 : fin de partie (statistiques et titres, ralenti de la chute, écran de résultats, Revanche).
+- M5 étape 3 : lobby (équipes, format, prêt, lancement), revanche mélangée, retour au lobby.

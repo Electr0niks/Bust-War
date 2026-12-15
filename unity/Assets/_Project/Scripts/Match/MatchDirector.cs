@@ -9,6 +9,7 @@ using BustWars.Game.Config;
 using BustWars.Game.Economy;
 using BustWars.Game.Inventory;
 using BustWars.Game.Network;
+using BustWars.Game.Player;
 using BustWars.Game.UI;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -34,6 +35,9 @@ namespace BustWars.Game.Match
         private float _nextSync;
         private bool _followed;
         private string _results = string.Empty;
+        private bool _inLobby; // offline (tests, solo) there is no lobby
+        private int _teamSize;
+        private readonly System.Random _random = new System.Random();
 
         public static MatchDirector Current { get; private set; }
 
@@ -46,6 +50,12 @@ namespace BustWars.Game.Match
         public static bool IsPreparation => PhaseNow == MatchPhase.Preparation;
 
         public MatchClock Clock => _clock;
+
+        /// <summary>Players choose their teams; the match has not started (docs/UI.md, lobby).</summary>
+        public bool InLobby => _inLobby;
+
+        /// <summary>Players per team at most: 1 (1v1), 2 (2v2) or 3 (3v3), chosen by the host.</summary>
+        public int TeamSize => _teamSize;
 
         /// <summary>
         /// A new phase started, on every machine. Not announced (no banner, no sound) when a client joins a
@@ -64,6 +74,7 @@ namespace BustWars.Game.Match
             _balance = BalanceLoader.Current;
             if (_balance == null) { enabled = false; return; }
             _clock = new MatchClock(_balance);
+            _teamSize = LobbyRules.ClampTeamSize(_balance, _balance.match.defaultTeamSize);
             _net = GetComponent<NetworkMatch>();
             _shownPhase = _clock.Phase;
             Current = this;
@@ -76,7 +87,7 @@ namespace BustWars.Game.Match
 
         private void Update()
         {
-            _clock.Tick(Time.deltaTime); // clients count between the host's updates
+            if (!_inLobby) _clock.Tick(Time.deltaTime); // clients count between the host's updates
             if (Net.HasAuthority)
             {
                 CheckFallenBusts();
@@ -136,9 +147,42 @@ namespace BustWars.Game.Match
         /// Rules: same lobby, same teams, everything back to the start: clock, busts, pieces, loose objects,
         /// team purchases, rare items, players (health, home, starting stock) and the statistics.
         /// </summary>
-        public void AuthorityRematch()
+        public void AuthorityRematch(bool shuffleTeams = false)
         {
             if (!Net.HasAuthority || !_clock.IsOver) return;
+            if (shuffleTeams) ShuffleTeams();
+            StartOver();
+        }
+
+        /// <summary>Rules: "Retour au lobby": the world is reset and players choose their teams again.</summary>
+        public void AuthorityBackToLobby()
+        {
+            if (!Net.HasAuthority || !_clock.IsOver) return;
+            _inLobby = true;
+            foreach (NetworkPlayer p in Players()) p.AuthoritySetReady(p.IsHostPlayer());
+            StartOver();
+        }
+
+        /// <summary>Host: an online session opens on the lobby.</summary>
+        public void AuthorityOpenLobby()
+        {
+            if (!Net.HasAuthority) return;
+            _inLobby = true;
+            _clock.Restart();
+            Publish();
+        }
+
+        /// <summary>Rules: the host launches the match from the lobby.</summary>
+        public void AuthorityLaunch()
+        {
+            if (!Net.HasAuthority || !_inLobby || LaunchStatus() != LaunchCheck.Ok) return;
+            _inLobby = false;
+            StartOver();
+        }
+
+        // Everything back to the start of a match (clock, world, players, statistics).
+        private void StartOver()
+        {
             _clock.Restart();
             _results = string.Empty;
             MatchStats.Clear();
@@ -164,10 +208,105 @@ namespace BustWars.Game.Match
             ShowChanges();
         }
 
+        // ---- Lobby (docs/UI.md) ----
+
+        /// <summary>Every connected player, host first.</summary>
+        public static List<NetworkPlayer> Players()
+        {
+            var list = new List<NetworkPlayer>(FindObjectsByType<NetworkPlayer>());
+            list.RemoveAll(p => !p.IsSpawned);
+            list.Sort((a, b) => a.OwnerId.CompareTo(b.OwnerId));
+            return list;
+        }
+
+        private static Team TeamOf(NetworkPlayer p) => p.GetComponent<PlayerMotor>().Team;
+
+        private static int Count(Team team, NetworkPlayer except = null)
+        {
+            int n = 0;
+            foreach (NetworkPlayer p in Players())
+                if (p != except && TeamOf(p) == team) n++;
+            return n;
+        }
+
+        /// <summary>What stops the host from launching, for the lobby screen (every machine).</summary>
+        public LaunchCheck LaunchStatus()
+        {
+            bool ready = true;
+            foreach (NetworkPlayer p in Players())
+                if (!p.Ready) ready = false;
+            return LobbyRules.CanLaunch(Count(Team.Blue), Count(Team.Orange), _teamSize, ready);
+        }
+
+        /// <summary>Host: a newcomer joins the smaller team, at a free spawn point of its base.</summary>
+        public void AuthorityAdmit(NetworkPlayer player)
+        {
+            if (!Net.HasAuthority) return;
+            Team team = LobbyRules.AutoTeam(Count(Team.Blue, player), Count(Team.Orange, player));
+            Place(player, team);
+            player.AuthoritySetReady(player.IsHostPlayer()); // the host launches: always ready
+        }
+
+        /// <summary>Host: a player asked for the other team (lobby only, if it has room).</summary>
+        public void AuthoritySwitchTeam(NetworkPlayer player)
+        {
+            if (!Net.HasAuthority || !_inLobby) return;
+            Team other = TeamOf(player) == Team.Blue ? Team.Orange : Team.Blue;
+            if (!LobbyRules.CanSwitchTo(Count(other), _teamSize)) return;
+            Place(player, other);
+            player.AuthoritySetReady(player.IsHostPlayer()); // the host launches: always ready
+        }
+
+        /// <summary>Host: the format (1v1, 2v2, 3v3).</summary>
+        public void AuthoritySetTeamSize(int teamSize)
+        {
+            if (!Net.HasAuthority || !_inLobby) return;
+            _teamSize = LobbyRules.ClampTeamSize(_balance, teamSize);
+            Publish();
+        }
+
+        // The first spawn point of that base not taken by a teammate.
+        private static void Place(NetworkPlayer player, Team team)
+        {
+            SpawnPoint[] spawns = SpawnPoint.Sorted();
+            var taken = new HashSet<int>();
+            foreach (NetworkPlayer p in Players())
+                if (p != player && TeamOf(p) == team) taken.Add(p.HomeIndex);
+            int chosen = -1;
+            for (int i = 0; i < spawns.Length; i++)
+            {
+                if (spawns[i].Team != team) continue;
+                if (chosen < 0) chosen = i; // all taken: share the first one
+                if (!taken.Contains(i)) { chosen = i; break; }
+            }
+            player.AuthoritySetHome(chosen, teleport: true);
+        }
+
+        private void ShuffleTeams()
+        {
+            List<NetworkPlayer> players = Players();
+            Team[] teams = LobbyRules.Shuffle(players.Count, _random);
+            SpawnPoint[] spawns = SpawnPoint.Sorted();
+            int nextBlue = 0, nextOrange = 0;
+            for (int k = 0; k < players.Count; k++)
+            {
+                ref int next = ref teams[k] == Team.Blue ? ref nextBlue : ref nextOrange;
+                int seen = 0, chosen = -1;
+                for (int i = 0; i < spawns.Length; i++)
+                {
+                    if (spawns[i].Team != teams[k]) continue;
+                    if (chosen < 0) chosen = i;
+                    if (seen++ == next) { chosen = i; break; }
+                }
+                next++;
+                players[k].AuthoritySetHome(chosen, teleport: false); // StartOver sends everyone home
+            }
+        }
+
         /// <summary>Test and debug (F9, host or offline): the next phase starts now.</summary>
         public void AuthoritySkipPhase()
         {
-            if (!Net.HasAuthority) return;
+            if (!Net.HasAuthority || _inLobby) return;
             _clock.SkipToNextPhase();
             Publish();
             ShowChanges();
@@ -176,13 +315,15 @@ namespace BustWars.Game.Match
         private void Publish()
         {
             _nextSync = Time.unscaledTime + syncEverySec;
-            if (_net != null && _net.IsSpawned) _net.Publish(_clock.ElapsedSec, _clock.IsOver, _clock.Winner, _results);
+            if (_net != null && _net.IsSpawned) _net.Publish(_clock.ElapsedSec, _clock.IsOver, _clock.Winner, _results, _inLobby, _teamSize);
         }
 
         /// <summary>Online clients: the host's clock and results.</summary>
-        public void Follow(float elapsedSec, bool isOver, Team winner, string results)
+        public void Follow(float elapsedSec, bool isOver, Team winner, string results, bool inLobby, int teamSize)
         {
             if (Net.HasAuthority) return;
+            _inLobby = inLobby;
+            _teamSize = teamSize;
             // The host's time arrives a little late: never step back across a phase start (banner twice).
             // A big step back is a rematch.
             if (elapsedSec < _clock.ElapsedSec && _clock.ElapsedSec - elapsedSec < 2f) elapsedSec = _clock.ElapsedSec;

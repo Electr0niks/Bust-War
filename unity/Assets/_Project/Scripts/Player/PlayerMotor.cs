@@ -103,6 +103,14 @@ namespace BustWars.Game.Player
         private void OnEnable() => AllList.Add(this);
         private void OnDisable() => AllList.Remove(this);
 
+        /// <summary>M5 lobby: the player's base changes (team choice, shuffled rematch), on every machine.</summary>
+        public void SetHome(SpawnPoint home)
+        {
+            if (home == null) return;
+            _home = home.transform;
+            _team = home.Team;
+        }
+
         /// <summary>Moves the feet to a point and drops all speed (respawn).</summary>
         public void Teleport(Vector3 feet, Quaternion facing)
         {

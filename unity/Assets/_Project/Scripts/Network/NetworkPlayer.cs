@@ -1,3 +1,5 @@
+using BustWars.Game.Match;
+using BustWars.Game.Player;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
@@ -5,9 +7,9 @@ using UnityEngine;
 namespace BustWars.Game.Network
 {
     /// <summary>
-    /// M2: one per connected player. The owner's machine controls it (client-authoritative movement,
-    /// synced by NetworkTransform); every other machine only sees its body.
-    /// M5: also the player's name (Steam name, or "Joueur N" without Steam) for the results screen.
+    /// M2: one per connected player. The owner's machine controls it; every other machine only sees its body.
+    /// M5: also the player's name (Steam name, or "Joueur N" without Steam), base (team) and "ready" state in
+    /// the lobby. The host decides; players only ask.
     /// </summary>
     [RequireComponent(typeof(PlayerRigToggle))]
     public sealed class NetworkPlayer : NetworkBehaviour
@@ -15,6 +17,8 @@ namespace BustWars.Game.Network
         private const int MaxNameLength = 24;
 
         private readonly SyncVar<string> _name = new SyncVar<string>(string.Empty);
+        private readonly SyncVar<int> _home = new SyncVar<int>(-1); // index in SpawnPoint.Sorted(), -1: where it appeared
+        private readonly SyncVar<bool> _ready = new SyncVar<bool>();
 
         /// <summary>The name to show; empty until the owner sent it.</summary>
         public string PlayerName => _name.Value;
@@ -22,10 +26,35 @@ namespace BustWars.Game.Network
         /// <summary>A number for players without a name (1 for the host).</summary>
         public int Number => OwnerId + 1;
 
+        public int HomeIndex => _home.Value;
+        public bool Ready => _ready.Value;
+
+        /// <summary>The host's own player (always ready: it launches).</summary>
+        public bool IsHostPlayer() => Owner != null && Owner.IsHost;
+
+        public override void OnStartNetwork()
+        {
+            base.OnStartNetwork();
+            _home.OnChange += OnHomeChanged;
+        }
+
+        public override void OnStopNetwork()
+        {
+            base.OnStopNetwork();
+            _home.OnChange -= OnHomeChanged;
+        }
+
+        public override void OnStartServer()
+        {
+            base.OnStartServer();
+            if (MatchDirector.Current != null) MatchDirector.Current.AuthorityAdmit(this);
+        }
+
         public override void OnStartClient()
         {
             base.OnStartClient();
             GetComponent<PlayerRigToggle>().SetLocal(IsOwner);
+            ApplyHome();
             if (IsOwner) SetNameRpc(SteamSession.Ready ? Steamworks.SteamFriends.GetPersonaName() : string.Empty);
         }
 
@@ -33,6 +62,43 @@ namespace BustWars.Game.Network
         {
             base.OnStopClient();
             if (IsOwner) LocalPlayer.Clear(gameObject);
+        }
+
+        // ---- Host ----
+
+        /// <summary>Host: this player's base is now this spawn point; optionally sent there at once.</summary>
+        public void AuthoritySetHome(int index, bool teleport)
+        {
+            if (!IsServerInitialized) return;
+            _home.Value = index;
+            ApplyHome();
+            if (!teleport) return;
+            SpawnPoint[] spawns = SpawnPoint.Sorted();
+            if (index < 0 || index >= spawns.Length) return;
+            Transform t = spawns[index].transform;
+            GetComponent<PlayerMotor>().Teleport(t.position, Quaternion.Euler(0f, t.eulerAngles.y, 0f));
+        }
+
+        public void AuthoritySetReady(bool ready)
+        {
+            if (IsServerInitialized) _ready.Value = ready;
+        }
+
+        // ---- Requests from the owner ----
+
+        public void RequestSwitchTeam() => SwitchTeamRpc();
+        public void RequestReady(bool ready) => ReadyRpc(ready);
+
+        [ServerRpc]
+        private void SwitchTeamRpc()
+        {
+            if (MatchDirector.Current != null) MatchDirector.Current.AuthoritySwitchTeam(this);
+        }
+
+        [ServerRpc]
+        private void ReadyRpc(bool ready)
+        {
+            if (MatchDirector.Current != null && MatchDirector.Current.InLobby) _ready.Value = ready;
         }
 
         [ServerRpc]
@@ -44,6 +110,17 @@ namespace BustWars.Game.Network
             playerName = clean.ToString().Trim();
             if (playerName.Length > MaxNameLength) playerName = playerName.Substring(0, MaxNameLength);
             _name.Value = playerName;
+        }
+
+        // ---- Every machine ----
+
+        private void OnHomeChanged(int previous, int next, bool asServer) => ApplyHome();
+
+        private void ApplyHome()
+        {
+            int index = _home.Value;
+            SpawnPoint[] spawns = SpawnPoint.Sorted();
+            if (index >= 0 && index < spawns.Length) GetComponent<PlayerMotor>().SetHome(spawns[index]);
         }
     }
 }

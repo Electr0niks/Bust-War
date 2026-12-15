@@ -37,7 +37,8 @@ namespace BustWars.Game.Combat
         private bool _shownDead;
         private bool _shownVisible = true;
 
-        public Team Team { get; private set; }
+        /// <summary>The team of the player's base (it can change in the lobby).</summary>
+        public Team Team => motor != null ? motor.Team : Team.Blue;
         public float MaxHp => _balance != null ? _balance.player.maxHp : 100f;
         public float Hp { get; private set; }
         public bool IsDead { get; private set; }
@@ -62,9 +63,6 @@ namespace BustWars.Game.Combat
 
         private void Start()
         {
-            // The base is the one of the spawn point the player started on (the same on every machine).
-            SpawnPoint home = motor.Home != null ? motor.Home.GetComponent<SpawnPoint>() : null;
-            Team = home != null ? home.Team : Team.Blue;
             motor.Respawned += OnFellIntoVoid;
         }
 

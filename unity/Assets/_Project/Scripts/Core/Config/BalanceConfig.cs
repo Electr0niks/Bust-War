@@ -92,6 +92,8 @@ namespace BustWars.Core.Config
         public float suddenDeathAtSec;
         public int startPlanksPerPlayer;
         public int startGoldPerPlayer;
+        public int defaultTeamSize;     // the lobby starts in 2v2
+        public int maxTeamSize;         // 3v3 at most (six spawn points per map)
         public float voidCreditSec;     // a fall into the void counts for the last enemy who hit within this time (titles)
         public int endTitlesCount;
     }

@@ -232,6 +232,29 @@ public class MovementModelTests
     }
 
     [Fact]
+    public void A_restored_snapshot_replays_exactly_like_the_original()
+    {
+        // Prediction: the client rewinds to the host's state and replays the same inputs.
+        var a = new Sim(_cfg);
+        a.Run(0.5f, Forward(sprint: true));
+        var j = Forward(sprint: true); j.JumpPressed = true;
+        a.Run(Dt, j);
+        MovementState snapshot = a.Model.GetState();
+        float y = a.Y, z = a.Z;
+
+        var b = new Sim(_cfg);
+        b.Model.SetState(snapshot);
+        b.Y = y; b.Z = z;
+
+        a.Run(0.4f, Forward(sprint: true));
+        b.Run(0.4f, Forward(sprint: true));
+
+        Assert.Equal(a.Z, b.Z, 4);
+        Assert.Equal(a.Y, b.Y, 4);
+        Assert.Equal(a.Model.GetState(), b.Model.GetState());
+    }
+
+    [Fact]
     public void Stop_clears_speed_and_buffered_jump_for_a_respawn()
     {
         var s = new Sim(_cfg);

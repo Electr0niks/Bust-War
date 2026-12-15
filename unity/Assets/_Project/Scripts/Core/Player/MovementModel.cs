@@ -17,6 +17,25 @@ namespace BustWars.Core.Player
     }
 
     /// <summary>
+    /// Everything MovementModel remembers between ticks. Plain fields so the network layer can send it
+    /// (M2 prediction: the host's state is sent back and the client replays its inputs from it).
+    /// </summary>
+    public struct MovementState
+    {
+        public float VelocityX;
+        public float VelocityZ;
+        public float VerticalVelocity;
+        public bool Grounded;
+        public bool Crouched;
+        public bool Sprinting;
+        public bool SprintingLastTick;
+        public bool Launched;
+        public float SlideRemaining;
+        public float TimeSinceGrounded;
+        public float JumpBuffer;
+    }
+
+    /// <summary>
     /// Velocity rules of the player (GDD section 4, "Vivant" feel). Engine-free and deterministic so the
     /// host, the owning client (prediction) and the browser movement lab all agree. Collisions are not
     /// handled here: the caller moves the body, then reports ground contact and the real displacement.
@@ -43,6 +62,40 @@ namespace BustWars.Core.Player
 
         /// <summary>Flying from a launch pad: no control until landing (GDD section 10).</summary>
         public bool Launched { get; private set; }
+
+        /// <summary>Snapshot of the whole state (prediction: what the host sends back).</summary>
+        public MovementState GetState() => new MovementState
+        {
+            VelocityX = HorizontalVelocity.X,
+            VelocityZ = HorizontalVelocity.Z,
+            VerticalVelocity = VerticalVelocity,
+            Grounded = Grounded,
+            Crouched = Crouched,
+            Sprinting = Sprinting,
+            SprintingLastTick = _sprintingLastTick,
+            Launched = Launched,
+            SlideRemaining = SlideRemaining,
+            TimeSinceGrounded = _timeSinceGrounded,
+            JumpBuffer = _jumpBuffer,
+        };
+
+        /// <summary>Restores a snapshot; the next ticks then behave exactly as they did after it was taken.</summary>
+        public void SetState(in MovementState s)
+        {
+            HorizontalVelocity = new FlatVector(s.VelocityX, s.VelocityZ);
+            VerticalVelocity = s.VerticalVelocity;
+            Grounded = s.Grounded;
+            Crouched = s.Crouched;
+            Sprinting = s.Sprinting;
+            _sprintingLastTick = s.SprintingLastTick;
+            Launched = s.Launched;
+            SlideRemaining = s.SlideRemaining;
+            _timeSinceGrounded = s.TimeSinceGrounded;
+            _jumpBuffer = s.JumpBuffer;
+            JumpedThisTick = false;
+            SlideStartedThisTick = false;
+            LandedThisTick = false;
+        }
 
         // One-tick events for sounds and camera feel.
         public bool JumpedThisTick { get; private set; }

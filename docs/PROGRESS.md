@@ -276,8 +276,8 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**Validation du M5 par l'utilisateur** : jouer la liste « fin du M5 » de `docs/PLAYTESTS.md` (de préférence à deux,
-sur deux PC). Ensuite : M6 (GDD section 13).
+**M6 : finitions et sortie** (GDD section 13). Plan à faire valider par l'utilisateur avant de commencer.
+La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -375,6 +375,8 @@ Installer le SDK .NET 8 pour relancer `dotnet test` en local.
 En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTORM.md`).
 
 ## Décisions récentes
+
+- 15/12/2026 : M5 validé par l'utilisateur sans essai à la main (liste « fin du M5 » à jouer plus tard) ; le M6 commence.
 
 - 15/12/2026 : construction : avec une pièce en main, clic gauche pour poser, clic droit maintenu pour lancer (la
   planche) ; grille de 1 m, pivot par quarts de tour, portée de 6 m ; une pièce gênée par un joueur, le buste, le

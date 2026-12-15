@@ -23,6 +23,9 @@ namespace BustWars.Editor
         public static readonly Color ArrowColor = new Color(0.9f, 0.9f, 0.85f);
         public static readonly Color GoldColor = new Color(1f, 0.8f, 0.2f);
         public static readonly Color StoneColor = new Color(0.62f, 0.62f, 0.66f);
+        public static readonly Color IceColor = new Color(0.62f, 0.86f, 0.97f);
+        public static readonly Color SpringColor = new Color(0.9f, 0.32f, 0.42f);
+        public static readonly Color FanColor = new Color(0.5f, 0.55f, 0.62f);
         public static readonly Color BombColor = new Color(0.12f, 0.12f, 0.14f);
         public static readonly Color BowlingColor = new Color(0.15f, 0.25f, 0.6f);
         public static readonly Color MagnetColor = new Color(0.85f, 0.15f, 0.15f);
@@ -71,12 +74,24 @@ namespace BustWars.Editor
             WorldItem wallKit = BuildPrefab(ItemIds.StoneWall, new Vector3(0.6f, 0.45f, 0.3f), stone);
             WorldItem platformKit = BuildPrefab(ItemIds.Platform, new Vector3(0.8f, 0.1f, 0.8f), wood);
             WorldItem rampKit = BuildPrefab(ItemIds.Ramp, new Vector3(0.6f, 0.25f, 0.8f), wood);
+            Material ice = GreyboxKit.GetMaterial("Piece_Ice", IceColor);
+            Material spring = GreyboxKit.GetMaterial("Piece_Spring", SpringColor);
+            Material metal = GreyboxKit.GetMaterial("Piece_Fan", FanColor);
+            Material light = GreyboxKit.GetMaterial("Piece_Light", new Color(0.95f, 0.97f, 1f));
+            WorldItem doorKit = BuildPrefab(ItemIds.TeamDoor, new Vector3(0.6f, 0.6f, 0.15f), wood);
+            WorldItem iceKit = BuildPrefab(ItemIds.SlipperyFloor, new Vector3(0.7f, 0.06f, 0.7f), ice);
+            WorldItem springKit = BuildPrefab(ItemIds.Trampoline, new Vector3(0.6f, 0.2f, 0.6f), spring);
+            WorldItem fanKit = BuildPrefab(ItemIds.Fan, new Vector3(0.45f, 0.5f, 0.3f), metal);
             System.IO.Directory.CreateDirectory(PieceDir);
             Material trim = GreyboxKit.GetMaterial("Piece_TeamTrim", Color.white);
             Structure plankPiece = BuildPiece(StructureKind.Plank, wood, trim);
             Structure wallPiece = BuildPiece(StructureKind.StoneWall, stone, trim);
             Structure platformPiece = BuildPiece(StructureKind.Platform, wood, trim);
             Structure rampPiece = BuildPiece(StructureKind.Ramp, wood, trim);
+            Structure doorPiece = BuildPiece(StructureKind.TeamDoor, wood, trim, go => go.AddComponent<TeamDoor>());
+            Structure icePiece = BuildPiece(StructureKind.SlipperyFloor, ice, trim, go => SetMaterial(go.AddComponent<SlipperyFloor>(), "chevronMaterial", light));
+            Structure springPiece = BuildPiece(StructureKind.Trampoline, spring, trim, go => go.AddComponent<Trampoline>());
+            Structure fanPiece = BuildPiece(StructureKind.Fan, metal, trim, go => SetMaterial(go.AddComponent<Fan>(), "bladeMaterial", light));
             WorldItem gold = BuildPrefab(ItemIds.Gold, new Vector3(0.3f, 0.3f, 0.07f), GreyboxKit.GetMaterial("Item_Gold", GoldColor));
 
             var catalog = AssetDatabase.LoadAssetAtPath<ItemCatalog>(CatalogPath);
@@ -92,6 +107,10 @@ namespace BustWars.Editor
                 new ItemCatalog.Entry { itemId = ItemIds.StoneWall, prefab = wallKit, iconColor = StoneColor, structure = wallPiece },
                 new ItemCatalog.Entry { itemId = ItemIds.Platform, prefab = platformKit, iconColor = PlankColor, structure = platformPiece },
                 new ItemCatalog.Entry { itemId = ItemIds.Ramp, prefab = rampKit, iconColor = PlankColor, structure = rampPiece },
+                new ItemCatalog.Entry { itemId = ItemIds.TeamDoor, prefab = doorKit, iconColor = PlankColor, structure = doorPiece },
+                new ItemCatalog.Entry { itemId = ItemIds.SlipperyFloor, prefab = iceKit, iconColor = IceColor, structure = icePiece },
+                new ItemCatalog.Entry { itemId = ItemIds.Trampoline, prefab = springKit, iconColor = SpringColor, structure = springPiece },
+                new ItemCatalog.Entry { itemId = ItemIds.Fan, prefab = fanKit, iconColor = FanColor, structure = fanPiece },
                 new ItemCatalog.Entry { itemId = ItemIds.Brick, prefab = brick, iconColor = BrickColor },
                 new ItemCatalog.Entry { itemId = ItemIds.Pickaxe, prefab = pickaxe, iconColor = PickaxeColor },
                 new ItemCatalog.Entry { itemId = ItemIds.Bat, prefab = bat, iconColor = BatColor },
@@ -112,10 +131,11 @@ namespace BustWars.Editor
         private const string PieceDir = GreyboxKit.Root + "/Prefabs/Pieces";
 
         // A placed piece: no physics body, no moving transform; its shape comes from balance.json (Structure).
-        private static Structure BuildPiece(StructureKind kind, Material mat, Material trim)
+        private static Structure BuildPiece(StructureKind kind, Material mat, Material trim, System.Action<GameObject> extra = null)
         {
             var root = new GameObject($"Piece_{kind}");
             var piece = root.AddComponent<Structure>();
+            extra?.Invoke(root);
             var so = new SerializedObject(piece);
             so.FindProperty("kind").enumValueIndex = (int)kind;
             so.FindProperty("material").objectReferenceValue = mat;
@@ -127,6 +147,13 @@ namespace BustWars.Editor
             Object.DestroyImmediate(root);
             GreyboxKit.ReserializePrefab(prefab);
             return prefab.GetComponent<Structure>();
+        }
+
+        private static void SetMaterial(Object component, string field, Material mat)
+        {
+            var so = new SerializedObject(component);
+            so.FindProperty(field).objectReferenceValue = mat;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // The flying arrow: a thin shaft with a light head, moved by the host (M3 step 2).

@@ -44,6 +44,9 @@ namespace BustWars.Game.Audio
         PlaceStone,   // a stone piece lands
         Rotate,       // R turns the preview
         Crack,        // a piece is hit
+        Spring,       // a trampoline throws someone
+        Slip,         // an enemy starts sliding on a slippery floor
+        DoorRoll,     // a team door opens for a teammate
         BreakWood,    // a wooden piece breaks
         BreakStone,   // a stone piece breaks
     }
@@ -79,6 +82,9 @@ namespace BustWars.Game.Audio
                 case Sfx.Crack: return Noise("Crack", 0.12f, 0.6f, 0.7f, attack: 0.002f);
                 case Sfx.BreakWood: return Noise("BreakWood", 0.5f, 0.7f, 0.9f, attack: 0.005f);
                 case Sfx.BreakStone: return Noise("BreakStone", 0.7f, 0.85f, 1f, attack: 0.005f);
+                case Sfx.Spring: return Tone("Spring", 0.4f, 160f, 620f, 0.05f, 0.8f);
+                case Sfx.Slip: return Tone("Slip", 0.3f, 900f, 450f, 0.5f, 0.35f);
+                case Sfx.DoorRoll: return Tone("DoorRoll", 0.25f, 260f, 180f, 0.45f, 0.35f);
                 case Sfx.Rotate: return Tone("Rotate", 0.05f, 700f, 900f, 0.1f, 0.3f);
                 case Sfx.Denied: return Tone("Denied", 0.18f, 180f, 160f, 0f, 0.35f, square: true);
                 case Sfx.Whoosh: return Noise("Whoosh", 0.3f, 0.12f, 0.6f, attack: 0.4f);

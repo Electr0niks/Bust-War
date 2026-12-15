@@ -33,6 +33,22 @@ MonoBehaviour:
     prefab: {fileID: 8364807776076911738, guid: 8f8e87d0362d76d49bac2ce5106d48bd, type: 3}
     iconColor: {r: 0.86, g: 0.72, b: 0.48, a: 1}
     structure: {fileID: 1403273891353775629, guid: b2d56eb14eea1ee4ea747c594242f4f3, type: 3}
+  - itemId: teamDoor
+    prefab: {fileID: 8721951841544211043, guid: 85520ffb3b4dc554bb79826ea0e09435, type: 3}
+    iconColor: {r: 0.86, g: 0.72, b: 0.48, a: 1}
+    structure: {fileID: 7529361024926149608, guid: 81510d4a21258cb439732b980f21acb3, type: 3}
+  - itemId: slipperyFloor
+    prefab: {fileID: 3078196342057258453, guid: a1d29d5be5ff9e043aed0a20ae945f0c, type: 3}
+    iconColor: {r: 0.62, g: 0.86, b: 0.97, a: 1}
+    structure: {fileID: 7472506179451866153, guid: 6ab8d17d84bf7804d9a1858973632555, type: 3}
+  - itemId: trampoline
+    prefab: {fileID: 8363780947460243568, guid: f594e0d3cab52e645bbc8da4a11781dc, type: 3}
+    iconColor: {r: 0.9, g: 0.32, b: 0.42, a: 1}
+    structure: {fileID: 7407031417020287515, guid: dd7027e32cebfb84c9e2590d6beddcc4, type: 3}
+  - itemId: fan
+    prefab: {fileID: 7242370876981551342, guid: a4b61f11297ee664e97179ab85d71c00, type: 3}
+    iconColor: {r: 0.5, g: 0.55, b: 0.62, a: 1}
+    structure: {fileID: 6459169250065913873, guid: bfccf5a154d4ab54d82d9885f47070ed, type: 3}
   - itemId: brick
     prefab: {fileID: 7351669330409430342, guid: 5f3cecb4f9de39e4181d3c96a2ba5fd9, type: 3}
     iconColor: {r: 0.72, g: 0.33, b: 0.24, a: 1}

@@ -2,6 +2,7 @@ using BustWars.Core.Building;
 using BustWars.Core.Config;
 using BustWars.Core.Economy;
 using BustWars.Core.Inventory;
+using BustWars.Core.Match;
 using Xunit;
 
 namespace BustWars.Core.Tests;
@@ -114,5 +115,59 @@ public class PieceDamageTests
         Assert.Equal(0.75f, StructureRules.Fraction(_cfg, StructureKind.StoneWall, wall.Hp), 0.001f);
         wall.ApplyHit(DamageSource.Bomb);
         Assert.Equal(0f, StructureRules.Fraction(_cfg, StructureKind.StoneWall, wall.Hp), 0.001f);
+    }
+}
+
+public class DefenseTests
+{
+    private readonly BalanceConfig _cfg = TestConfig.Load();
+
+    [Theory]
+    [InlineData(ItemIds.TeamDoor, StructureKind.TeamDoor)]
+    [InlineData(ItemIds.SlipperyFloor, StructureKind.SlipperyFloor)]
+    [InlineData(ItemIds.Trampoline, StructureKind.Trampoline)]
+    [InlineData(ItemIds.Fan, StructureKind.Fan)]
+    public void Effect_defenses_are_placed_from_the_bar(string itemId, StructureKind expected)
+    {
+        Assert.True(ItemIds.IsPlaceable(itemId));
+        Assert.True(Pieces.TryKindOf(itemId, out StructureKind kind));
+        Assert.Equal(expected, kind);
+    }
+
+    [Fact]
+    public void A_team_door_is_as_high_as_a_stone_wall_and_a_trampoline_is_a_small_step()
+    {
+        Assert.Equal(_cfg.building.stoneWallHeightM, Pieces.Size(_cfg, StructureKind.TeamDoor).HeightM, 3);
+        Assert.True(Pieces.Size(_cfg, StructureKind.Trampoline).HeightM <= _cfg.movement.stepHeightM);
+        Assert.True(Pieces.Size(_cfg, StructureKind.SlipperyFloor).HeightM <= _cfg.movement.stepHeightM);
+    }
+
+    [Theory]
+    [InlineData(StructureKind.TeamDoor, false)]
+    [InlineData(StructureKind.SlipperyFloor, false)]
+    [InlineData(StructureKind.Trampoline, false)]
+    [InlineData(StructureKind.Fan, true)]
+    [InlineData(StructureKind.StoneWall, false)]
+    public void Defenses_spare_their_own_team_except_the_fan(StructureKind kind, bool actsOnOwnTeam)
+    {
+        Assert.Equal(actsOnOwnTeam, DefenseRules.ActsOn(kind, Team.Blue, Team.Blue));
+        Assert.Equal(kind != StructureKind.StoneWall, DefenseRules.ActsOn(kind, Team.Blue, Team.Orange));
+    }
+
+    [Theory]
+    [InlineData(3f, 0f, true)]
+    [InlineData(-0.5f, 0f, false)]
+    [InlineData(6.5f, 0f, false)]
+    [InlineData(3f, 0.9f, false)]
+    public void A_fan_blows_straight_ahead_up_to_its_range(float along, float across, bool expected)
+    {
+        Assert.Equal(expected, DefenseRules.InFanStream(along, across, _cfg.defenses.fanRangeM, 0.85f));
+    }
+
+    [Fact]
+    public void Every_effect_defense_is_sold_in_the_defenses_tab()
+    {
+        foreach (string id in new[] { ItemIds.TeamDoor, ItemIds.SlipperyFloor, ItemIds.Trampoline, ItemIds.Fan })
+            Assert.Contains(Shop.Articles(_cfg), a => a.ItemId == id && a.Tab == ShopTab.Defenses);
     }
 }

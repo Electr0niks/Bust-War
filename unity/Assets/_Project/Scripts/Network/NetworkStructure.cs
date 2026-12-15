@@ -44,6 +44,14 @@ namespace BustWars.Game.Network
         [ObserversRpc]
         private void HitRpc(UnityEngine.Vector3 point) => _structure.PlayHit(point);
 
+        public void AnnounceBounce() => BounceRpc();
+
+        [ObserversRpc]
+        private void BounceRpc()
+        {
+            if (TryGetComponent(out Trampoline pad)) pad.PlayAnnounced();
+        }
+
         public void AnnounceBreak() => BreakRpc();
 
         [ObserversRpc]

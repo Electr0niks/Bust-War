@@ -612,6 +612,22 @@
     {
       "key": "shop.desc.stoneWall",
       "text": "Tall wall (2.5 m) nobody can jump. Withstands 60."
+    },
+    {
+      "key": "shop.desc.teamDoor",
+      "text": "Lets your team through, stops the other. Withstands 30."
+    },
+    {
+      "key": "shop.desc.slipperyFloor",
+      "text": "Makes enemies slide the way you were facing. Withstands 10."
+    },
+    {
+      "key": "shop.desc.trampoline",
+      "text": "Throws back any enemy who steps on it. Withstands 6."
+    },
+    {
+      "key": "shop.desc.fan",
+      "text": "Blows players and objects in front of it (6 m). Withstands 15."
     }
   ]
 }

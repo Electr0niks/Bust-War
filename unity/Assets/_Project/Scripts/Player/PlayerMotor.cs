@@ -1,8 +1,12 @@
 using System;
+using System.Collections.Generic;
 using BustWars.Core.Config;
+using BustWars.Core.Match;
 using BustWars.Core.Math;
 using BustWars.Core.Player;
+using BustWars.Game.Building;
 using BustWars.Game.Config;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace BustWars.Game.Player
@@ -14,8 +18,17 @@ namespace BustWars.Game.Player
     /// Pivot of the player object = feet.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
+    [NoAutoStaticsCleanup] // All is cleared by ResetStatics below.
     public sealed class PlayerMotor : MonoBehaviour
     {
+        private static readonly List<PlayerMotor> AllList = new List<PlayerMotor>(8);
+
+        /// <summary>Every player in the scene (team doors let their own team through).</summary>
+        public static IReadOnlyList<PlayerMotor> All => AllList;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => AllList.Clear();
+
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private float standHeight = 1.8f;
         [SerializeField] private float radius = 0.35f;
@@ -33,9 +46,16 @@ namespace BustWars.Game.Player
         private float _deathHeightY = float.NegativeInfinity;
         private float _flightSec;
         private Transform _home;
+        private BalanceConfig _balance;
+        private Team _team;
+        private Structure _slipperyUnder;
 
         /// <summary>Where the player comes back after a fall (the spawn point it started on).</summary>
         public Transform Home => _home;
+
+        /// <summary>The team of the base the player started in (the same on every machine).</summary>
+        public Team Team => _team;
+        public CharacterController Controller => _cc;
 
         public MovementModel Model { get; private set; }
         public float CrouchHeightFactor => _cfg.crouchHeightFactor;
@@ -63,6 +83,7 @@ namespace BustWars.Game.Player
                 enabled = false;
                 return;
             }
+            _balance = balance;
             _cfg = balance.movement;
             Model = new MovementModel(balance);
             _deathHeightY = balance.arena.deathHeightY;
@@ -70,6 +91,7 @@ namespace BustWars.Game.Player
             _knockbackAngleDeg = balance.combat.knockbackAngleDeg;
             SpawnPoint home = SpawnPoint.Nearest(transform.position);
             _home = home != null ? home.transform : null;
+            _team = home != null ? home.Team : Team.Blue;
 
             _cc = GetComponent<CharacterController>();
             _cc.radius = radius;
@@ -77,6 +99,9 @@ namespace BustWars.Game.Player
             _cc.minMoveDistance = 0f;
             SetHeight(standHeight);
         }
+
+        private void OnEnable() => AllList.Add(this);
+        private void OnDisable() => AllList.Remove(this);
 
         /// <summary>Moves the feet to a point and drops all speed (respawn).</summary>
         public void Teleport(Vector3 feet, Quaternion facing)
@@ -190,12 +215,22 @@ namespace BustWars.Game.Player
                 mi.CrouchPressed = i == 0 && cmd.CrouchPressed;
                 mi.CanStand = CanStand();
 
+                // Defenses (slippery floor, trampoline, fans), inside the simulation so host and client agree.
+                DefenseEffect fx = DefenseField.Sample(_balance, transform.position, _cc.height, radius, _team,
+                    Model.Grounded && !Model.Launched);
+                mi.WishDirection = new FlatVector(wish.x, wish.z) * fx.Control;
+                if (!replay && fx.Slippery != null && fx.Slippery != _slipperyUnder && fx.Slippery.TryGetComponent(out SlipperyFloor floor))
+                    floor.PlaySlide(transform.position);
+                _slipperyUnder = fx.Slippery;
+
                 Model.Tick(mi, h);
+                if (fx.Trampoline != null && TryBounce(fx.Trampoline) && !replay && fx.Trampoline.TryGetComponent(out Trampoline pad))
+                    pad.OnBounced();
                 if (!replay && Model.JumpedThisTick) Jumped?.Invoke();
                 if (!replay && Model.SlideStartedThisTick) SlideStarted?.Invoke();
 
                 SetHeight(Model.Crouched ? standHeight * _cfg.crouchHeightFactor : standHeight);
-                MoveBody(h);
+                MoveBody(h, fx.Carry);
                 if (!replay && Model.LandedThisTick) Landed?.Invoke(Model.LandingSpeed);
             }
 
@@ -230,7 +265,18 @@ namespace BustWars.Game.Player
             }
         }
 
-        private void MoveBody(float h)
+        // An enemy trampoline throws the player along its facing (GDD section 9: "renvoie l'assaillant").
+        private bool TryBounce(Structure pad)
+        {
+            if (Model.Launched) return false;
+            Vector3 dir = pad.transform.forward;
+            LaunchVelocity v = BustWars.Core.Combat.Knockback.Velocity(new FlatVector(dir.x, dir.z),
+                _balance.defenses.trampolineKnockbackM, _balance.defenses.trampolineAngleDeg, _cfg.gravity);
+            Model.StartKnockback(v);
+            return Model.Launched;
+        }
+
+        private void MoveBody(float h, Vector3 carry)
         {
             Vector3 start = transform.position;
             Vector3 delta = Velocity * h;
@@ -253,6 +299,9 @@ namespace BustWars.Game.Player
             if (wasGrounded && grounded && Mathf.Abs(snap) > stepSnapThreshold) _stepDelta += snap;
 
             Model.ReportCollisions(grounded, (flags & CollisionFlags.Above) != 0, new FlatVector(moved.x / h, moved.z / h));
+
+            // Pushed by a defense: a separate move, so the player's own speed never absorbs the push.
+            if (carry.sqrMagnitude > 1e-6f) _cc.Move(carry * h);
         }
 
         // Crouched players never walk off an edge (GDD section 4); each axis is checked so they slide along it.

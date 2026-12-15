@@ -171,7 +171,23 @@
     "stoneWallThicknessM": 0.5,
     "platformThicknessM": 0.2,
     "rampRunM": 2,
-    "rampRiseM": 1
+    "rampRiseM": 1,
+    "doorThicknessM": 0.3,
+    "slipperyThicknessM": 0.1,
+    "trampolineHeightM": 0.4,
+    "fanWidthM": 1,
+    "fanHeightM": 1.2,
+    "fanDepthM": 0.6
+  },
+  "defenses": {
+    "slipperyPushSpeed": 4,
+    "slipperyControl": 0.3,
+    "trampolineKnockbackM": 10,
+    "trampolineAngleDeg": 55,
+    "fanRangeM": 6,
+    "fanPlayerSpeed": 4,
+    "fanObjectAccel": 25,
+    "doorOpenDistanceM": 2
   },
   "structureHp": {
     "plank": 10,

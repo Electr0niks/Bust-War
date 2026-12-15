@@ -41,6 +41,8 @@ namespace BustWars.Game.Building
         private Transform _visual;
         private Renderer _trim;
         private Transform _colliders;
+        private Collider _doorPanel;
+        private Renderer _doorPanelVisual;
         private readonly List<Renderer> _parts = new List<Renderer>();
         private readonly List<GameObject> _cracks = new List<GameObject>();
         private MaterialPropertyBlock _block;
@@ -58,6 +60,10 @@ namespace BustWars.Game.Building
         private static void ResetStatics() => ActiveList.Clear();
 
         public StructureKind Kind => kind;
+        /// <summary>Everything seen of the piece (hidden when it breaks): effects add their parts here.</summary>
+        public Transform Visual => _visual;
+        public Collider DoorPanel => _doorPanel;
+        public Renderer DoorPanelVisual => _doorPanelVisual;
         public Team Team => _net != null && _netObject != null && _netObject.IsSpawned && !Net.HasAuthority ? _net.Team : _team;
 
         /// <summary>Resistance left, 0..1, on every machine.</summary>
@@ -105,7 +111,15 @@ namespace BustWars.Game.Building
                 col.SetParent(colliders, false);
                 col.localPosition = box.Center;
                 col.localRotation = box.Rotation;
-                col.gameObject.AddComponent<BoxCollider>().size = box.Size;
+                var boxCollider = col.gameObject.AddComponent<BoxCollider>();
+                boxCollider.size = box.Size;
+                if (box.DoorPanel)
+                {
+                    col.name = "Panel";
+                    _doorPanel = boxCollider;
+                    _doorPanelVisual = Part(_visual, "Panel", box.Center, box.Rotation, box.Size, trimMaterial);
+                    continue;
+                }
                 _parts.Add(Part(_visual, "Part", box.Center, box.Rotation, box.Size, material));
                 AddCracks(box);
             }
@@ -285,8 +299,12 @@ namespace BustWars.Game.Building
         public void ApplyTeam()
         {
             if (_trim == null) return;
-            _block.SetColor("_BaseColor", Team == Team.Blue ? blueColor : orangeColor);
+            Color team = Team == Team.Blue ? blueColor : orangeColor;
+            _block.SetColor("_BaseColor", team);
             _trim.SetPropertyBlock(_block);
+            if (_doorPanelVisual == null) return;
+            _block.SetColor("_BaseColor", team * 0.75f);
+            _doorPanelVisual.SetPropertyBlock(_block);
         }
 
         /// <summary>Rules side: everyone sees and hears the piece land.</summary>
@@ -299,9 +317,12 @@ namespace BustWars.Game.Building
         public void PlayPlaced()
         {
             ApplyTeam();
-            _squashUntil = Time.time + SquashSec;
+            Squash();
             SfxPlayer.PlayAt(kind == StructureKind.StoneWall ? Sfx.PlaceStone : Sfx.PlaceWood, transform.position + Vector3.up * 0.5f);
         }
+
+        /// <summary>A short flattening of the visual (landing, a bounce on a trampoline).</summary>
+        public void Squash() => _squashUntil = Time.time + SquashSec;
 
         private void Update()
         {

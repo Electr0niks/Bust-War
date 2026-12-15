@@ -17,6 +17,7 @@ namespace BustWars.Core.Config
         public ShopConfig shop = new ShopConfig();
         public BuildingConfig building = new BuildingConfig();
         public StructureHpConfig structureHp = new StructureHpConfig();
+        public DefensesConfig defenses = new DefensesConfig();
         public CombatConfig combat = new CombatConfig();
         public FeelConfig feel = new FeelConfig();
         public MovementConfig movement = new MovementConfig();
@@ -264,6 +265,26 @@ namespace BustWars.Core.Config
         public float platformThicknessM;
         public float rampRunM;          // horizontal length of a ramp
         public float rampRiseM;         // height gained by a ramp
+        public float doorThicknessM;
+        public float slipperyThicknessM;
+        public float trampolineHeightM;
+        public float fanWidthM;
+        public float fanHeightM;
+        public float fanDepthM;
+    }
+
+    /// <summary>What the defenses with an effect do (GDD section 9). Starting values, to tune in tests.</summary>
+    [Serializable]
+    public class DefensesConfig
+    {
+        public float slipperyPushSpeed;   // m/s toward the floor's facing, enemies only
+        public float slipperyControl;     // share of their own movement enemies keep on it
+        public float trampolineKnockbackM; // flat distance an enemy is thrown
+        public float trampolineAngleDeg;
+        public float fanRangeM;
+        public float fanPlayerSpeed;      // m/s added to players in front
+        public float fanObjectAccel;      // m/s² on free objects in front
+        public float doorOpenDistanceM;   // a teammate this close opens the door (visual only)
     }
 
     [Serializable]

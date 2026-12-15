@@ -612,6 +612,22 @@
     {
       "key": "shop.desc.stoneWall",
       "text": "Mur haut (2,5 m) qu'on ne saute pas. Résiste à 60."
+    },
+    {
+      "key": "shop.desc.teamDoor",
+      "text": "Laisse passer ton équipe, bloque l'autre. Résiste à 30."
+    },
+    {
+      "key": "shop.desc.slipperyFloor",
+      "text": "Fait glisser les adversaires dans le sens où tu regardais. Résiste à 10."
+    },
+    {
+      "key": "shop.desc.trampoline",
+      "text": "Renvoie l'adversaire qui marche dessus. Résiste à 6."
+    },
+    {
+      "key": "shop.desc.fan",
+      "text": "Souffle devant lui sur joueurs et objets (6 m). Résiste à 15."
     }
   ]
 }

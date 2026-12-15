@@ -228,6 +228,25 @@ M4, étape 2 faite : **résistance et destruction**.
   plateforme d'un coup, fissures visibles ; aucune erreur chez l'hôte ni le client. **Non vérifié** : flèche, brique et
   boule de bowling contre une pièce (branchés, pas testés), sensation du fracas à la main.
 
+M4, étape 3 faite : **porte d'équipe, sol glissant, trampoline éjecteur, ventilateur** (onglet Défenses).
+- Règle commune (décision de conception) : une défense à effet agit **dans le sens où regardait celui qui l'a posée**
+  (R pour corriger). Porte, sol glissant et trampoline n'agissent que sur l'équipe adverse ; le ventilateur souffle sur tous.
+- Porte (`Building/TeamDoor`) : montants et linteau bloquent tout le monde ; le battant ignore le corps des coéquipiers
+  (sur chaque machine) et se replie quand un coéquipier approche (2 m), avec un petit bruit.
+- Sol glissant, trampoline, ventilateur : effet sur les joueurs calculé **dans la simulation du mouvement**
+  (`Building/DefenseField`, appelé par `PlayerMotor`), donc l'hôte et le client prédit sont d'accord.
+  Sol glissant : poussée de 4 m/s, l'adversaire ne garde que 30 % de son contrôle, flèches au sol, son de glissade.
+  Trampoline : projection de 10 m à 55°, « boing » et écrasement vus par tous. Ventilateur : 4 m/s sur les joueurs,
+  25 m/s² sur les objets libres (hôte), portée 6 m, bloqué par toute pièce entre lui et la cible (une planche) ;
+  pales qui tournent, souffle en boucle, bouffées d'air le long du flux. Le buste n'est jamais poussé.
+- Valeurs dans `balance.json` (`building` et nouvelle section `defenses`), reportées dans la section 15 du GDD, à régler en test.
+- Vérifié en réseau (client à 100 ms) : l'adversaire bute sur la porte bleue, le joueur bleu passe ; l'adversaire
+  glisse de 1,5 m hors du sol glissant, le joueur bleu reste immobile dessus ; l'adversaire sur le trampoline est
+  projeté de 10 m (et tombe dans le vide depuis ce bord) ; le ventilateur pousse un joueur de 2 m en 0,5 s, plus rien
+  au-delà de 6 m ni derrière une planche ; capture correcte ; aucune erreur chez l'hôte ni le client.
+  **Non vérifié** : la caisse poussée par le ventilateur (disparue de la zone, sans doute tombée), le ressenti à la main,
+  le « boing » entendu par un troisième joueur.
+
 **Validation du M2, à faire plus tard** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
 bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session
 dans `docs/PLAYTESTS.md`. La revue de code de fin de jalon est faite ; ensuite, passage au M3 (combat et économie).

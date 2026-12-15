@@ -33,6 +33,10 @@ namespace BustWars.Core.Building
                 case ItemIds.StoneWall: kind = StructureKind.StoneWall; return true;
                 case ItemIds.Platform: kind = StructureKind.Platform; return true;
                 case ItemIds.Ramp: kind = StructureKind.Ramp; return true;
+                case ItemIds.TeamDoor: kind = StructureKind.TeamDoor; return true;
+                case ItemIds.SlipperyFloor: kind = StructureKind.SlipperyFloor; return true;
+                case ItemIds.Trampoline: kind = StructureKind.Trampoline; return true;
+                case ItemIds.Fan: kind = StructureKind.Fan; return true;
                 default: kind = StructureKind.Plank; return false;
             }
         }
@@ -45,6 +49,10 @@ namespace BustWars.Core.Building
                 case StructureKind.StoneWall: return new PieceSize(b.pieceWidthM, b.stoneWallHeightM, b.stoneWallThicknessM);
                 case StructureKind.Platform: return new PieceSize(b.pieceWidthM, b.platformThicknessM, b.pieceWidthM);
                 case StructureKind.Ramp: return new PieceSize(b.pieceWidthM, b.rampRiseM, b.rampRunM);
+                case StructureKind.TeamDoor: return new PieceSize(b.pieceWidthM, b.stoneWallHeightM, b.doorThicknessM);
+                case StructureKind.SlipperyFloor: return new PieceSize(b.pieceWidthM, b.slipperyThicknessM, b.pieceWidthM);
+                case StructureKind.Trampoline: return new PieceSize(b.pieceWidthM, b.trampolineHeightM, b.pieceWidthM);
+                case StructureKind.Fan: return new PieceSize(b.fanWidthM, b.fanHeightM, b.fanDepthM);
                 default: return new PieceSize(b.pieceWidthM, b.plankHeightM, b.plankThicknessM);
             }
         }

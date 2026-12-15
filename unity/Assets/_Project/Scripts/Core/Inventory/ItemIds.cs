@@ -53,7 +53,8 @@ namespace BustWars.Core.Inventory
 
         /// <summary>Pieces placed with a left click (GDD section 9). The plank is still thrown with the right button.</summary>
         public static bool IsPlaceable(string itemId) =>
-            itemId == Plank || itemId == StoneWall || itemId == Platform || itemId == Ramp;
+            itemId == Plank || itemId == StoneWall || itemId == Platform || itemId == Ramp
+            || itemId == TeamDoor || itemId == SlipperyFloor || itemId == Trampoline || itemId == Fan;
 
         /// <summary>Rare items of the center pedestal (GDD section 7).</summary>
         public static bool IsRare(string itemId) => itemId == Bomb || itemId == BowlingBall || itemId == Magnet || itemId == SwapBall;

@@ -46,6 +46,27 @@ namespace BustWars.Editor
             return mat;
         }
 
+        /// <summary>See-through material (URP Lit, alpha blended), for previews.</summary>
+        public static Material GetTransparentMaterial(string name, Color color)
+        {
+            string path = $"{MaterialDir}/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat != null) return mat;
+            mat = new Material(GetMaterial("Greybox_Template", Color.white)) { name = name };
+            mat.SetFloat("_Surface", 1f);
+            mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.SetShaderPassEnabled("ShadowCaster", false);
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            mat.color = color;
+            AssetDatabase.CreateAsset(mat, path);
+            return mat;
+        }
+
         public static void CreateSun()
         {
             var sun = new GameObject("Sun").AddComponent<Light>();

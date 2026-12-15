@@ -575,7 +575,7 @@
     },
     {
       "key": "shop.desc.planks4",
-      "text": "Pour construire (bientôt) ou lancer."
+      "text": "Barrière basse (1 m), se pose ou se lance."
     },
     {
       "key": "shop.desc.arrows5",
@@ -592,6 +592,42 @@
     {
       "key": "rare.spawned",
       "text": "Objet rare au centre : {0} !"
+    },
+    {
+      "key": "build.hint",
+      "text": "Clic gauche : poser    R : pivoter"
+    },
+    {
+      "key": "build.tooClose",
+      "text": "Trop près d'une réapparition ou d'une boutique"
+    },
+    {
+      "key": "build.tooHigh",
+      "text": "Trop haut (12 m au maximum)"
+    },
+    {
+      "key": "build.limit",
+      "text": "Limite de 150 pièces atteinte"
+    },
+    {
+      "key": "build.outsideBase",
+      "text": "Hors de ta base pendant la préparation"
+    },
+    {
+      "key": "build.blocked",
+      "text": "Quelque chose gêne"
+    },
+    {
+      "key": "shop.desc.platform",
+      "text": "Sol, pont ou tour. Résiste à 10."
+    },
+    {
+      "key": "shop.desc.ramp",
+      "text": "Pour monter en hauteur. Résiste à 15."
+    },
+    {
+      "key": "shop.desc.stoneWall",
+      "text": "Mur haut (2,5 m) qu'on ne saute pas. Résiste à 60."
     }
   ]
 }

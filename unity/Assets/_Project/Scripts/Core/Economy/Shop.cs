@@ -4,7 +4,7 @@ using BustWars.Core.Inventory;
 
 namespace BustWars.Core.Economy
 {
-    public enum ShopTab { Weapons, Items, Team }
+    public enum ShopTab { Weapons, Items, Defenses, Team }
 
     /// <summary>Team purchases: bought once for the whole team (GDD section 8).</summary>
     public enum TeamUpgrade { None, BaseGenerator, ReinforcedPedestal }
@@ -37,7 +37,7 @@ namespace BustWars.Core.Economy
 
     /// <summary>
     /// The base counter (GDD section 8): weapons, items and team purchases, priced from balance.json.
-    /// Defenses arrive with construction (M4), the fan with them (it is placed).
+    /// Defenses arrive piece by piece during M4.
     /// </summary>
     public static class Shop
     {
@@ -52,8 +52,11 @@ namespace BustWars.Core.Economy
                 new ShopArticle(ItemIds.Bow, ShopTab.Weapons, ItemIds.Bow, 1, w.bow.price),
                 new ShopArticle(ItemIds.Crate, ShopTab.Items, ItemIds.Crate, 1, w.crate.price),
                 new ShopArticle("bricks3", ShopTab.Items, ItemIds.Brick, 3, w.brick.pricePer3),
-                new ShopArticle("planks4", ShopTab.Items, ItemIds.Plank, 4, cfg.shop.planks4),
                 new ShopArticle("arrows5", ShopTab.Items, ItemIds.Arrow, 5, cfg.shop.arrows5),
+                new ShopArticle("planks4", ShopTab.Defenses, ItemIds.Plank, 4, cfg.shop.planks4),
+                new ShopArticle(ItemIds.Platform, ShopTab.Defenses, ItemIds.Platform, 1, cfg.shop.platform),
+                new ShopArticle(ItemIds.Ramp, ShopTab.Defenses, ItemIds.Ramp, 1, cfg.shop.ramp),
+                new ShopArticle(ItemIds.StoneWall, ShopTab.Defenses, ItemIds.StoneWall, 1, cfg.shop.stoneWall),
                 new ShopArticle("baseGenUpgrade", ShopTab.Team, null, 0, cfg.shop.baseGenUpgrade, TeamUpgrade.BaseGenerator),
                 new ShopArticle("reinforcedPedestal", ShopTab.Team, null, 0, cfg.shop.reinforcedPedestal, TeamUpgrade.ReinforcedPedestal),
             };

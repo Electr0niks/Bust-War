@@ -575,7 +575,7 @@
     },
     {
       "key": "shop.desc.planks4",
-      "text": "For building (soon) or throwing."
+      "text": "Low barrier (1 m), placed or thrown."
     },
     {
       "key": "shop.desc.arrows5",
@@ -592,6 +592,42 @@
     {
       "key": "rare.spawned",
       "text": "Rare item in the center: {0}!"
+    },
+    {
+      "key": "build.hint",
+      "text": "Left click: place    R: rotate"
+    },
+    {
+      "key": "build.tooClose",
+      "text": "Too close to a spawn or a shop"
+    },
+    {
+      "key": "build.tooHigh",
+      "text": "Too high (12 m at most)"
+    },
+    {
+      "key": "build.limit",
+      "text": "150-piece limit reached"
+    },
+    {
+      "key": "build.outsideBase",
+      "text": "Outside your base during preparation"
+    },
+    {
+      "key": "build.blocked",
+      "text": "Something is in the way"
+    },
+    {
+      "key": "shop.desc.platform",
+      "text": "Floor, bridge or tower. Withstands 10."
+    },
+    {
+      "key": "shop.desc.ramp",
+      "text": "To get up high. Withstands 15."
+    },
+    {
+      "key": "shop.desc.stoneWall",
+      "text": "Tall wall (2.5 m) nobody can jump. Withstands 60."
     }
   ]
 }

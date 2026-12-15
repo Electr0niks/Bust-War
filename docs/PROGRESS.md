@@ -204,6 +204,20 @@ Les critères de rendu du GDD v1.20 (section 11) s'appliqueront avec les vrais g
 
 Toujours à faire : validation du M3 à la main, et du M2 sur deux PC.
 
+M4, étape 1 faite : **la pose**.
+- Planche, plateforme, rampe et mur en pierre s'achètent dans l'onglet « Défenses » (la planche y passe) et se
+  posent depuis la barre : aperçu transparent vert ou rouge, raison sous le viseur (« Trop près d'une réapparition ou
+  d'une boutique », « Trop haut », « Limite de 150 pièces atteinte », « Quelque chose gêne »), clic gauche pour poser,
+  R pour pivoter d'un quart de tour. La planche se lance toujours au clic droit.
+- Accroche : grille de 1 m, orientation face au regard par quarts de tour ; viser le côté d'une pièce pose la suivante
+  juste à côté, au même niveau (ponts, murs en ligne) ; viser le dessus pose par-dessus.
+- Pièces statiques, construites à partir de `balance.json` (`building`), avec une bande aux couleurs de l'équipe ;
+  elles tombent en place avec un petit écrasement et un choc bois ou pierre, vus et entendus par tous.
+- Au sol (achat, G, mort), une pièce non posée est un petit « kit » qui se ramasse.
+- Vérifié en réseau : plateformes côte à côte, rampe sur une plateforme, refus près d'une réapparition, trop haut, sur
+  un joueur ou une pièce ; pose par le client (équipe orange) ; hors réseau ; aucune erreur. **Non vérifié** : le
+  confort à la main (accroche, aperçu côté client).
+
 **Validation du M2, à faire plus tard** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
 bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session
 dans `docs/PLAYTESTS.md`. La revue de code de fin de jalon est faite ; ensuite, passage au M3 (combat et économie).
@@ -212,6 +226,11 @@ Installer le SDK .NET 8 pour relancer `dotnet test` en local.
 En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTORM.md`).
 
 ## Décisions récentes
+
+- 15/12/2026 : construction : avec une pièce en main, clic gauche pour poser, clic droit maintenu pour lancer (la
+  planche) ; grille de 1 m, pivot par quarts de tour, portée de 6 m ; une pièce gênée par un joueur, le buste, le
+  rocher ou une autre pièce est refusée, les objets au sol sont simplement poussés ; la règle de la préparation
+  attend les phases (M5).
 
 - 15/12/2026 : bombe : 12 m de projection (« très forte », comme le maillet) ; la boule de bowling roule à 14 m/s ;
   l'aimant tire les objets à 9 m/s ; un objet lâché avec G n'active pas la boule d'échange (seulement un vrai lancer).

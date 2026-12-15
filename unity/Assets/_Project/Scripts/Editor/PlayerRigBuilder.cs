@@ -153,6 +153,7 @@ namespace BustWars.Editor
             hud.AddComponent<CrosshairView>();
             hud.AddComponent<HealthView>();
             hud.AddComponent<GoldView>();
+            hud.AddComponent<BuildHintView>();
             hud.AddComponent<ShopView>();
             var messages = hud.AddComponent<MessageView>();
             if (enemyBust != null) GreyboxKit.SetRef(messages, "enemyBust", enemyBust);
@@ -324,7 +325,15 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(rare, "holder", holder);
             GreyboxKit.SetRef(rare, "view", camGo.transform);
 
-            Behaviour[] localOnly = { input, motor, look, fade, respawn, launchFx, holder, thrower, hand, bow, shopper, rare, sounds };
+            // M4: pieces placed from the hotbar, with a see-through preview (local player; the host runs the rules).
+            var builder = player.AddComponent<BustWars.Game.Building.PlayerBuilder>();
+            GreyboxKit.SetRef(builder, "input", input);
+            GreyboxKit.SetRef(builder, "holder", holder);
+            GreyboxKit.SetRef(builder, "view", camGo.transform);
+            GreyboxKit.SetRef(builder, "catalog", catalog);
+            GreyboxKit.SetRef(builder, "ghostMaterial", GreyboxKit.GetTransparentMaterial("Piece_Preview", new Color(1f, 1f, 1f, 0.4f)));
+
+            Behaviour[] localOnly = { input, motor, look, fade, respawn, launchFx, holder, thrower, hand, bow, shopper, rare, builder, sounds };
             foreach (Behaviour b in localOnly) b.enabled = false;
             rig.SetActive(false);
             var toggle = player.AddComponent<PlayerRigToggle>();

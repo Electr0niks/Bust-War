@@ -9,6 +9,14 @@ namespace BustWars.Core.Inventory
         public const string Crate = "crate";
         public const string Plank = "plank";
         public const string Fan = "fan";
+        public const string StoneWall = "stoneWall";
+        public const string TeamDoor = "teamDoor";
+        public const string SlipperyFloor = "slipperyFloor";
+        public const string Trampoline = "trampoline";
+        public const string GlassBell = "glassBell";
+        public const string SafetyNet = "safetyNet";
+        public const string Platform = "platform";
+        public const string Ramp = "ramp";
 
         public const string Bat = "bat";
         public const string Mallet = "mallet";
@@ -42,6 +50,10 @@ namespace BustWars.Core.Inventory
 
         /// <summary>Rare items used with a left click from the hand: the bowling ball is rolled, the magnet switched on.</summary>
         public static bool IsUsedOnClick(string itemId) => itemId == BowlingBall || itemId == Magnet;
+
+        /// <summary>Pieces placed with a left click (GDD section 9). The plank is still thrown with the right button.</summary>
+        public static bool IsPlaceable(string itemId) =>
+            itemId == Plank || itemId == StoneWall || itemId == Platform || itemId == Ramp;
 
         /// <summary>Rare items of the center pedestal (GDD section 7).</summary>
         public static bool IsRare(string itemId) => itemId == Bomb || itemId == BowlingBall || itemId == Magnet || itemId == SwapBall;

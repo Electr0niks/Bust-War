@@ -23,6 +23,7 @@ namespace BustWars.Game.Network
         private Economy.PlayerShopper _shopper;
         private RareItemUse _rare;
         private PlayerMagnet _magnet;
+        private Building.PlayerBuilder _builder;
         private Core.Config.BalanceConfig _balance;
         private float _meleeReadyAt;
         private float _bowReadyAt;
@@ -42,6 +43,7 @@ namespace BustWars.Game.Network
             _shopper = GetComponent<Economy.PlayerShopper>();
             _rare = GetComponent<RareItemUse>();
             _magnet = GetComponent<PlayerMagnet>();
+            _builder = GetComponent<Building.PlayerBuilder>();
         }
 
         public override void OnStartServer()
@@ -112,6 +114,8 @@ namespace BustWars.Game.Network
 
         public void RequestBuy(string articleId) => BuyRpc(articleId);
 
+        public void RequestPlace(int slot, Vector3 position, float yawDeg) => PlaceRpc(slot, position, yawDeg);
+
         public void RequestUseRare(int slot, Vector3 lookDir) => UseRareRpc(slot, lookDir);
 
         /// <summary>Host: everyone sees this player's magnet switched on.</summary>
@@ -153,6 +157,12 @@ namespace BustWars.Game.Network
         private void UseRareRpc(int slot, Vector3 lookDir)
         {
             if (_rare != null && !_rare.AuthorityUse(slot, lookDir)) SendInventory(-1); // refused: resync the owner
+        }
+
+        [ServerRpc]
+        private void PlaceRpc(int slot, Vector3 position, float yawDeg)
+        {
+            if (_builder != null && !_builder.AuthorityPlace(slot, position, yawDeg)) SendInventory(-1); // refused: resync the owner
         }
 
         [ObserversRpc]

@@ -16,39 +16,64 @@ MonoBehaviour:
   - itemId: crate
     prefab: {fileID: 8792369641501968743, guid: 07113e16628600248a76cbf435a67fb0, type: 3}
     iconColor: {r: 0.72, g: 0.52, b: 0.3, a: 1}
+    structure: {fileID: 0}
   - itemId: plank
     prefab: {fileID: 1373041596532289081, guid: 567392e30560ac041910b59e2e7a6c56, type: 3}
     iconColor: {r: 0.86, g: 0.72, b: 0.48, a: 1}
+    structure: {fileID: 2825681640145525625, guid: 7503bc561341cec4da4cd5b3630ae8dc, type: 3}
+  - itemId: stoneWall
+    prefab: {fileID: 2880051967252171412, guid: 80200621b92bbb94bbd329aed29a946c, type: 3}
+    iconColor: {r: 0.62, g: 0.62, b: 0.66, a: 1}
+    structure: {fileID: 6090025176783192311, guid: 97e83c00f291421489ac537630b56f0c, type: 3}
+  - itemId: platform
+    prefab: {fileID: 5801157257155102075, guid: 4b11be54d180ea74bb00a3222d9905cd, type: 3}
+    iconColor: {r: 0.86, g: 0.72, b: 0.48, a: 1}
+    structure: {fileID: 2157319040906214807, guid: 010cb678e8aa6514f8aeb2e14710191c, type: 3}
+  - itemId: ramp
+    prefab: {fileID: 8364807776076911738, guid: 8f8e87d0362d76d49bac2ce5106d48bd, type: 3}
+    iconColor: {r: 0.86, g: 0.72, b: 0.48, a: 1}
+    structure: {fileID: 1403273891353775629, guid: b2d56eb14eea1ee4ea747c594242f4f3, type: 3}
   - itemId: brick
     prefab: {fileID: 7351669330409430342, guid: 5f3cecb4f9de39e4181d3c96a2ba5fd9, type: 3}
     iconColor: {r: 0.72, g: 0.33, b: 0.24, a: 1}
+    structure: {fileID: 0}
   - itemId: pickaxe
     prefab: {fileID: 6133968928066273667, guid: ebca8c0184bc23341a442516d19d09b4, type: 3}
     iconColor: {r: 0.55, g: 0.58, b: 0.62, a: 1}
+    structure: {fileID: 0}
   - itemId: bat
     prefab: {fileID: 7598537382245717063, guid: 72014baa7f40c2940a420d6f4167a4ad, type: 3}
     iconColor: {r: 0.8, g: 0.6, b: 0.35, a: 1}
+    structure: {fileID: 0}
   - itemId: mallet
     prefab: {fileID: 2104482162534882082, guid: 5fdfb8c8ee6a91e49893bf6a5382e219, type: 3}
     iconColor: {r: 0.55, g: 0.35, b: 0.2, a: 1}
+    structure: {fileID: 0}
   - itemId: bow
     prefab: {fileID: 4025694063907645319, guid: 37d4a7f8d485eee49afc0e5450615dca, type: 3}
     iconColor: {r: 0.45, g: 0.3, b: 0.18, a: 1}
+    structure: {fileID: 0}
   - itemId: arrow
     prefab: {fileID: 1964672413105454741, guid: 725365f7720f6384593b342ee5da88b6, type: 3}
     iconColor: {r: 0.9, g: 0.9, b: 0.85, a: 1}
+    structure: {fileID: 0}
   - itemId: gold
     prefab: {fileID: 8234224306920801848, guid: 9655d82fc40e17b47a6d02962beb13dc, type: 3}
     iconColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+    structure: {fileID: 0}
   - itemId: bomb
     prefab: {fileID: 8523977762578780726, guid: 1004c4fe01c28124ea6631042dd45df1, type: 3}
     iconColor: {r: 0.12, g: 0.12, b: 0.14, a: 1}
+    structure: {fileID: 0}
   - itemId: bowlingBall
     prefab: {fileID: 5805002646957702401, guid: 2823f030f60dbeb4ba62319f3e29f382, type: 3}
     iconColor: {r: 0.15, g: 0.25, b: 0.6, a: 1}
+    structure: {fileID: 0}
   - itemId: magnet
     prefab: {fileID: 1383156865832498971, guid: 6a5d1a802d29f3948922c2b4e86617e2, type: 3}
     iconColor: {r: 0.85, g: 0.15, b: 0.15, a: 1}
+    structure: {fileID: 0}
   - itemId: swapBall
     prefab: {fileID: 8491502299829503902, guid: 7a2bf7c9af530ad4a840aee6a8eb2963, type: 3}
     iconColor: {r: 0.65, g: 0.3, b: 0.95, a: 1}
+    structure: {fileID: 0}

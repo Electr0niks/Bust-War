@@ -13,6 +13,7 @@ namespace BustWars.Game.Inventory
             public string itemId;
             public WorldItem prefab;
             public Color iconColor;
+            public Building.Structure structure; // the piece it places (M4), null for other items
         }
 
         [SerializeField] private Entry[] entries = Array.Empty<Entry>();

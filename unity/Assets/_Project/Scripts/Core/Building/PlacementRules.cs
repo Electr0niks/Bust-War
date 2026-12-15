@@ -10,7 +10,8 @@ namespace BustWars.Core.Building
         TooCloseToProtectedPoint,  // spawn, shop or launch pad
         TooHigh,
         TeamPieceLimitReached,
-        OutsideOwnBaseDuringPreparation
+        OutsideOwnBaseDuringPreparation,
+        Blocked                    // something in the way (player, bust, another piece): checked by the game
     }
 
     /// <summary>

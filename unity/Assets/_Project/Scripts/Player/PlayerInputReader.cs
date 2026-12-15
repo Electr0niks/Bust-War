@@ -18,6 +18,7 @@ namespace BustWars.Game.Player
         private InputAction _charge;
         private InputAction _interact;
         private InputAction _drop;
+        private InputAction _rotate;
         private InputAction _scroll;
         private InputAction _cancel;
         private readonly InputAction[] _slots = new InputAction[5];
@@ -41,6 +42,7 @@ namespace BustWars.Game.Player
         public bool InteractPressed => !MenuOpen && _interact.WasPressedThisFrame();
         /// <summary>The interact key even while a menu is open (it also closes the shop).</summary>
         public bool InteractPressedInMenu => _interact.WasPressedThisFrame();
+        public bool RotatePressed => !MenuOpen && _rotate.WasPressedThisFrame();
         public bool DropPressed => !MenuOpen && _drop.WasPressedThisFrame();
         public bool CancelPressed => _cancel.WasPressedThisFrame();
 
@@ -86,13 +88,14 @@ namespace BustWars.Game.Player
             _charge = new InputAction("Charge", InputActionType.Button, "<Mouse>/rightButton");
             _interact = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
             _drop = new InputAction("Drop", InputActionType.Button, "<Keyboard>/g");
+            _rotate = new InputAction("Rotate", InputActionType.Button, "<Keyboard>/r");
             _scroll = new InputAction("Scroll", InputActionType.Value, "<Mouse>/scroll");
             _cancel = new InputAction("Cancel", InputActionType.Button, "<Keyboard>/escape");
             // Number row by physical position: "1" on QWERTY is "&" on AZERTY, same key.
             for (int i = 0; i < _slots.Length; i++)
                 _slots[i] = new InputAction($"Slot{i + 1}", InputActionType.Button, $"<Keyboard>/{i + 1}");
 
-            _all = new[] { _move, _look, _jump, _sprint, _crouch, _attack, _charge, _interact, _drop, _scroll, _cancel,
+            _all = new[] { _move, _look, _jump, _sprint, _crouch, _attack, _charge, _interact, _drop, _rotate, _scroll, _cancel,
                 _slots[0], _slots[1], _slots[2], _slots[3], _slots[4] };
         }
 

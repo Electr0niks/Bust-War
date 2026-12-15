@@ -255,6 +255,15 @@ namespace BustWars.Core.Config
         public float noBuildRadiusM;
         public float plankHeightM;
         public float stoneWallHeightM;
+        public float reachM;            // how far ahead a piece can be placed
+        public float gridM;             // placement grid on the ground
+        public float rotateStepDeg;     // automatic orientation and R step
+        public float pieceWidthM;       // plank, wall, platform and ramp share this width
+        public float plankThicknessM;
+        public float stoneWallThicknessM;
+        public float platformThicknessM;
+        public float rampRunM;          // horizontal length of a ramp
+        public float rampRiseM;         // height gained by a ramp
     }
 
     [Serializable]

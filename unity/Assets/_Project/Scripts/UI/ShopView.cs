@@ -16,7 +16,7 @@ namespace BustWars.Game.UI
     /// </summary>
     public sealed class ShopView : MonoBehaviour
     {
-        private readonly ShopTab[] Tabs = { ShopTab.Weapons, ShopTab.Items, ShopTab.Team };
+        private readonly ShopTab[] Tabs = { ShopTab.Weapons, ShopTab.Items, ShopTab.Defenses, ShopTab.Team };
         private const int MaxRows = 4;
         private const float RowHeight = 74f;
 

@@ -1,6 +1,8 @@
 using BustWars.Core.Inventory;
 using BustWars.Game.Inventory;
 using UnityEditor;
+using BustWars.Core.Building;
+using BustWars.Game.Building;
 using UnityEngine;
 
 namespace BustWars.Editor
@@ -20,6 +22,7 @@ namespace BustWars.Editor
         public static readonly Color BowColor = new Color(0.45f, 0.3f, 0.18f);
         public static readonly Color ArrowColor = new Color(0.9f, 0.9f, 0.85f);
         public static readonly Color GoldColor = new Color(1f, 0.8f, 0.2f);
+        public static readonly Color StoneColor = new Color(0.62f, 0.62f, 0.66f);
         public static readonly Color BombColor = new Color(0.12f, 0.12f, 0.14f);
         public static readonly Color BowlingColor = new Color(0.15f, 0.25f, 0.6f);
         public static readonly Color MagnetColor = new Color(0.85f, 0.15f, 0.15f);
@@ -61,6 +64,19 @@ namespace BustWars.Editor
                 go.AddComponent<BustWars.Game.Combat.SwapBall>();
                 go.AddComponent<BustWars.Game.Network.NetworkRareItem>();
             });
+            // M4: pieces lie on the ground as small kits (bought, dropped with G, lost at death), and each has
+            // its placed form, a static network piece built from balance.json at runtime.
+            Material wood = GreyboxKit.GetMaterial("Item_Plank", PlankColor);
+            Material stone = GreyboxKit.GetMaterial("Item_Stone", StoneColor);
+            WorldItem wallKit = BuildPrefab(ItemIds.StoneWall, new Vector3(0.6f, 0.45f, 0.3f), stone);
+            WorldItem platformKit = BuildPrefab(ItemIds.Platform, new Vector3(0.8f, 0.1f, 0.8f), wood);
+            WorldItem rampKit = BuildPrefab(ItemIds.Ramp, new Vector3(0.6f, 0.25f, 0.8f), wood);
+            System.IO.Directory.CreateDirectory(PieceDir);
+            Material trim = GreyboxKit.GetMaterial("Piece_TeamTrim", Color.white);
+            Structure plankPiece = BuildPiece(StructureKind.Plank, wood, trim);
+            Structure wallPiece = BuildPiece(StructureKind.StoneWall, stone, trim);
+            Structure platformPiece = BuildPiece(StructureKind.Platform, wood, trim);
+            Structure rampPiece = BuildPiece(StructureKind.Ramp, wood, trim);
             WorldItem gold = BuildPrefab(ItemIds.Gold, new Vector3(0.3f, 0.3f, 0.07f), GreyboxKit.GetMaterial("Item_Gold", GoldColor));
 
             var catalog = AssetDatabase.LoadAssetAtPath<ItemCatalog>(CatalogPath);
@@ -72,7 +88,10 @@ namespace BustWars.Editor
             catalog.SetEntries(new[]
             {
                 new ItemCatalog.Entry { itemId = ItemIds.Crate, prefab = crate, iconColor = CrateColor },
-                new ItemCatalog.Entry { itemId = ItemIds.Plank, prefab = plank, iconColor = PlankColor },
+                new ItemCatalog.Entry { itemId = ItemIds.Plank, prefab = plank, iconColor = PlankColor, structure = plankPiece },
+                new ItemCatalog.Entry { itemId = ItemIds.StoneWall, prefab = wallKit, iconColor = StoneColor, structure = wallPiece },
+                new ItemCatalog.Entry { itemId = ItemIds.Platform, prefab = platformKit, iconColor = PlankColor, structure = platformPiece },
+                new ItemCatalog.Entry { itemId = ItemIds.Ramp, prefab = rampKit, iconColor = PlankColor, structure = rampPiece },
                 new ItemCatalog.Entry { itemId = ItemIds.Brick, prefab = brick, iconColor = BrickColor },
                 new ItemCatalog.Entry { itemId = ItemIds.Pickaxe, prefab = pickaxe, iconColor = PickaxeColor },
                 new ItemCatalog.Entry { itemId = ItemIds.Bat, prefab = bat, iconColor = BatColor },
@@ -88,6 +107,26 @@ namespace BustWars.Editor
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
             return catalog;
+        }
+
+        private const string PieceDir = GreyboxKit.Root + "/Prefabs/Pieces";
+
+        // A placed piece: no physics body, no moving transform; its shape comes from balance.json (Structure).
+        private static Structure BuildPiece(StructureKind kind, Material mat, Material trim)
+        {
+            var root = new GameObject($"Piece_{kind}");
+            var piece = root.AddComponent<Structure>();
+            var so = new SerializedObject(piece);
+            so.FindProperty("kind").enumValueIndex = (int)kind;
+            so.FindProperty("material").objectReferenceValue = mat;
+            so.FindProperty("trimMaterial").objectReferenceValue = trim;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            root.AddComponent<FishNet.Object.NetworkObject>();
+            root.AddComponent<BustWars.Game.Network.NetworkStructure>();
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{PieceDir}/Piece_{kind}.prefab");
+            Object.DestroyImmediate(root);
+            GreyboxKit.ReserializePrefab(prefab);
+            return prefab.GetComponent<Structure>();
         }
 
         // The flying arrow: a thin shaft with a light head, moved by the host (M3 step 2).

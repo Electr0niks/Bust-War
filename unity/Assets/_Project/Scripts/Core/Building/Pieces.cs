@@ -1,0 +1,68 @@
+﻿using System;
+using BustWars.Core.Config;
+using BustWars.Core.Inventory;
+
+namespace BustWars.Core.Building
+{
+    /// <summary>Size of a piece in its own frame: width across, height up, depth along its facing.</summary>
+    public readonly struct PieceSize
+    {
+        public PieceSize(float widthM, float heightM, float depthM)
+        {
+            WidthM = widthM;
+            HeightM = heightM;
+            DepthM = depthM;
+        }
+
+        public float WidthM { get; }
+        public float HeightM { get; }
+        public float DepthM { get; }
+    }
+
+    /// <summary>
+    /// M4: which item places which piece, how big it is (balance.json, building) and the placement grid:
+    /// every piece snaps to the same grid and turns by the same step, so neighbors line up without gaps.
+    /// </summary>
+    public static class Pieces
+    {
+        public static bool TryKindOf(string itemId, out StructureKind kind)
+        {
+            switch (itemId)
+            {
+                case ItemIds.Plank: kind = StructureKind.Plank; return true;
+                case ItemIds.StoneWall: kind = StructureKind.StoneWall; return true;
+                case ItemIds.Platform: kind = StructureKind.Platform; return true;
+                case ItemIds.Ramp: kind = StructureKind.Ramp; return true;
+                default: kind = StructureKind.Plank; return false;
+            }
+        }
+
+        public static PieceSize Size(BalanceConfig cfg, StructureKind kind)
+        {
+            BuildingConfig b = cfg.building;
+            switch (kind)
+            {
+                case StructureKind.StoneWall: return new PieceSize(b.pieceWidthM, b.stoneWallHeightM, b.stoneWallThicknessM);
+                case StructureKind.Platform: return new PieceSize(b.pieceWidthM, b.platformThicknessM, b.pieceWidthM);
+                case StructureKind.Ramp: return new PieceSize(b.pieceWidthM, b.rampRiseM, b.rampRunM);
+                default: return new PieceSize(b.pieceWidthM, b.plankHeightM, b.plankThicknessM);
+            }
+        }
+
+        /// <summary>Nearest grid line.</summary>
+        public static float Snap(float valueM, float gridM) =>
+            gridM <= 0f ? valueM : (float)System.Math.Round(valueM / gridM, MidpointRounding.AwayFromZero) * gridM;
+
+        /// <summary>
+        /// Automatic orientation: the look direction rounded to the rotation step, plus the R corrections.
+        /// Always in [0, 360).
+        /// </summary>
+        public static float AutoYawDeg(float lookYawDeg, float stepDeg, int extraSteps)
+        {
+            if (stepDeg <= 0f) stepDeg = 90f;
+            float yaw = Snap(lookYawDeg, stepDeg) + extraSteps * stepDeg;
+            yaw %= 360f;
+            return yaw < 0f ? yaw + 360f : yaw;
+        }
+    }
+}

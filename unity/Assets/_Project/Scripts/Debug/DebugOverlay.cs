@@ -75,6 +75,7 @@ namespace BustWars.Game.DebugTools
                 if (kb.f5Key.wasPressedThisFrame) DropCrates(50);
                 if (kb.f6Key.wasPressedThisFrame && bust != null) bust.ResetBust();
                 if (kb.f7Key.wasPressedThisFrame) GiveWeaponKit();
+                if (kb.f8Key.wasPressedThisFrame) SpawnRareItem();
 #endif
             }
 
@@ -121,6 +122,18 @@ namespace BustWars.Game.DebugTools
                 h.OnContentsChanged(-1);
                 if (Net.IsOnline && h.TryGetComponent(out PlayerActions actions)) actions.SendInventoryToOwner();
             }
+        }
+
+        // A rare item on the center pedestal now, each press the next one of the pool.
+        private int _nextRare;
+
+        private void SpawnRareItem()
+        {
+            if (!Net.HasAuthority || BustWars.Game.Config.BalanceLoader.Current == null) return;
+            var pedestal = FindAnyObjectByType<BustWars.Game.Match.RarePedestal>();
+            string[] pool = BustWars.Game.Config.BalanceLoader.Current.rareItems.pool;
+            if (pedestal == null || pool.Length == 0) return;
+            pedestal.SpawnNow(pool[_nextRare++ % pool.Length]);
         }
 
         private void DropCrates(int count)

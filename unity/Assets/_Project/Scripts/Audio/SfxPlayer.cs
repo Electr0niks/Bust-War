@@ -38,6 +38,9 @@ namespace BustWars.Game.Audio
             if (Instance != null) Instance.Play(sfx, Vector3.zero, volume, false);
         }
 
+        /// <summary>The clip of a sound, for looping sources (magnet hum); null without a player in the scene.</summary>
+        public static AudioClip Clip(Sfx sfx) => Instance != null ? Instance._bank[sfx] : null;
+
         private void Awake()
         {
             Instance = this;

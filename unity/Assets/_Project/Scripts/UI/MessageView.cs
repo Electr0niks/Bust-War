@@ -17,6 +17,7 @@ namespace BustWars.Game.UI
         private float _toastUntil;
         private PlayerInventoryHolder _holder;
         private Economy.TeamEconomy _teams;
+        private Match.RarePedestal _pedestal;
 
         private void Start()
         {
@@ -29,8 +30,11 @@ namespace BustWars.Game.UI
 
             LocalPlayer.Changed += BindPlayer;
             BindPlayer();
-            _teams = FindAnyObjectByType<Economy.TeamEconomy>();
+            // Scene network objects stay inactive until the game starts: look for inactive ones too.
+            _teams = FindAnyObjectByType<Economy.TeamEconomy>(FindObjectsInactive.Include);
             if (_teams != null) _teams.Bought += ShowTeamPurchase;
+            _pedestal = FindAnyObjectByType<Match.RarePedestal>(FindObjectsInactive.Include);
+            if (_pedestal != null) _pedestal.Spawned += ShowRareSpawn;
             if (enemyBust != null)
             {
                 enemyBust.Fallen += ShowVictory;
@@ -43,6 +47,7 @@ namespace BustWars.Game.UI
             LocalPlayer.Changed -= BindPlayer;
             if (_holder != null) _holder.Denied -= ShowToast;
             if (_teams != null) _teams.Bought -= ShowTeamPurchase;
+            if (_pedestal != null) _pedestal.Spawned -= ShowRareSpawn;
             if (enemyBust != null)
             {
                 enemyBust.Fallen -= ShowVictory;
@@ -70,6 +75,14 @@ namespace BustWars.Game.UI
             if (vitals == null || vitals.Team != team) return;
             ShowToast("shop.teamBought." + upgrade);
             Audio.SfxPlayer.Play2D(Audio.Sfx.Jingle, 0.5f);
+        }
+
+        // "Rare item in the center: Bomb!" for everyone, a little longer than a refusal.
+        private void ShowRareSpawn(string itemId)
+        {
+            if (Localizer.Table == null) return;
+            _toast.text = Localizer.Table.Format("rare.spawned", Localizer.Get("item." + itemId));
+            _toastUntil = Time.unscaledTime + toastSec * 2f;
         }
 
         private void ShowVictory()

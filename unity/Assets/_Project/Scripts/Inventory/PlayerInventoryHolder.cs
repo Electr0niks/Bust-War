@@ -101,7 +101,7 @@ namespace BustWars.Game.Inventory
         /// </summary>
         public int AuthorityPickUp(WorldItem item, int selected)
         {
-            if (item == null || !item.enabled || (_vitals != null && _vitals.IsDead)) return -1;
+            if (item == null || !item.enabled || item.Locked || (_vitals != null && _vitals.IsDead)) return -1;
             float reach = _items.pickupRangeM + 1f; // tolerance for latency and the eye offset
             if ((item.transform.position - view.position).sqrMagnitude > reach * reach) return -1;
             Inventory.Select(selected);

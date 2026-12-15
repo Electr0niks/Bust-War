@@ -114,7 +114,8 @@
       "damage": 50,
       "radiusM": 4,
       "fuseSec": 3,
-      "structureDamage": 60
+      "structureDamage": 60,
+      "knockbackM": 12
     }
   },
   "rareItems": {
@@ -129,11 +130,13 @@
       "knockbackM": 8,
       "structureDamage": 10,
       "bustDeg": 6,
-      "despawnIdleSec": 10
+      "despawnIdleSec": 10,
+      "rollSpeed": 14
     },
     "magnet": {
       "durationSec": 5,
-      "radiusM": 10
+      "radiusM": 10,
+      "pullSpeed": 9
     },
     "swapBall": {
       "maxRangeM": 30

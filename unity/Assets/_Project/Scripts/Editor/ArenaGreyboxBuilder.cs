@@ -103,6 +103,13 @@ namespace BustWars.Editor
             SetupGenerator(arena.Find("Base_Orange/Generator_Marker"), false, Team.Orange, catalog, teams, mats.Gold);
             SetupGenerator(arena.Find("Center/Generator_Marker"), true, Team.Blue, catalog, teams, mats.Gold);
 
+            // M3 step 4: rare items appear on the center pedestal (announced to everyone).
+            GameObject pedestal = arena.Find("Center/RareItem_Pedestal").gameObject;
+            var rare = pedestal.AddComponent<BustWars.Game.Match.RarePedestal>();
+            SetRef(rare, "catalog", catalog);
+            pedestal.AddComponent<FishNet.Object.NetworkObject>();
+            pedestal.AddComponent<BustWars.Game.Network.NetworkRarePedestal>();
+
             foreach (Team team in new[] { Team.Blue, Team.Orange })
             {
                 Transform marker = arena.Find($"Base_{team}/Shop_Marker");

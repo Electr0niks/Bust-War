@@ -21,6 +21,8 @@ namespace BustWars.Game.Network
         private BowAttack _bow;
         private HeldItemView _heldView;
         private Economy.PlayerShopper _shopper;
+        private RareItemUse _rare;
+        private PlayerMagnet _magnet;
         private Core.Config.BalanceConfig _balance;
         private float _meleeReadyAt;
         private float _bowReadyAt;
@@ -38,6 +40,8 @@ namespace BustWars.Game.Network
             _bow = GetComponent<BowAttack>();
             _heldView = GetComponent<HeldItemView>();
             _shopper = GetComponent<Economy.PlayerShopper>();
+            _rare = GetComponent<RareItemUse>();
+            _magnet = GetComponent<PlayerMagnet>();
         }
 
         public override void OnStartServer()
@@ -108,6 +112,11 @@ namespace BustWars.Game.Network
 
         public void RequestBuy(string articleId) => BuyRpc(articleId);
 
+        public void RequestUseRare(int slot, Vector3 lookDir) => UseRareRpc(slot, lookDir);
+
+        /// <summary>Host: everyone sees this player's magnet switched on.</summary>
+        public void AnnounceMagnet(float durationSec) => MagnetRpc(durationSec);
+
         public void RequestWindup(float windupSec) => WindupRpc(windupSec);
 
         public void RequestMelee(int slot, Vector3 eye, Vector3 dir, Vector3 velocity) => MeleeRpc(slot, eye, dir, velocity);
@@ -138,6 +147,18 @@ namespace BustWars.Game.Network
             if (!_thrower.AuthorityThrow(selected, eye, dir, velocity, charge))
                 _holder.OnRefused("throw.blocked"); // sent to the owner by OnDeniedOnServer
             SendInventory(-1);
+        }
+
+        [ServerRpc]
+        private void UseRareRpc(int slot, Vector3 lookDir)
+        {
+            if (_rare != null && !_rare.AuthorityUse(slot, lookDir)) SendInventory(-1); // refused: resync the owner
+        }
+
+        [ObserversRpc]
+        private void MagnetRpc(float durationSec)
+        {
+            if (_magnet != null) _magnet.PlayActive(durationSec);
         }
 
         [ServerRpc]

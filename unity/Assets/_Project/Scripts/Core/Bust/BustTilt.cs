@@ -11,7 +11,8 @@ namespace BustWars.Core.Bust
         MalletBase,
         Light,        // thrown crate or brick, bat hit
         BowlingBall,
-        Hand
+        Hand,
+        Bomb          // explosion within bust.bombRangeM
     }
 
     public enum BustHitResult
@@ -70,6 +71,7 @@ namespace BustWars.Core.Bust
                 case BustHitKind.MalletBase: return b.malletBaseDeg;
                 case BustHitKind.Light: return b.lightHitDeg;
                 case BustHitKind.BowlingBall: return _cfg.rareItems.bowlingBall.bustDeg;
+                case BustHitKind.Bomb: return b.bombDeg;
                 default: return b.handHitDeg;
             }
         }

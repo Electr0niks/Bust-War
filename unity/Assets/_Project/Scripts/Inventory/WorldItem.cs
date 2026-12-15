@@ -47,6 +47,13 @@ namespace BustWars.Game.Inventory
         /// <summary>How many this object holds: 1, or a whole stack dropped by a dead player (host only).</summary>
         public int Count { get; set; } = 1;
 
+        /// <summary>Who threw or dropped it last (rules side), null on the ground.</summary>
+        public PlayerVitals Thrower => _thrower;
+        /// <summary>A lit bomb or a flying swap ball: nobody can pick it up.</summary>
+        public bool Locked { get; set; }
+        /// <summary>Rules side: the item just left a hand (throw or drop). Rare items start their effect here.</summary>
+        public event System.Action Thrown;
+
         private float _deathHeightY = float.NegativeInfinity;
         private Vector3 _lastPosition;
 
@@ -74,6 +81,7 @@ namespace BustWars.Game.Inventory
             _armed = false; // pooled objects come back harmless
             _thrower = null;
             _ignoredVictim = null;
+            Locked = false;
         }
         private void OnDisable() => ActiveItems.Remove(this);
 
@@ -90,6 +98,7 @@ namespace BustWars.Game.Inventory
                 _ignoredThrower = throwerCollider;
                 _ignoreUntil = Time.time + 0.3f;
             }
+            Thrown?.Invoke();
         }
 
         private void Update()
@@ -144,6 +153,7 @@ namespace BustWars.Game.Inventory
                 return;
             }
             if (target == _thrower || _balance == null || speed < _balance.combat.itemHitMinSpeed) return;
+            if (itemId != ItemIds.Brick && itemId != ItemIds.Crate) return; // rare items have their own effect
             _armed = false;
             float damage = itemId == ItemIds.Brick ? _balance.weapons.brick.damage : _balance.weapons.crate.damage;
             Vector3 push = target.transform.position - collision.GetContact(0).point;

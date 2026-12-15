@@ -40,3 +40,15 @@ MonoBehaviour:
   - itemId: gold
     prefab: {fileID: 8234224306920801848, guid: 9655d82fc40e17b47a6d02962beb13dc, type: 3}
     iconColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+  - itemId: bomb
+    prefab: {fileID: 8523977762578780726, guid: 1004c4fe01c28124ea6631042dd45df1, type: 3}
+    iconColor: {r: 0.12, g: 0.12, b: 0.14, a: 1}
+  - itemId: bowlingBall
+    prefab: {fileID: 5805002646957702401, guid: 2823f030f60dbeb4ba62319f3e29f382, type: 3}
+    iconColor: {r: 0.15, g: 0.25, b: 0.6, a: 1}
+  - itemId: magnet
+    prefab: {fileID: 1383156865832498971, guid: 6a5d1a802d29f3948922c2b4e86617e2, type: 3}
+    iconColor: {r: 0.85, g: 0.15, b: 0.15, a: 1}
+  - itemId: swapBall
+    prefab: {fileID: 8491502299829503902, guid: 7a2bf7c9af530ad4a840aee6a8eb2963, type: 3}
+    iconColor: {r: 0.65, g: 0.3, b: 0.95, a: 1}

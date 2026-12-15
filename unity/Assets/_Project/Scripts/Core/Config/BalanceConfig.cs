@@ -192,6 +192,7 @@ namespace BustWars.Core.Config
         public float radiusM;
         public float fuseSec;
         public float structureDamage;
+        public float knockbackM;     // very strong, like the mallet
     }
 
     [Serializable]
@@ -211,6 +212,7 @@ namespace BustWars.Core.Config
         public float structureDamage;
         public float bustDeg;
         public float despawnIdleSec;
+        public float rollSpeed;      // m/s when rolled from the hand
     }
 
     [Serializable]
@@ -218,6 +220,7 @@ namespace BustWars.Core.Config
     {
         public float durationSec;
         public float radiusM;
+        public float pullSpeed;      // m/s objects reach while pulled
     }
 
     [Serializable]

@@ -34,6 +34,12 @@ namespace BustWars.Game.Audio
         Purchase,     // till of the shop
         ShopOpen,     // counter opens
         ShopClose,    // counter closes
+        Boom,         // bomb explosion
+        Fuse,         // lit bomb tick
+        Swap,         // swap ball: two players trade places
+        Strike,       // bowling ball hits
+        Roll,         // bowling ball leaves the hand
+        MagnetHum,    // magnet on (looped)
     }
 
     /// <summary>Builds the clips of <see cref="Sfx"/>. Keep one instance and destroy it with its owner.</summary>
@@ -88,6 +94,12 @@ namespace BustWars.Game.Audio
                 case Sfx.Purchase: return Arpeggio("Purchase", new[] { 880f, 1109f, 1319f, 1760f }, 0.06f);
                 case Sfx.ShopOpen: return Tone("ShopOpen", 0.12f, 500f, 800f, 0.05f, 0.4f);
                 case Sfx.ShopClose: return Tone("ShopClose", 0.12f, 800f, 500f, 0.05f, 0.4f);
+                case Sfx.Boom: return Noise("Boom", 0.9f, 0.9f, 1f, attack: 0.01f);
+                case Sfx.Fuse: return Tone("Fuse", 0.05f, 2400f, 2200f, 0.2f, 0.35f, square: true);
+                case Sfx.Swap: return Tone("Swap", 0.3f, 300f, 1400f, 0.1f, 0.6f);
+                case Sfx.Strike: return Tone("Strike", 0.25f, 220f, 120f, 0.5f, 0.9f);
+                case Sfx.Roll: return Noise("Roll", 0.5f, 0.85f, 0.5f, attack: 0.3f);
+                case Sfx.MagnetHum: return Tone("MagnetHum", 1f, 110f, 110f, 0.05f, 0.4f, square: true);
                 case Sfx.ArrowThunk: return Tone("ArrowThunk", 0.1f, 300f, 160f, 0.6f, 0.6f);
                 default: return Tone(s.ToString(), 0.1f, 440f, 440f, 0f, 0.3f);
             }

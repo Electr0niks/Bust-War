@@ -463,7 +463,7 @@
     },
     {
       "key": "debug.help",
-      "text": "F5: 50 crates  F6: reset bust  F7: weapons  F1: hide"
+      "text": "F5: 50 crates  F6: reset bust  F7: weapons  F8: rare item  F1: hide"
     },
     {
       "key": "net.host",
@@ -588,6 +588,10 @@
     {
       "key": "shop.teamBought.ReinforcedPedestal",
       "text": "Pedestal reinforced for the team!"
+    },
+    {
+      "key": "rare.spawned",
+      "text": "Rare item in the center: {0}!"
     }
   ]
 }

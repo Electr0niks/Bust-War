@@ -138,6 +138,9 @@ namespace BustWars.Game.Player
             SetHeight(Model.Crouched ? standHeight * _cfg.crouchHeightFactor : standHeight);
         }
 
+        /// <summary>Set by the hand: no sprint while carrying the bowling ball (part of the command sent to the host).</summary>
+        public bool SprintBlocked { get; set; }
+
         /// <summary>Online: a NetworkBehaviour runs Simulate on network ticks instead of Update (M2 prediction).</summary>
         public bool DrivenByNetwork { get; set; }
 
@@ -148,7 +151,7 @@ namespace BustWars.Game.Player
         public MoveCommand ReadCommand() => new MoveCommand
         {
             Move = input.Move,
-            Sprint = input.SprintHeld,
+            Sprint = input.SprintHeld && !SprintBlocked,
             CrouchHeld = input.CrouchHeld,
             Jump = input.JumpPressed,
             CrouchPressed = input.CrouchPressed,

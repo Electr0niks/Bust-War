@@ -253,7 +253,8 @@ namespace BustWars.Editor
             tpPivot.localPosition = new Vector3(0.45f, 1.0f, 0.25f);
             tpPivot.localRotation = Quaternion.Euler(20f, 0f, 0f);
             string[] heldIds = { ItemIds.Pickaxe, ItemIds.Bat, ItemIds.Mallet, ItemIds.Bow, ItemIds.Arrow,
-                ItemIds.Crate, ItemIds.Plank, ItemIds.Brick };
+                ItemIds.Crate, ItemIds.Plank, ItemIds.Brick, ItemIds.Gold,
+                ItemIds.Bomb, ItemIds.BowlingBall, ItemIds.Magnet, ItemIds.SwapBall };
             var fpModels = new Object[heldIds.Length];
             var tpModels = new Object[heldIds.Length];
             for (int i = 0; i < heldIds.Length; i++)
@@ -314,7 +315,16 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(shopper, "holder", holder);
             GreyboxKit.SetRef(shopper, "view", camGo.transform);
 
-            Behaviour[] localOnly = { input, motor, look, fade, respawn, launchFx, holder, thrower, hand, bow, shopper, sounds };
+            // M3 step 4: rare items used with a click (local) and the magnet (rules and visuals, on every player).
+            var magnetFx = player.AddComponent<PlayerMagnet>();
+            GreyboxKit.SetRef(magnetFx, "sparkMaterial", GreyboxKit.GetMaterial("Item_Magnet", ItemPrefabBuilder.MagnetColor));
+            var rare = player.AddComponent<RareItemUse>();
+            GreyboxKit.SetRef(rare, "input", input);
+            GreyboxKit.SetRef(rare, "motor", motor);
+            GreyboxKit.SetRef(rare, "holder", holder);
+            GreyboxKit.SetRef(rare, "view", camGo.transform);
+
+            Behaviour[] localOnly = { input, motor, look, fade, respawn, launchFx, holder, thrower, hand, bow, shopper, rare, sounds };
             foreach (Behaviour b in localOnly) b.enabled = false;
             rig.SetActive(false);
             var toggle = player.AddComponent<PlayerRigToggle>();
@@ -369,6 +379,30 @@ namespace BustWars.Editor
                 case ItemIds.Brick:
                     HeldPart(root, PrimitiveType.Cube, new Vector3(0f, 0.05f, 0f), new Vector3(0.2f, 0.1f, 0.12f), Vector3.zero,
                         GreyboxKit.GetMaterial("Item_Brick", ItemPrefabBuilder.BrickColor));
+                    break;
+                case ItemIds.Gold:
+                    HeldPart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.08f, 0f), new Vector3(0.14f, 0.012f, 0.14f), new Vector3(90f, 0f, 0f),
+                        GreyboxKit.GetMaterial("Item_Gold", ItemPrefabBuilder.GoldColor));
+                    break;
+                case ItemIds.Bomb:
+                    HeldPart(root, PrimitiveType.Sphere, new Vector3(0f, 0.15f, 0.05f), Vector3.one * 0.3f, Vector3.zero,
+                        GreyboxKit.GetMaterial("Item_Bomb", ItemPrefabBuilder.BombColor));
+                    HeldPart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.33f, 0.05f), new Vector3(0.03f, 0.05f, 0.03f), Vector3.zero,
+                        GreyboxKit.GetMaterial("Item_Bat", ItemPrefabBuilder.BatColor));
+                    break;
+                case ItemIds.BowlingBall:
+                    HeldPart(root, PrimitiveType.Sphere, new Vector3(0f, 0.2f, 0.1f), Vector3.one * 0.5f, Vector3.zero,
+                        GreyboxKit.GetMaterial("Item_BowlingBall", ItemPrefabBuilder.BowlingColor));
+                    break;
+                case ItemIds.Magnet:
+                    Material red = GreyboxKit.GetMaterial("Item_Magnet", ItemPrefabBuilder.MagnetColor);
+                    HeldPart(root, PrimitiveType.Cube, new Vector3(-0.1f, 0.25f, 0f), new Vector3(0.07f, 0.3f, 0.07f), Vector3.zero, red);
+                    HeldPart(root, PrimitiveType.Cube, new Vector3(0.1f, 0.25f, 0f), new Vector3(0.07f, 0.3f, 0.07f), Vector3.zero, red);
+                    HeldPart(root, PrimitiveType.Cube, new Vector3(0f, 0.08f, 0f), new Vector3(0.27f, 0.07f, 0.07f), Vector3.zero, red);
+                    break;
+                case ItemIds.SwapBall:
+                    HeldPart(root, PrimitiveType.Sphere, new Vector3(0f, 0.12f, 0.05f), Vector3.one * 0.22f, Vector3.zero,
+                        GreyboxKit.GetMaterial("Item_SwapBall", ItemPrefabBuilder.SwapColor));
                     break;
                 default: // crate
                     HeldPart(root, PrimitiveType.Cube, new Vector3(0f, 0.1f, 0.05f), new Vector3(0.3f, 0.3f, 0.3f), Vector3.zero,

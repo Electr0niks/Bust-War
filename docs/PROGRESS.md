@@ -161,9 +161,26 @@ M3, étape 3 faite : **l'économie**.
   (caisse, 10 → 8 or), interface capturée ; scène hors réseau ; aucune erreur. **Non vérifié** : les sensations à la main
   (ramassage, clics dans la boutique avec la vraie souris).
 
+M3, étape 4 faite : **les objets rares**.
+- Piédestal central (`Match/RarePedestal`) : un objet tiré au hasard toutes les 90 s, compte à rebours seulement quand
+  le piédestal est vide ; annonce à tous (« Objet rare au centre : Bombe à retardement ! ») et jingle. **F8** en fait apparaître un.
+- Bombe (`Combat/TimeBomb`) : lancée ou lâchée (G), elle s'allume (clignote de plus en plus vite, ne se ramasse plus) et
+  explose après 3 s : 50 dégâts et 12 m de projection dans 4 m (coéquipiers seulement poussés), +12° sur un buste à moins de 2 m.
+- Boule de bowling (`Combat/BowlingBall`) : clic gauche, elle roule devant soi ; 20 dégâts et 8 m de projection sur chaque
+  joueur touché, +6° sur le buste ; pas de sprint en la tenant ; disparaît après 10 s d'arrêt.
+- Aimant (`Combat/PlayerMagnet`) : clic gauche, usage unique ; 5 s à attirer les objets libres à moins de 10 m (pièces
+  comprises), étincelles rouges et bourdonnement visibles par tous.
+- Boule d'échange (`Combat/SwapBall`) : lancée ; le premier joueur touché échange sa place avec le lanceur ; sinon elle se perd.
+- Vérifié en réseau : piédestal et annonce, bombe (−50 PV, projection, +12° sur le buste), boule d'échange (places
+  échangées), boule de bowling (−20 PV, projection, +6° sur le buste), aimant (9 pièces attirées et ramassées) ; scène hors
+  réseau ; aucune erreur. **Non vérifié** : les sensations à la main, un objet rare utilisé par un client (seul l'hôte a été piloté).
+- Corrigé : l'annonce des achats d'équipe ne s'affichait pas (objet réseau de la scène encore inactif au démarrage du HUD).
+
+Le M3 est complet côté code.
+
 ## Prochaine tâche
 
-**M3, étape 4 : les objets rares** (bombe, boule de bowling, aimant, boule d'échange) au centre ; puis revue de code du M3.
+**Revue de code du M3**, puis validation du M3 à la main (et du M2 sur deux PC). Ensuite, M4 (construction).
 
 **Validation du M2, à faire plus tard** (toi, avec un ami) : partie à 4 sur deux PC avec deux comptes Steam ; l'hôte invite par le
 bouton, l'ami accepte ; vérifier déplacements, objets, buste, départ d'un client et de l'hôte ; noter la session
@@ -174,6 +191,8 @@ En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTOR
 
 ## Décisions récentes
 
+- 15/12/2026 : bombe : 12 m de projection (« très forte », comme le maillet) ; la boule de bowling roule à 14 m/s ;
+  l'aimant tire les objets à 9 m/s ; un objet lâché avec G n'active pas la boule d'échange (seulement un vrai lancer).
 - 15/12/2026 : l'or se ramasse en marchant dessus ; un générateur s'arrête tant que 25 de ses pièces traînent ;
   stock de départ donné dès l'arrivée en attendant la phase de préparation (M5) ; nouvelles clés `economy` dans `balance.json`.
 - 15/12/2026 : chaque arme de corps à corps a une préparation visible (0,12 à 0,35 s) avant le coup ; la pioche ne pousse pas le buste.

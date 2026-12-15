@@ -43,10 +43,14 @@ public class ThrowRulesTests
     [InlineData(ItemIds.Crate, true)]
     [InlineData(ItemIds.Plank, true)]
     [InlineData(ItemIds.Brick, true)]
+    [InlineData(ItemIds.Bomb, true)]
+    [InlineData(ItemIds.SwapBall, true)]
     [InlineData(ItemIds.Gold, false)]
     [InlineData(ItemIds.Bat, false)]
+    [InlineData(ItemIds.BowlingBall, false)] // rolled, not thrown
+    [InlineData(ItemIds.Magnet, false)]
     [InlineData(null, false)]
-    public void Only_building_objects_are_thrown_by_hand(string? itemId, bool throwable)
+    public void Building_objects_bombs_and_swap_balls_are_thrown_by_hand(string? itemId, bool throwable)
     {
         Assert.Equal(throwable, ItemIds.IsThrowable(itemId!));
     }

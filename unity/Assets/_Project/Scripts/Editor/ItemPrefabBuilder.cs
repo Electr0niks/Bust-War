@@ -20,6 +20,10 @@ namespace BustWars.Editor
         public static readonly Color BowColor = new Color(0.45f, 0.3f, 0.18f);
         public static readonly Color ArrowColor = new Color(0.9f, 0.9f, 0.85f);
         public static readonly Color GoldColor = new Color(1f, 0.8f, 0.2f);
+        public static readonly Color BombColor = new Color(0.12f, 0.12f, 0.14f);
+        public static readonly Color BowlingColor = new Color(0.15f, 0.25f, 0.6f);
+        public static readonly Color MagnetColor = new Color(0.85f, 0.15f, 0.15f);
+        public static readonly Color SwapColor = new Color(0.65f, 0.3f, 0.95f);
 
         public const string ArrowProjectilePath = PrefabDir + "/Arrow_Projectile.prefab";
 
@@ -39,6 +43,24 @@ namespace BustWars.Editor
             WorldItem arrows = BuildPrefab(ItemIds.Arrow, new Vector3(0.2f, 0.12f, 0.8f), GreyboxKit.GetMaterial("Item_Arrow", ArrowColor));
             BuildArrowProjectile();
             // M3 step 3: a gold coin, flat and shiny, picked up by walking over it.
+            // M3 step 4: the rare items of the center pedestal.
+            WorldItem bomb = BuildPrefab(ItemIds.Bomb, Vector3.one * 0.45f, GreyboxKit.GetMaterial("Item_Bomb", BombColor), true, go =>
+            {
+                var fuse = go.AddComponent<BustWars.Game.Combat.TimeBomb>();
+                GreyboxKit.SetRef(fuse, "blinkRenderer", go.transform.Find("Visual").GetComponent<Renderer>());
+                go.AddComponent<BustWars.Game.Network.NetworkRareItem>();
+            });
+            WorldItem bowling = BuildPrefab(ItemIds.BowlingBall, Vector3.one * 0.7f, GreyboxKit.GetMaterial("Item_BowlingBall", BowlingColor), true, go =>
+            {
+                go.AddComponent<BustWars.Game.Combat.BowlingBall>();
+                go.AddComponent<BustWars.Game.Network.NetworkRareItem>();
+            });
+            WorldItem magnet = BuildPrefab(ItemIds.Magnet, new Vector3(0.6f, 0.5f, 0.2f), GreyboxKit.GetMaterial("Item_Magnet", MagnetColor));
+            WorldItem swap = BuildPrefab(ItemIds.SwapBall, Vector3.one * 0.35f, GreyboxKit.GetMaterial("Item_SwapBall", SwapColor), true, go =>
+            {
+                go.AddComponent<BustWars.Game.Combat.SwapBall>();
+                go.AddComponent<BustWars.Game.Network.NetworkRareItem>();
+            });
             WorldItem gold = BuildPrefab(ItemIds.Gold, new Vector3(0.3f, 0.3f, 0.07f), GreyboxKit.GetMaterial("Item_Gold", GoldColor));
 
             var catalog = AssetDatabase.LoadAssetAtPath<ItemCatalog>(CatalogPath);
@@ -58,6 +80,10 @@ namespace BustWars.Editor
                 new ItemCatalog.Entry { itemId = ItemIds.Bow, prefab = bow, iconColor = BowColor },
                 new ItemCatalog.Entry { itemId = ItemIds.Arrow, prefab = arrows, iconColor = ArrowColor },
                 new ItemCatalog.Entry { itemId = ItemIds.Gold, prefab = gold, iconColor = GoldColor },
+                new ItemCatalog.Entry { itemId = ItemIds.Bomb, prefab = bomb, iconColor = BombColor },
+                new ItemCatalog.Entry { itemId = ItemIds.BowlingBall, prefab = bowling, iconColor = BowlingColor },
+                new ItemCatalog.Entry { itemId = ItemIds.Magnet, prefab = magnet, iconColor = MagnetColor },
+                new ItemCatalog.Entry { itemId = ItemIds.SwapBall, prefab = swap, iconColor = SwapColor },
             });
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
@@ -93,16 +119,17 @@ namespace BustWars.Editor
             GreyboxKit.ReserializePrefab(prefab);
         }
 
-        private static WorldItem BuildPrefab(string itemId, Vector3 size, Material mat)
+        private static WorldItem BuildPrefab(string itemId, Vector3 size, Material mat, bool sphere = false,
+            System.Action<GameObject> extra = null)
         {
             var root = new GameObject($"Item_{itemId}");
             var body = root.AddComponent<Rigidbody>();
             body.mass = 5f; // replaced at runtime by balance.json (items)
-            var box = root.AddComponent<BoxCollider>();
-            box.size = size;
+            if (sphere) root.AddComponent<SphereCollider>().radius = size.x * 0.5f;
+            else root.AddComponent<BoxCollider>().size = size;
 
-            var visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.DestroyImmediate(visual.GetComponent<BoxCollider>());
+            var visual = GameObject.CreatePrimitive(sphere ? PrimitiveType.Sphere : PrimitiveType.Cube);
+            Object.DestroyImmediate(visual.GetComponent<Collider>());
             visual.name = "Visual";
             visual.transform.SetParent(root.transform, false);
             visual.transform.localScale = size;
@@ -128,6 +155,7 @@ namespace BustWars.Editor
             so.FindProperty("itemId").stringValue = itemId;
             so.FindProperty("throwTrail").objectReferenceValue = trail;
             so.ApplyModifiedPropertiesWithoutUndo();
+            extra?.Invoke(root);
 
             string path = $"{PrefabDir}/Item_{itemId}.prefab";
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);

@@ -39,7 +39,10 @@ namespace BustWars.Editor
             Material template = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null
                 ? UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline.defaultMaterial
                 : null;
-            mat = template != null ? new Material(template) : new Material(Shader.Find("Standard"));
+            // M6: opaque materials use the cel-shading shader; the Lit template stays for see-through ones.
+            bool toon = name != "Greybox_Template" && ToonRenderingSetup.ToonShader != null;
+            mat = toon ? new Material(ToonRenderingSetup.ToonShader)
+                : template != null ? new Material(template) : new Material(Shader.Find("Standard"));
             mat.color = color;
             System.IO.Directory.CreateDirectory(MaterialDir);
             AssetDatabase.CreateAsset(mat, path);
@@ -78,6 +81,7 @@ namespace BustWars.Editor
             RenderSettings.ambientSkyColor = new Color(0.62f, 0.72f, 0.88f);
             RenderSettings.ambientEquatorColor = new Color(0.5f, 0.5f, 0.5f);
             RenderSettings.ambientGroundColor = new Color(0.3f, 0.28f, 0.25f);
+            ToonRenderingSetup.SetUpScene();
         }
 
         /// <summary>One-shot particle burst (call Play on it), using the render pipeline's particle material.</summary>

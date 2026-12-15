@@ -5,7 +5,8 @@
         "BustWars.Core",
         "Unity.InputSystem",
         "UnityEngine.UI",
-        "FishNet.Runtime"
+        "FishNet.Runtime",
+        "GameKit.Dependencies"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

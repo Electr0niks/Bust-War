@@ -9,7 +9,8 @@ namespace BustWars.Game.Network
     /// <summary>
     /// M2 step 1: host or join a game on the local network (FishNet Tugboat transport), before the Steam
     /// lobby. Hidden once connected; comes back if the connection is lost.
-    /// Command line for tests: "-bwhost" hosts at once, "-bwjoin 127.0.0.1" joins at once.
+    /// Command line for tests: "-bwhost" hosts at once, "-bwjoin 127.0.0.1" joins at once,
+    /// "-bwlatency 100" adds simulated latency.
     /// </summary>
     public sealed class ConnectionMenu : MonoBehaviour
     {
@@ -47,6 +48,15 @@ namespace BustWars.Game.Network
             network.ClientManager.OnClientConnectionState += OnClientState;
 
             string[] args = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length; i++)
+            {
+                // Test only: "-bwlatency 100" simulates that many milliseconds of latency (GDD: fluid at 100 ms).
+                if (args[i] == "-bwlatency" && i + 1 < args.Length && long.TryParse(args[i + 1], out long ms))
+                {
+                    network.TransportManager.LatencySimulator.SetEnabled(true);
+                    network.TransportManager.LatencySimulator.SetLatency(ms);
+                }
+            }
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-bwhost") Host();

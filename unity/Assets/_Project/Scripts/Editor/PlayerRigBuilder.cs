@@ -68,12 +68,17 @@ namespace BustWars.Editor
         public static void CreateNetworking(ItemCatalog catalog, Transform[] spawns)
         {
             GameObject built = BuildPlayer(catalog);
-            built.AddComponent<NetworkObject>();
-            var nt = built.AddComponent<NetworkTransform>();
-            var so = new SerializedObject(nt);
-            so.FindProperty("_clientAuthoritative").boolValue = true; // owner moves, others follow
-            so.FindProperty("_sendToOwner").boolValue = false;
+            var nob = built.AddComponent<NetworkObject>();
+            // M2 step 3: movement predicted by the owner and checked by the host (no NetworkTransform).
+            // The graphics (body and camera) are smoothed between ticks; the owner's view only smooths the
+            // position, so turning with the mouse never lags.
+            var so = new SerializedObject(nob);
+            so.FindProperty("_enablePrediction").boolValue = true;
+            so.FindProperty("_predictionType").enumValueIndex = 0; // Other: CharacterController, not a rigidbody
+            so.FindProperty("_graphicalObject").objectReferenceValue = built.transform.Find("Graphics");
+            so.FindProperty("_ownerSmoothedProperties").intValue = 1; // TransformPropertiesFlag.Position
             so.ApplyModifiedPropertiesWithoutUndo();
+            built.AddComponent<PredictedMotor>();
             built.AddComponent<NetworkPlayer>();
             built.AddComponent<PlayerActions>();
             System.IO.Directory.CreateDirectory(GreyboxKit.Root + "/Prefabs");
@@ -84,6 +89,11 @@ namespace BustWars.Editor
 
             var netGo = new GameObject("NetworkManager");
             var manager = netGo.AddComponent<NetworkManager>();
+            // 60 ticks per second: movement runs on ticks online, 30 would feel coarse for a shooter.
+            var time = netGo.AddComponent<FishNet.Managing.Timing.TimeManager>();
+            var timeSo = new SerializedObject(time);
+            timeSo.FindProperty("_tickRate").intValue = 60;
+            timeSo.ApplyModifiedPropertiesWithoutUndo();
             // FishNet keeps every NetworkObject prefab of the project in this generated list.
             var prefabs = AssetDatabase.LoadAssetAtPath<FishNet.Managing.Object.PrefabObjects>("Assets/DefaultPrefabObjects.asset");
             if (prefabs == null) Debug.LogError("Arena greybox: Assets/DefaultPrefabObjects.asset not found (FishNet generates it).");
@@ -139,25 +149,29 @@ namespace BustWars.Editor
             audio.spatialBlend = 0f; // the player's own sounds are not positioned
             var respawn = player.AddComponent<FallRespawn>();
 
+            // Everything drawn lives under Graphics: online it is smoothed between network ticks.
+            var graphics = new GameObject("Graphics").transform;
+            graphics.SetParent(player.transform, false);
+
             // Body seen by the others: a capsule with a visor, so the facing direction reads.
             Material bodyMat = GreyboxKit.GetMaterial("Player_Body", new Color(0.85f, 0.85f, 0.9f));
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             Object.DestroyImmediate(body.GetComponent<Collider>());
             body.name = "Body";
-            body.transform.SetParent(player.transform, false);
+            body.transform.SetParent(graphics, false);
             body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
             body.transform.localScale = new Vector3(0.7f, 0.9f, 0.7f);
             body.GetComponent<Renderer>().sharedMaterial = bodyMat;
             var visor = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Object.DestroyImmediate(visor.GetComponent<Collider>());
             visor.name = "Visor";
-            visor.transform.SetParent(player.transform, false);
+            visor.transform.SetParent(graphics, false);
             visor.transform.localPosition = new Vector3(0f, 1.55f, 0.3f);
             visor.transform.localScale = new Vector3(0.5f, 0.15f, 0.12f);
             visor.GetComponent<Renderer>().sharedMaterial = GreyboxKit.GetMaterial("Player_Visor", new Color(0.15f, 0.15f, 0.2f));
 
             var rig = new GameObject("CameraRig");
-            rig.transform.SetParent(player.transform, false);
+            rig.transform.SetParent(graphics, false);
             rig.transform.localPosition = new Vector3(0f, 1.62f, 0f);
             var feel = rig.AddComponent<CameraFeel>();
             var pivot = new GameObject("PitchPivot");

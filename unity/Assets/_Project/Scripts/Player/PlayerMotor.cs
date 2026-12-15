@@ -30,6 +30,12 @@ namespace BustWars.Game.Player
         private CharacterController _cc;
         private MovementConfig _cfg;
         private float _stepDelta;
+        private float _deathHeightY = float.NegativeInfinity;
+        private float _flightSec;
+        private Transform _home;
+
+        /// <summary>Where the player comes back after a fall (the spawn point it started on).</summary>
+        public Transform Home => _home;
 
         public MovementModel Model { get; private set; }
         public float CrouchHeightFactor => _cfg.crouchHeightFactor;
@@ -59,6 +65,10 @@ namespace BustWars.Game.Player
             }
             _cfg = balance.movement;
             Model = new MovementModel(balance);
+            _deathHeightY = balance.arena.deathHeightY;
+            _flightSec = balance.arena.launchFlightSec;
+            SpawnPoint home = SpawnPoint.Nearest(transform.position);
+            _home = home != null ? home.transform : null;
 
             _cc = GetComponent<CharacterController>();
             _cc.radius = radius;
@@ -82,49 +92,108 @@ namespace BustWars.Game.Player
         /// <summary>Launch pad: ballistic flight from the feet to a landing point in a fixed time, no control.</summary>
         public bool Launch(Vector3 landing, float flightSec)
         {
-            if (!enabled || Model.Launched) return false;
+            if (Model.Launched) return false;
             Vector3 p = transform.position;
             LaunchVelocity v = LaunchArc.Solve(new FlatVector(p.x, p.z), p.y, new FlatVector(landing.x, landing.z), landing.y,
                 flightSec, _cfg.gravity);
-            if (!Model.StartLaunch(v)) return false;
-            LaunchStarted?.Invoke();
-            return true;
+            return Model.StartLaunch(v);
         }
+
+        /// <summary>Prediction: puts the body and the movement state back to what the host computed.</summary>
+        public void ApplyNetworkState(Vector3 feet, in MovementState state)
+        {
+            _cc.enabled = false; // the CharacterController overrides transform changes while enabled
+            transform.position = feet;
+            _cc.enabled = true;
+            Model.SetState(state);
+            SetHeight(Model.Crouched ? standHeight * _cfg.crouchHeightFactor : standHeight);
+        }
+
+        /// <summary>Online: a NetworkBehaviour runs Simulate on network ticks instead of Update (M2 prediction).</summary>
+        public bool DrivenByNetwork { get; set; }
+
+        /// <summary>Raised when the simulation sent the player back to spawn after a fall (not during replays).</summary>
+        public event Action Respawned;
+
+        /// <summary>The player's keys for one step, read by the local player and sent to the host when online.</summary>
+        public MoveCommand ReadCommand() => new MoveCommand
+        {
+            Move = input.Move,
+            Sprint = input.SprintHeld,
+            CrouchHeld = input.CrouchHeld,
+            Jump = input.JumpPressed,
+            CrouchPressed = input.CrouchPressed,
+        };
 
         private void Update()
         {
-            float dt = Time.deltaTime;
-            if (dt <= 0f) return;
-            int steps = Mathf.Max(1, Mathf.CeilToInt(dt / maxSubstepSec));
+            if (DrivenByNetwork || Time.deltaTime <= 0f) return;
+            Simulate(ReadCommand(), Time.deltaTime, replay: false);
+        }
+
+        /// <summary>
+        /// One deterministic movement step: velocity rules, collisions, launch pads and falling into the void.
+        /// The host and the predicting client run it with the same commands; during a replay
+        /// (re-simulating after a correction from the host) no sound or effect is raised.
+        /// </summary>
+        public void Simulate(in MoveCommand cmd, float dt, bool replay)
+        {
+            int steps = Mathf.Max(1, Mathf.CeilToInt(dt / maxSubstepSec - 1e-4f));
             float h = dt / steps;
 
-            Vector2 move = input.Move;
-            Vector3 wish = transform.forward * move.y + transform.right * move.x;
+            Vector3 wish = transform.forward * cmd.Move.y + transform.right * cmd.Move.x;
             wish = Vector3.ClampMagnitude(wish, 1f);
-
             var mi = new MovementInput
             {
                 WishDirection = new FlatVector(wish.x, wish.z),
-                MovingForward = move.y > 0.1f,
-                SprintHeld = input.SprintHeld,
-                CrouchHeld = input.CrouchHeld,
+                MovingForward = cmd.Move.y > 0.1f,
+                SprintHeld = cmd.Sprint,
+                CrouchHeld = cmd.CrouchHeld,
             };
-            bool jump = input.JumpPressed;
-            bool crouchPressed = input.CrouchPressed;
 
             for (int i = 0; i < steps; i++)
             {
-                mi.JumpPressed = i == 0 && jump;
-                mi.CrouchPressed = i == 0 && crouchPressed;
+                mi.JumpPressed = i == 0 && cmd.Jump;
+                mi.CrouchPressed = i == 0 && cmd.CrouchPressed;
                 mi.CanStand = CanStand();
 
                 Model.Tick(mi, h);
-                if (Model.JumpedThisTick) Jumped?.Invoke();
-                if (Model.SlideStartedThisTick) SlideStarted?.Invoke();
+                if (!replay && Model.JumpedThisTick) Jumped?.Invoke();
+                if (!replay && Model.SlideStartedThisTick) SlideStarted?.Invoke();
 
                 SetHeight(Model.Crouched ? standHeight * _cfg.crouchHeightFactor : standHeight);
                 MoveBody(h);
-                if (Model.LandedThisTick) Landed?.Invoke(Model.LandingSpeed);
+                if (!replay && Model.LandedThisTick) Landed?.Invoke(Model.LandingSpeed);
+            }
+
+            CheckLaunchPads(replay);
+            if (transform.position.y < _deathHeightY && _home != null)
+            {
+                Teleport(_home.position, Quaternion.Euler(0f, _home.eulerAngles.y, 0f));
+                if (!replay) Respawned?.Invoke();
+            }
+        }
+
+        // Standing in a pad's trigger launches the player (inside the simulation, so host and client agree).
+        private void CheckLaunchPads(bool replay)
+        {
+            if (Model.Launched) return;
+            Vector3 p = transform.position;
+            float r = radius * 0.9f;
+            int n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * r, p + Vector3.up * (_cc.height - r), r,
+                _overlaps, ~0, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < n; i++)
+            {
+                if (!_overlaps[i].isTrigger || !_overlaps[i].TryGetComponent(out LaunchPad pad) || pad.Landing == null) continue;
+                if (Launch(pad.Landing.position, _flightSec))
+                {
+                    if (!replay)
+                    {
+                        LaunchStarted?.Invoke();
+                        pad.PlayLaunchFeedback();
+                    }
+                    return;
+                }
             }
         }
 

@@ -6,9 +6,9 @@ using UnityEngine;
 namespace BustWars.Game.Player
 {
     /// <summary>
-    /// M1 step 3b: stepping on the pad throws the player in a bell-shaped flight onto the landing spot
-    /// (GDD section 10: about 2 s, no control). Part of the map: never destroyed.
-    /// Needs a trigger collider on this object.
+    /// M1 step 3b: a launch pad of the map (never destroyed). Its trigger marks where the pad is: the player's
+    /// movement simulation launches anyone standing in it toward the landing point (GDD section 10: about 2 s,
+    /// no control), so the host and a predicting client agree. This script only plays the boing and the burst.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public sealed class LaunchPad : MonoBehaviour
@@ -17,7 +17,6 @@ namespace BustWars.Game.Player
         [SerializeField] private ParticleSystem launchBurst;
         [SerializeField] private AudioSource audioSource;
 
-        private float _flightSec;
         private float _pitchVariation;
         private AudioClip _boing;
 
@@ -25,17 +24,15 @@ namespace BustWars.Game.Player
 
         private void Awake()
         {
+            GetComponent<Collider>().isTrigger = true;
             BalanceConfig balance = BalanceLoader.Current;
             if (balance == null || landing == null)
             {
                 Debug.LogError("LaunchPad: needs a BalanceLoader in the scene and a landing point.", this);
-                enabled = false;
                 return;
             }
-            _flightSec = balance.arena.launchFlightSec;
             _pitchVariation = balance.feel.soundPitchVariation;
             _boing = ProceduralSfx.Boing();
-            GetComponent<Collider>().isTrigger = true;
         }
 
         private void OnDestroy()
@@ -43,13 +40,11 @@ namespace BustWars.Game.Player
             if (_boing != null) Destroy(_boing);
         }
 
-        private void OnTriggerEnter(Collider other)
+        /// <summary>Boing and a burst of air at the pad.</summary>
+        public void PlayLaunchFeedback()
         {
-            if (!enabled || !other.TryGetComponent(out PlayerMotor motor)) return;
-            if (!motor.Launch(landing.position, _flightSec)) return;
-
             if (launchBurst != null) launchBurst.Play();
-            if (audioSource != null)
+            if (audioSource != null && _boing != null)
             {
                 audioSource.pitch = 1f + Random.Range(-_pitchVariation, _pitchVariation);
                 audioSource.PlayOneShot(_boing);

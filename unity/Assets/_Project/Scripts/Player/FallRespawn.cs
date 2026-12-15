@@ -7,9 +7,9 @@ using UnityEngine;
 namespace BustWars.Game.Player
 {
     /// <summary>
-    /// M1 step 2: falling below the map sends the player back to the spawn point.
-    /// Feedback: falling whistle and fade to black, then a "pop" and a puff of smoke on arrival.
-    /// No death yet (HP arrive at M3): the player keeps everything.
+    /// Feedback of a fall into the void (the movement simulation itself sends the player back to spawn,
+    /// so host and client agree). Falling whistle and fade to black just before the teleport, then a "pop",
+    /// a puff of smoke and the fade back in. Local player only.
     /// </summary>
     public sealed class FallRespawn : MonoBehaviour
     {
@@ -19,9 +19,9 @@ namespace BustWars.Game.Player
         [SerializeField] private PlayerLook look;
         [SerializeField] private ScreenFade fade;
         [SerializeField] private AudioSource audioSource;
+        [Tooltip("If the fall is cancelled (corrected by the host), the screen comes back after this long.")]
+        [SerializeField] private float fadeOutTimeoutSec = 1.5f;
 
-        private Transform _spawnPoint;
-        private ParticleSystem _arrivalPuff;
         private ArenaConfig _arena;
         private float _pitchVariation;
         private AudioClip _whistle;
@@ -35,11 +35,7 @@ namespace BustWars.Game.Player
         private void Awake()
         {
             BalanceConfig balance = BalanceLoader.Current;
-            // The spawn point the player starts on is its home (a networked prefab cannot reference it).
-            SpawnPoint home = SpawnPoint.Nearest(transform.position);
-            _spawnPoint = home != null ? home.transform : null;
-            _arrivalPuff = home != null ? home.ArrivalPuff : null;
-            if (balance == null || _spawnPoint == null || motor == null || look == null || fade == null)
+            if (balance == null || motor == null || look == null || fade == null)
             {
                 Debug.LogError("FallRespawn: needs a BalanceLoader in the scene and all its references.", this);
                 enabled = false;
@@ -49,6 +45,16 @@ namespace BustWars.Game.Player
             _pitchVariation = balance.feel.soundPitchVariation;
             _whistle = ProceduralSfx.FallWhistle();
             _pop = ProceduralSfx.Pop();
+        }
+
+        private void OnEnable()
+        {
+            if (motor != null) motor.Respawned += OnRespawned;
+        }
+
+        private void OnDisable()
+        {
+            if (motor != null) motor.Respawned -= OnRespawned;
         }
 
         private void OnDestroy()
@@ -62,11 +68,20 @@ namespace BustWars.Game.Player
             switch (_state)
             {
                 case State.Playing:
-                    if (transform.position.y < _arena.deathHeightY) BeginFall();
+                    // Start the fade so the screen is black when the falling body crosses the death height.
+                    float vy = motor.Velocity.y;
+                    float margin = vy < 0f ? -vy * _arena.fallFadeOutSec : 0f;
+                    if (vy < 0f && transform.position.y < _arena.deathHeightY + margin)
+                    {
+                        _state = State.FadingOut;
+                        _timer = fadeOutTimeoutSec;
+                        Play(_whistle);
+                        fade.FadeOut(_arena.fallFadeOutSec);
+                    }
                     break;
                 case State.FadingOut:
                     _timer -= Time.deltaTime;
-                    if (_timer <= 0f) Respawn();
+                    if (_timer <= 0f) BeginFadeIn(); // the fall never happened (host correction)
                     break;
                 case State.FadingIn:
                     _timer -= Time.deltaTime;
@@ -75,29 +90,25 @@ namespace BustWars.Game.Player
             }
         }
 
-        private void BeginFall()
+        private void OnRespawned()
         {
-            _state = State.FadingOut;
-            _timer = _arena.fallFadeOutSec;
-            Play(_whistle);
-            fade.FadeOut(_arena.fallFadeOutSec);
+            RespawnCount++;
+            Transform home = motor.Home;
+            if (home != null)
+            {
+                look.Face(home.eulerAngles.y);
+                SpawnPoint point = home.GetComponent<SpawnPoint>();
+                if (point != null && point.ArrivalPuff != null) point.ArrivalPuff.Play();
+            }
+            Play(_pop);
+            BeginFadeIn();
         }
 
-        private void Respawn()
+        private void BeginFadeIn()
         {
-            motor.Teleport(_spawnPoint.position, Quaternion.Euler(0f, _spawnPoint.eulerAngles.y, 0f));
-            look.Face(_spawnPoint.eulerAngles.y);
-            RespawnCount++;
-
             _state = State.FadingIn;
             _timer = _arena.fallFadeInSec;
             fade.FadeIn(_arena.fallFadeInSec);
-            Play(_pop);
-            if (_arrivalPuff != null)
-            {
-                _arrivalPuff.transform.position = _spawnPoint.position;
-                _arrivalPuff.Play();
-            }
         }
 
         private void Play(AudioClip clip)

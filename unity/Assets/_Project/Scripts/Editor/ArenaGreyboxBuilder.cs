@@ -71,7 +71,7 @@ namespace BustWars.Editor
             var props = new GameObject("Props").transform;
             var blueBust = PropBuilder.CreateBust(props, "Bust_Blue", new Vector3(-58f, 1f, 0f), marble, mats.Blue);
             var target = PropBuilder.CreateBust(props, "Bust_Orange", new Vector3(58f, 1f, 0f), marble, mats.Orange);
-            PropBuilder.CreateDummy(props, new Vector3(-5f, CenterTopY, -7f), mats.Block, marble);
+            PropBuilder.CreateDummy(props, new Vector3(-5f, CenterTopY, -7f), mats.Block, GetMaterial("Legion_DummyDark", new Color(0.55f, 0.5f, 0.44f)));
             PropBuilder.CreatePile(props, "Pile_BlueBase", catalog, new Vector3(-48f, 0f, -4f), 12, 6, 6);
             PropBuilder.CreatePile(props, "Pile_Center", catalog, new Vector3(-2f, CenterTopY, 7.5f), 12, 3, 3);
             PropBuilder.CreatePile(props, "Pile_OrangeFront", catalog, new Vector3(40f, 0f, -12f), 12, 0, 6);

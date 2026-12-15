@@ -193,22 +193,13 @@ namespace BustWars.Editor
             var graphics = new GameObject("Graphics").transform;
             graphics.SetParent(player.transform, false);
 
-            // Body seen by the others: a capsule with a visor, so the facing direction reads.
-            Material bodyMat = GreyboxKit.GetMaterial("Player_Body", new Color(0.85f, 0.85f, 0.9f));
-            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            Object.DestroyImmediate(body.GetComponent<Collider>());
-            body.name = "Body";
-            body.transform.SetParent(graphics, false);
-            body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
-            body.transform.localScale = new Vector3(0.7f, 0.9f, 0.7f);
-            body.GetComponent<Renderer>().sharedMaterial = bodyMat;
-            var visor = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.DestroyImmediate(visor.GetComponent<Collider>());
-            visor.name = "Visor";
-            visor.transform.SetParent(graphics, false);
-            visor.transform.localPosition = new Vector3(0f, 1.55f, 0.3f);
-            visor.transform.localScale = new Vector3(0.5f, 0.15f, 0.12f);
-            visor.GetComponent<Renderer>().sharedMaterial = GreyboxKit.GetMaterial("Player_Visor", new Color(0.15f, 0.15f, 0.2f));
+            // Body seen by the others: a little legionnaire, dressed in its team's colors at runtime.
+            Material blue = GreyboxKit.GetMaterial("Greybox_TeamBlue", new Color(0.23f, 0.51f, 0.96f));
+            Material blueDark = GreyboxKit.GetMaterial("Legion_BlueDark", new Color(0.13f, 0.3f, 0.6f));
+            Material orange = GreyboxKit.GetMaterial("Greybox_TeamOrange", new Color(0.98f, 0.45f, 0.09f));
+            Material orangeDark = GreyboxKit.GetMaterial("Legion_OrangeDark", new Color(0.62f, 0.27f, 0.06f));
+            LegionnaireBuilder.Parts legion = LegionnaireBuilder.Build(graphics, "Legion_", blue, blueDark);
+            Object[] bodyRenderers = legion.Renderers.ToArray();
 
             var rig = new GameObject("CameraRig");
             rig.transform.SetParent(graphics, false);
@@ -259,8 +250,8 @@ namespace BustWars.Editor
             fpPivot.localRotation = Quaternion.Euler(25f, -10f, -10f);
             fpPivot.localScale = Vector3.one * 0.6f; // smaller in first person: never hides the target
             var tpPivot = new GameObject("HeldThirdPerson").transform;
-            tpPivot.SetParent(graphics, false);
-            tpPivot.localPosition = new Vector3(0.45f, 1.0f, 0.25f);
+            tpPivot.SetParent(legion.Body, false);
+            tpPivot.localPosition = new Vector3(0.4f, 0.82f, 0.32f);
             tpPivot.localRotation = Quaternion.Euler(20f, 0f, 0f);
             string[] heldIds = { ItemIds.Pickaxe, ItemIds.Bat, ItemIds.Mallet, ItemIds.Bow, ItemIds.Arrow,
                 ItemIds.Crate, ItemIds.Plank, ItemIds.Brick, ItemIds.Gold,
@@ -296,12 +287,28 @@ namespace BustWars.Editor
 
             player.AddComponent<BustPusher>();
 
+            var legionLook = graphics.gameObject.AddComponent<LegionnaireLook>();
+            GreyboxKit.SetRef(legionLook, "motor", motor);
+            GreyboxKit.SetRef(legionLook, "held", heldView);
+            GreyboxKit.SetRef(legionLook, "body", legion.Body);
+            GreyboxKit.SetRef(legionLook, "leftLeg", legion.LeftLeg);
+            GreyboxKit.SetRef(legionLook, "rightLeg", legion.RightLeg);
+            GreyboxKit.SetRef(legionLook, "leftArm", legion.LeftArm);
+            GreyboxKit.SetRef(legionLook, "rightArm", legion.RightArm);
+            GreyboxKit.SetRef(legionLook, "cape", legion.Cape);
+            GreyboxKit.SetRef(legionLook, "hand", tpPivot);
+            var legionSo = new SerializedObject(legionLook);
+            SetArray(legionSo.FindProperty("renderers"), bodyRenderers);
+            SetArray(legionSo.FindProperty("blueMaterials"), new Object[] { blue, blueDark });
+            SetArray(legionSo.FindProperty("orangeMaterials"), new Object[] { orange, orangeDark });
+            legionSo.ApplyModifiedPropertiesWithoutUndo();
+
             // M3: health, team, death and respawn, on every player (the rules run where the game runs).
             var vitals = player.AddComponent<PlayerVitals>();
             GreyboxKit.SetRef(vitals, "motor", motor);
             GreyboxKit.SetRef(vitals, "holder", holder);
             var vitalsSo = new SerializedObject(vitals);
-            SetArray(vitalsSo.FindProperty("bodyRenderers"), new Object[] { body.GetComponent<Renderer>(), visor.GetComponent<Renderer>() });
+            SetArray(vitalsSo.FindProperty("bodyRenderers"), bodyRenderers);
             vitalsSo.ApplyModifiedPropertiesWithoutUndo();
             GreyboxKit.SetRef(respawn, "vitals", vitals);
             GreyboxKit.SetRef(heldView, "vitals", vitals);
@@ -350,7 +357,7 @@ namespace BustWars.Editor
             var toggleSo = new SerializedObject(toggle);
             SetArray(toggleSo.FindProperty("localOnlyBehaviours"), localOnly);
             SetArray(toggleSo.FindProperty("localOnlyObjects"), new Object[] { rig, windGo, tensionGo });
-            SetArray(toggleSo.FindProperty("bodyRenderers"), new Object[] { body.GetComponent<Renderer>(), visor.GetComponent<Renderer>() });
+            SetArray(toggleSo.FindProperty("bodyRenderers"), bodyRenderers);
             toggleSo.ApplyModifiedPropertiesWithoutUndo();
             return player;
         }

@@ -120,6 +120,7 @@ namespace BustWars.Game.Match
         {
             _state = State.Playing;
             _replayStart = Time.time;
+            if (_fallen.TryGetComponent(out BustusShatter shatter)) shatter.ShowForReplay(true);
             _copy = CopyLook(_fallen.gameObject);
             _hidden = _fallen.GetComponentsInChildren<Renderer>();
             foreach (Renderer r in _hidden) r.enabled = false;
@@ -192,8 +193,11 @@ namespace BustWars.Game.Match
             if (_camera != null) Destroy(_camera.gameObject);
             if (_copy != null) Destroy(_copy);
             if (_hidden != null)
+            {
                 foreach (Renderer r in _hidden)
                     if (r != null) r.enabled = true;
+                if (_fallen != null && _fallen.TryGetComponent(out BustusShatter shatter)) shatter.ShowForReplay(false);
+            }
             _camera = null;
             _copy = null;
             _hidden = null;

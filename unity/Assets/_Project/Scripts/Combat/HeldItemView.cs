@@ -23,6 +23,9 @@ namespace BustWars.Game.Combat
         [Tooltip("Third person: the weapon goes up over the shoulder, then down in front.")]
         [SerializeField] private Vector3 raisedEuler = new Vector3(-75f, 0f, 20f);
         [SerializeField] private Vector3 struckEuler = new Vector3(55f, 0f, -10f);
+        [Tooltip("Third person: how far the hand itself moves.")]
+        [SerializeField] private Vector3 raisedOffsetM = new Vector3(0f, 0.4f, -0.3f);
+        [SerializeField] private Vector3 struckOffsetM = new Vector3(-0.1f, -0.05f, 0.1f);
         [Tooltip("First person: raised to the side so the view stays clear.")]
         [SerializeField] private Vector3 firstPersonRaisedEuler = new Vector3(-20f, 0f, -55f);
         [SerializeField] private Vector3 firstPersonStruckEuler = new Vector3(45f, 0f, 15f);
@@ -38,6 +41,9 @@ namespace BustWars.Game.Combat
         private float _windupSec, _windupT = -1f;
         private float _swingT = -1f;
         private float _draw;
+
+        /// <summary>Something is in hand or a bare hand is hitting: the arm follows the hand's spot.</summary>
+        public bool HandBusy => !string.IsNullOrEmpty(_shown) && _shown != "\0" || _windupT >= 0f || _swingT >= 0f;
 
         private void Awake()
         {
@@ -69,8 +75,8 @@ namespace BustWars.Game.Combat
             bool local = rig != null && rig.IsLocal;
             string id = CurrentItem(local);
             if (id != _shown || local != _shownLocal) Show(id, local);
-            if (local) Animate(firstPersonPivot, _fpRest, _fpRestPos, firstPersonRaisedEuler, firstPersonStruckEuler);
-            else Animate(thirdPersonPivot, _tpRest, _tpRestPos, raisedEuler, struckEuler);
+            if (local) Animate(firstPersonPivot, _fpRest, _fpRestPos, firstPersonRaisedEuler, firstPersonStruckEuler, Vector3.zero, Vector3.zero);
+            else Animate(thirdPersonPivot, _tpRest, _tpRestPos, raisedEuler, struckEuler, raisedOffsetM, struckOffsetM);
         }
 
         private string CurrentItem(bool local)
@@ -94,12 +100,14 @@ namespace BustWars.Game.Combat
             }
         }
 
-        private void Animate(Transform pivot, Quaternion rest, Vector3 restPos, Vector3 raisedOffset, Vector3 struckOffset)
+        private void Animate(Transform pivot, Quaternion rest, Vector3 restPos, Vector3 raisedTurn, Vector3 struckTurn,
+            Vector3 raisedMove, Vector3 struckMove)
         {
             if (pivot == null) return;
-            Quaternion raised = rest * Quaternion.Euler(raisedOffset);
-            Quaternion struck = rest * Quaternion.Euler(struckOffset);
+            Quaternion raised = rest * Quaternion.Euler(raisedTurn);
+            Quaternion struck = rest * Quaternion.Euler(struckTurn);
             Quaternion rot = rest;
+            Vector3 move = Vector3.zero;
             float dt = Time.deltaTime;
 
             if (_windupT >= 0f)
@@ -108,17 +116,26 @@ namespace BustWars.Game.Combat
                 // Up fast, then hold: the preparation reads at a glance.
                 float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_windupT / (_windupSec * 0.6f)));
                 rot = Quaternion.Slerp(rest, raised, k);
+                move = raisedMove * k;
                 if (_windupT > _windupSec + 0.5f) _windupT = -1f; // the hit never came (refused, died)
             }
             else if (_swingT >= 0f)
             {
                 _swingT += dt;
-                if (_swingT < swingSec) rot = Quaternion.Slerp(raised, struck, _swingT / swingSec);
-                else if (_swingT < swingSec + recoverSec) rot = Quaternion.Slerp(struck, rest, (_swingT - swingSec) / recoverSec);
+                if (_swingT < swingSec)
+                {
+                    rot = Quaternion.Slerp(raised, struck, _swingT / swingSec);
+                    move = Vector3.Lerp(raisedMove, struckMove, _swingT / swingSec);
+                }
+                else if (_swingT < swingSec + recoverSec)
+                {
+                    rot = Quaternion.Slerp(struck, rest, (_swingT - swingSec) / recoverSec);
+                    move = Vector3.Lerp(struckMove, Vector3.zero, (_swingT - swingSec) / recoverSec);
+                }
                 else _swingT = -1f;
             }
             pivot.localRotation = rot;
-            pivot.localPosition = restPos + Vector3.back * (drawPullM * _draw);
+            pivot.localPosition = restPos + move + Vector3.back * (drawPullM * _draw);
         }
     }
 }

@@ -54,6 +54,15 @@ namespace BustWars.Game.Audio
         Gong,         // the preparation ends
         Horn,         // the tension phase starts
         Alarm,        // sudden death starts
+        BustHmpf,     // Bustus: an opponent comes close
+        BustGrunt,    // Bustus: he is hit
+        BustMumble,   // Bustus: worried
+        BustMoan,     // Bustus: panicked
+        BustAlarm,    // Bustus: terrified: about to fall
+        BustScream,   // Bustus: he falls
+        BustSigh,     // Bustus: a teammate straightened him
+        BustLaugh,    // Bustus: nervous laugh after the safety net
+        BustSnicker,  // Bustus: the winner's sneer
     }
 
     /// <summary>
@@ -106,6 +115,8 @@ namespace BustWars.Game.Audio
 
         private static AudioClip Build(Sfx s)
         {
+            float[] voice = BustusVoice.Build(s);
+            if (voice != null) return Make(s.ToString(), voice);
             switch (s)
             {
                 case Sfx.Pop: return ProceduralSfx.Pop();

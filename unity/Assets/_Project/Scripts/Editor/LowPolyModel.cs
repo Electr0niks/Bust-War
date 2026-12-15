@@ -1,0 +1,199 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+namespace BustWars.Editor
+{
+    /// <summary>
+    /// M6: builds flat-shaded low poly meshes from simple shapes (GDD section 11: sharp, beveled edges, no
+    /// textures). One model = one mesh asset with a submesh per material, so a whole body part is one renderer.
+    /// </summary>
+    public sealed class LowPolyModel
+    {
+        private const string MeshDir = GreyboxKit.Root + "/Meshes";
+
+        private readonly List<Material> _materials = new List<Material>();
+        private readonly List<List<Vector3>> _soups = new List<List<Vector3>>(); // triangles, three points each
+
+        /// <summary>Box with cut edges.</summary>
+        public LowPolyModel Box(Material mat, Vector3 center, Vector3 size, Vector3 euler = default, float bevel = 0.04f)
+        {
+            Vector3 h = size * 0.5f;
+            float b = Mathf.Min(bevel, Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 0.8f);
+            Matrix4x4 m = Matrix4x4.TRS(center, Quaternion.Euler(euler), Vector3.one);
+
+            // The corner (signs) as seen from the face of one axis: full size there, cut on the two others.
+            Vector3 P(int axis, Vector3 sign)
+            {
+                var p = new Vector3(sign.x * (h.x - b), sign.y * (h.y - b), sign.z * (h.z - b));
+                p[axis] = sign[axis] * h[axis];
+                return p;
+            }
+
+            for (int a = 0; a < 3; a++)
+            {
+                int c = (a + 1) % 3, d = (a + 2) % 3;
+                for (int sa = -1; sa <= 1; sa += 2)
+                {
+                    Vector3 S(int sc, int sd)
+                    {
+                        Vector3 s = Vector3.zero;
+                        s[a] = sa; s[c] = sc; s[d] = sd;
+                        return s;
+                    }
+                    Quad(mat, m, Vector3.zero, P(a, S(-1, -1)), P(a, S(1, -1)), P(a, S(1, 1)), P(a, S(-1, 1)));
+                    // Cut edge shared with the next axis' face.
+                    for (int sc = -1; sc <= 1; sc += 2)
+                        Quad(mat, m, Vector3.zero, P(a, S(sc, -1)), P(a, S(sc, 1)), P(c, S(sc, 1)), P(c, S(sc, -1)));
+                }
+            }
+            for (int x = -1; x <= 1; x += 2)
+                for (int y = -1; y <= 1; y += 2)
+                    for (int z = -1; z <= 1; z += 2)
+                    {
+                        var s = new Vector3(x, y, z);
+                        Tri(mat, m, Vector3.zero, P(0, s), P(1, s), P(2, s));
+                    }
+            return this;
+        }
+
+        /// <summary>Cylinder, truncated cone or cone (top radius 0) along Y.</summary>
+        public LowPolyModel Frustum(Material mat, Vector3 center, float bottomRadius, float topRadius, float height, int sides,
+            Vector3 euler = default, Vector3? scale = null)
+        {
+            Matrix4x4 m = Matrix4x4.TRS(center, Quaternion.Euler(euler), scale ?? Vector3.one);
+            float y = height * 0.5f;
+            Vector3 Ring(int i, float r, float at)
+            {
+                float a = (i + 0.5f) / sides * Mathf.PI * 2f;
+                return new Vector3(Mathf.Sin(a) * r, at, Mathf.Cos(a) * r);
+            }
+            for (int i = 0; i < sides; i++)
+            {
+                Quad(mat, m, Vector3.zero, Ring(i, bottomRadius, -y), Ring(i + 1, bottomRadius, -y), Ring(i + 1, topRadius, y), Ring(i, topRadius, y));
+                Tri(mat, m, Vector3.zero, Vector3.down * y, Ring(i, bottomRadius, -y), Ring(i + 1, bottomRadius, -y));
+                Tri(mat, m, Vector3.zero, Vector3.up * y, Ring(i, topRadius, y), Ring(i + 1, topRadius, y));
+            }
+            return this;
+        }
+
+        /// <summary>Ball, or the part of it above fromLatitude (0: a half ball, like a helmet).</summary>
+        public LowPolyModel Ball(Material mat, Vector3 center, Vector3 radii, int segments = 8, int rings = 5, float fromLatitudeDeg = -90f)
+        {
+            Matrix4x4 m = Matrix4x4.TRS(center, Quaternion.identity, radii);
+            Vector3 P(int seg, int ring)
+            {
+                float lat = Mathf.Lerp(fromLatitudeDeg, 90f, (float)ring / rings) * Mathf.Deg2Rad;
+                float lon = (float)seg / segments * Mathf.PI * 2f;
+                return new Vector3(Mathf.Sin(lon) * Mathf.Cos(lat), Mathf.Sin(lat), Mathf.Cos(lon) * Mathf.Cos(lat));
+            }
+            for (int r = 0; r < rings; r++)
+                for (int s = 0; s < segments; s++)
+                    Quad(mat, m, Vector3.down * 0.01f, P(s, r), P(s + 1, r), P(s + 1, r + 1), P(s, r + 1));
+            return this;
+        }
+
+        /// <summary>Half ring (or any arc) standing in the XY plane, from +X over the top.</summary>
+        public LowPolyModel Arc(Material mat, Vector3 center, float radius, float tube, float arcDeg, int segments, int sides,
+            Vector3 euler = default, Vector3? scale = null)
+        {
+            Matrix4x4 m = Matrix4x4.TRS(center, Quaternion.Euler(euler), scale ?? Vector3.one);
+            Vector3 Mid(float i)
+            {
+                float a = i / segments * arcDeg * Mathf.Deg2Rad;
+                return new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * radius;
+            }
+            Vector3 P(int i, int s)
+            {
+                float b = (s + 0.5f) / sides * Mathf.PI * 2f;
+                Vector3 mid = Mid(i);
+                return mid + mid.normalized * (Mathf.Cos(b) * tube) + Vector3.forward * (Mathf.Sin(b) * tube);
+            }
+            for (int i = 0; i < segments; i++)
+                for (int s = 0; s < sides; s++)
+                    Quad(mat, m, Mid(i + 0.5f), P(i, s), P(i + 1, s), P(i + 1, s + 1), P(i, s + 1));
+            if (arcDeg < 359f)
+                for (int s = 0; s < sides; s++)
+                {
+                    Tri(mat, m, Mid(0.5f), Mid(0), P(0, s), P(0, s + 1));
+                    Tri(mat, m, Mid(segments - 0.5f), Mid(segments), P(segments, s), P(segments, s + 1));
+                }
+            return this;
+        }
+
+        /// <summary>Saves the mesh (same asset on every run) and puts it in the scene under parent.</summary>
+        public Renderer Build(Transform parent, string objectName, string meshName, Vector3 position = default, Vector3 euler = default)
+        {
+            var go = new GameObject(objectName);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localRotation = Quaternion.Euler(euler);
+            go.AddComponent<MeshFilter>().sharedMesh = SaveMesh(meshName);
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = _materials.ToArray();
+            return renderer;
+        }
+
+        private Mesh SaveMesh(string name)
+        {
+            var points = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var mesh = new Mesh { name = name };
+            foreach (List<Vector3> soup in _soups)
+                for (int i = 0; i < soup.Count; i += 3)
+                {
+                    Vector3 n = Vector3.Cross(soup[i + 1] - soup[i], soup[i + 2] - soup[i]).normalized;
+                    for (int k = 0; k < 3; k++) { points.Add(soup[i + k]); normals.Add(n); }
+                }
+            mesh.SetVertices(points);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, new Vector2[points.Count]);
+            mesh.subMeshCount = _soups.Count;
+            int start = 0;
+            for (int s = 0; s < _soups.Count; s++)
+            {
+                var indices = new int[_soups[s].Count];
+                for (int i = 0; i < indices.Length; i++) indices[i] = start + i;
+                mesh.SetTriangles(indices, s);
+                start += indices.Length;
+            }
+            mesh.RecalculateBounds();
+
+            System.IO.Directory.CreateDirectory(MeshDir);
+            string path = $"{MeshDir}/{name}.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing == null)
+            {
+                AssetDatabase.CreateAsset(mesh, path);
+                return mesh;
+            }
+            EditorUtility.CopySerialized(mesh, existing); // keeps the references of prefabs and scenes
+            Object.DestroyImmediate(mesh);
+            EditorUtility.SetDirty(existing);
+            return existing;
+        }
+
+        private void Quad(Material mat, in Matrix4x4 m, Vector3 inside, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            Tri(mat, m, inside, a, b, c);
+            Tri(mat, m, inside, a, c, d);
+        }
+
+        // Always turned away from a point inside the shape, so shapes never worry about winding.
+        private void Tri(Material mat, in Matrix4x4 m, Vector3 inside, Vector3 a, Vector3 b, Vector3 c)
+        {
+            a = m.MultiplyPoint3x4(a); b = m.MultiplyPoint3x4(b); c = m.MultiplyPoint3x4(c);
+            Vector3 n = Vector3.Cross(b - a, c - a);
+            if (n.sqrMagnitude < 1e-12f) return; // flat triangle (tip of a cone)
+            if (Vector3.Dot(n, (a + b + c) / 3f - m.MultiplyPoint3x4(inside)) < 0f) (b, c) = (c, b);
+            int index = _materials.IndexOf(mat);
+            if (index < 0)
+            {
+                index = _materials.Count;
+                _materials.Add(mat);
+                _soups.Add(new List<Vector3>());
+            }
+            _soups[index].Add(a); _soups[index].Add(b); _soups[index].Add(c);
+        }
+    }
+}

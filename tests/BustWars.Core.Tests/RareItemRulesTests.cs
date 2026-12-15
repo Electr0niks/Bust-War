@@ -15,7 +15,7 @@ public class RareItemRulesTests
     {
         var tilt = new BustTilt(_cfg);
         tilt.ApplyHit(BustHitKind.Bomb, new FlatVector(1f, 0f));
-        Assert.Equal(_cfg.bust.bombDeg, tilt.Angle, 3);
+        Assert.Equal(_cfg.bust.bombDeg, tilt.Angle, 0.001f);
     }
 
     [Fact]
@@ -23,7 +23,7 @@ public class RareItemRulesTests
     {
         var tilt = new BustTilt(_cfg);
         tilt.ApplyHit(BustHitKind.BowlingBall, new FlatVector(1f, 0f));
-        Assert.Equal(_cfg.rareItems.bowlingBall.bustDeg, tilt.Angle, 3);
+        Assert.Equal(_cfg.rareItems.bowlingBall.bustDeg, tilt.Angle, 0.001f);
         Assert.True(_cfg.rareItems.bowlingBall.bustDeg < _cfg.bust.bombDeg);
     }
 

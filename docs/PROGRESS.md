@@ -68,14 +68,23 @@ M2, étape 2 faite : **l'hôte arbitre le monde**.
 - Vérifié par le CLI (hôte) : objets présents au démarrage, ramassage via l'hôte, poing (2,15 m), ragdoll, buste
   +2° par caisse, lancer contre un mur refusé, caisse dans le vide supprimée ; client Windows qui rejoint sans erreur.
   **Non vérifié** : actions faites depuis le client (je ne peux pas piloter ses touches) ; à tester à deux.
-- Déplacements toujours pilotés par le propriétaire, sans contrôle de l'hôte ni prédiction.
+M2, étape 3 faite : **déplacements contrôlés par l'hôte, prédits par le joueur** (FishNet replicate / reconcile).
+- `Network/PredictedMotor` : à chaque tick (60 Hz), le joueur envoie ses touches et bouge tout de suite ; l'hôte
+  rejoue les mêmes touches avec `PlayerMotor.Simulate` et renvoie l'état vrai (`MovementModel.GetState/SetState`,
+  testé) ; le joueur s'y recale et rejoue ses touches plus récentes. Plus de NetworkTransform sur le joueur.
+- Chute dans le vide et tremplins décidés dans la simulation (hôte et client d'accord) ; `FallRespawn` et `LaunchPad`
+  ne font plus que les effets. Sons et effets jamais rejoués pendant une correction.
+- Corps et caméra sous `Graphics`, lissés entre deux ticks (rotation du joueur local non lissée : la souris ne traîne pas).
+- Tests : `-bwlatency 100` (latence simulée) et `-bwautowalk 3` (avance seul, versions de développement).
+- Vérifié : client à 100 ms de latence qui avance, vu par l'hôte à 6 m/s, tombe du bord et réapparaît au même endroit
+  des deux côtés ; tremplin, chute, ramassage, buste côté hôte ; scène hors réseau intacte ; aucune erreur.
+  **Non vérifié** : la sensation à la main côté client avec latence (corrections visibles ?).
 
 ## Prochaine tâche
 
-Toi : tester à deux sur ton PC (Unity en hôte + `unity/Builds/Client/BustWars.exe` qui rejoint) : ramasser, lancer
-sur le buste orange depuis le client, vérifier que l'hôte voit tout.
-Ensuite étape 3 : déplacements contrôlés par l'hôte avec prédiction (`MovementModel` est déjà déterministe) et 100 ms
-de latence simulée. Étape 4 : lobby Steam (FishySteamworks, App ID 480), invitations.
+Toi : tester à deux sur ton PC (Unity en hôte + `unity\Builds\Client\BustWars.exe -bwlatency 100` qui rejoint),
+surtout la fluidité côté client.
+Ensuite étape 4 : lobby Steam (FishySteamworks, App ID 480), invitations d'amis ; puis le test final du M2 à 4 sur deux PC.
 Installer le SDK .NET 8 pour relancer `dotnet test` en local.
 À confirmer en test : les 3 corrections d'équilibrage de la v1.6 (section 17 du GDD).
 En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTORM.md`).

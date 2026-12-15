@@ -1,6 +1,7 @@
 using System;
 using BustWars.Core.Config;
 using BustWars.Game.Config;
+using BustWars.Game.Settings;
 using UnityEngine;
 
 namespace BustWars.Game.Player
@@ -9,7 +10,7 @@ namespace BustWars.Game.Player
     /// Makes the first-person view feel alive but never heavy (GDD section 4, "Vivant"):
     /// eye height (crouch), head bob, strafe tilt, landing dip, smooth steps, sprint FOV kick.
     /// Sits on the camera rig (parent of the pitch pivot). Every effect can be scaled down by the
-    /// player's comfort settings (multipliers below).
+    /// player's comfort settings (multipliers below, times "reduce camera effects"); the FOV is a setting too.
     /// </summary>
     public sealed class CameraFeel : MonoBehaviour
     {
@@ -17,7 +18,6 @@ namespace BustWars.Game.Player
         [SerializeField] private Camera view;
         [SerializeField] private float standEyeHeight = 1.62f;
         [SerializeField] private float crouchEyeHeight = 1.12f;
-        [SerializeField] private float baseFov = 90f; // vertical, same as the movement lab
         [SerializeField] private float strideM = 1.25f;
         [SerializeField] private float bobAmplitudeM = 0.05f;
         [SerializeField] private float hardLandingSpeed = 6f;
@@ -52,7 +52,7 @@ namespace BustWars.Game.Player
             _feel = balance.feel;
             _move = balance.movement;
             _eye = standEyeHeight;
-            _fov = baseFov;
+            _fov = SettingsStore.Current.fov;
         }
 
         private void OnEnable()
@@ -92,7 +92,8 @@ namespace BustWars.Game.Player
             }
             float bobTarget = walking ? Mathf.Min(1f, hs / _move.sprintSpeed) : 0f;
             _bobWeight = Mathf.Lerp(_bobWeight, bobTarget, 1f - Mathf.Exp(-dt * 9f));
-            float bob = bobAmplitudeM * _feel.headBob * bobSetting * _bobWeight;
+            float comfort = SettingsStore.Current.CameraEffects;
+            float bob = bobAmplitudeM * _feel.headBob * bobSetting * comfort * _bobWeight;
 
             // Steps glide, landings dip.
             _stepOffset += motor.ConsumeStepDelta();
@@ -106,14 +107,14 @@ namespace BustWars.Game.Player
 
             // Strafe tilt (and a little more while sliding).
             float lateral = Vector3.Dot(v, motor.transform.right);
-            float rollTarget = (-lateral / _move.sprintSpeed * _feel.strafeTiltDeg - (m.Sliding ? slideRollDeg : 0f)) * tiltSetting;
+            float rollTarget = (-lateral / _move.sprintSpeed * _feel.strafeTiltDeg - (m.Sliding ? slideRollDeg : 0f)) * tiltSetting * comfort;
             _roll = Mathf.Lerp(_roll, rollTarget, 1f - Mathf.Exp(-dt * 10f));
             view.transform.localRotation = Quaternion.Euler(0f, 0f, _roll);
 
             // Wider view while sprinting fast, and more during a launch pad flight.
             bool sprintingFast = m.Sprinting && hs > _move.walkSpeed + 0.5f;
             float kick = m.Launched ? _feel.launchFovKickDeg : sprintingFast ? _feel.sprintFovKickDeg : 0f;
-            float fovTarget = baseFov + kick * fovKickSetting;
+            float fovTarget = SettingsStore.Current.fov + kick * fovKickSetting * comfort;
             _fov = Mathf.Lerp(_fov, fovTarget, 1f - Mathf.Exp(-dt * 8f));
             view.fieldOfView = _fov;
         }

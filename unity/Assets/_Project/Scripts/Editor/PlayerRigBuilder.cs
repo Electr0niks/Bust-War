@@ -41,6 +41,7 @@ namespace BustWars.Editor
             services.AddComponent<ImpactFx>();
             services.AddComponent<HitStop>();
             services.AddComponent<SteamSession>(); // M2: Steam if it runs, local network otherwise
+            services.AddComponent<BustWars.Game.Settings.SettingsApplier>(); // M6: volume, screen, graphics quality
             return ItemPrefabBuilder.BuildAll();
         }
 
@@ -139,6 +140,9 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(menu, "local", tugboat);
             GreyboxKit.SetRef(menu, "steam", steam);
             GreyboxKit.SetRef(menu, "lobby", lobby);
+            menuGo.AddComponent<SettingsView>(); // M6: opened from the main menu and the pause menu
+            var pause = menuGo.AddComponent<PauseView>();
+            GreyboxKit.SetRef(pause, "network", manager);
 
             var events = new GameObject("EventSystem");
             events.AddComponent<EventSystem>();

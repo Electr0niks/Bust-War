@@ -182,27 +182,34 @@ namespace BustWars.Game.Network
             Canvas canvas = UiFactory.CreateCanvas(transform, "ConnectionCanvas", 40);
             canvas.gameObject.AddComponent<GraphicRaycaster>();
             var center = new Vector2(0.5f, 0.5f);
-            _panel = UiFactory.Image(canvas.transform, "Panel", center, Vector2.zero, new Vector2(520f, 360f),
+            _panel = UiFactory.Image(canvas.transform, "Panel", center, Vector2.zero, new Vector2(520f, 470f),
                 new Color(0f, 0f, 0f, 0.7f)).gameObject;
 
-            Text title = UiFactory.Text(_panel.transform, "Title", center, new Vector2(0f, 140f), new Vector2(480f, 40f), 30);
+            Text title = UiFactory.Text(_panel.transform, "Title", center, new Vector2(0f, 190f), new Vector2(480f, 40f), 30);
             title.text = Localizer.Get("menu.play");
 
-            Button host = UiFactory.Button(_panel.transform, "Host", center, new Vector2(0f, 80f), new Vector2(300f, 48f),
+            Button host = UiFactory.Button(_panel.transform, "Host", center, new Vector2(0f, 130f), new Vector2(300f, 48f),
                 Localizer.Get("net.host"));
             host.onClick.AddListener(Host);
-            Button training = UiFactory.Button(_panel.transform, "Training", center, new Vector2(0f, 22f), new Vector2(300f, 48f),
+            Button training = UiFactory.Button(_panel.transform, "Training", center, new Vector2(0f, 72f), new Vector2(300f, 48f),
                 Localizer.Get("menu.training"));
             training.onClick.AddListener(Training);
 
-            _address = UiFactory.InputField(_panel.transform, "Address", center, new Vector2(-75f, -45f), new Vector2(220f, 44f),
+            _address = UiFactory.InputField(_panel.transform, "Address", center, new Vector2(-75f, 12f), new Vector2(220f, 44f),
                 defaultAddress, Localizer.Get("net.address"));
-            Button join = UiFactory.Button(_panel.transform, "Join", center, new Vector2(115f, -45f), new Vector2(140f, 44f),
+            Button join = UiFactory.Button(_panel.transform, "Join", center, new Vector2(115f, 12f), new Vector2(140f, 44f),
                 Localizer.Get("net.join"));
             join.onClick.AddListener(() => Join(_address.text));
 
-            _panelControls = new Selectable[] { host, training, _address, join };
-            _status = UiFactory.Text(_panel.transform, "Status", center, new Vector2(0f, -125f), new Vector2(480f, 30f), 20);
+            Button settings = UiFactory.Button(_panel.transform, "Settings", center, new Vector2(0f, -50f), new Vector2(300f, 48f),
+                Localizer.Get("menu.settings"));
+            settings.onClick.AddListener(() => { if (SettingsView.Instance != null) SettingsView.Instance.Open(); });
+            Button quit = UiFactory.Button(_panel.transform, "Quit", center, new Vector2(0f, -108f), new Vector2(300f, 48f),
+                Localizer.Get("menu.quit"));
+            quit.onClick.AddListener(Application.Quit);
+
+            _panelControls = new Selectable[] { host, training, _address, join, settings, quit };
+            _status = UiFactory.Text(_panel.transform, "Status", center, new Vector2(0f, -180f), new Vector2(480f, 30f), 20);
             _status.text = string.Empty;
 
             // Steam state, top right, and the invite button once the lobby exists (Escape frees the mouse to click).

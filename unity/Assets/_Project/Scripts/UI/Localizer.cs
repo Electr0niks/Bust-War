@@ -5,8 +5,9 @@ using UnityEngine;
 namespace BustWars.Game.UI
 {
     /// <summary>
-    /// Loads the text tables (Localization/fr.json and en.json) once at startup. French when the system is
-    /// in French, English otherwise; missing keys fall back to English (GDD: French and English at launch).
+    /// Loads the text tables (Localization/fr.json and en.json) once at startup: the language chosen in the
+    /// settings, else French when the system is in French and English otherwise (applied at the next launch).
+    /// Missing keys fall back to English (GDD: French and English at launch).
     /// </summary>
     [DefaultExecutionOrder(-990)]
     [NoAutoStaticsCleanup] // Table is reset by ResetStatics below.
@@ -32,7 +33,8 @@ namespace BustWars.Game.UI
             }
             var en = JsonUtility.FromJson<LanguageFile>(english.text);
             var fr = JsonUtility.FromJson<LanguageFile>(french.text);
-            bool useFrench = Application.systemLanguage == SystemLanguage.French;
+            string chosen = Settings.SettingsStore.Current.language; // "" = automatic
+            bool useFrench = chosen == "fr" || (chosen == "" && Application.systemLanguage == SystemLanguage.French);
             Table = new LocalizationTable(useFrench ? fr : en, en);
         }
     }

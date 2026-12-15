@@ -1,3 +1,4 @@
+using BustWars.Game.Settings;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -49,7 +50,7 @@ namespace BustWars.Game.Feel
                 return;
             }
             float t = Time.unscaledTime * frequency;
-            float amount = _trauma * _trauma * maxOffsetM * shakeSetting; // squared: small hits stay subtle
+            float amount = _trauma * _trauma * maxOffsetM * shakeSetting * SettingsStore.Current.CameraEffects; // squared: small hits stay subtle
             transform.localPosition = new Vector3(
                 (Mathf.PerlinNoise(_seed, t) - 0.5f) * 2f * amount,
                 (Mathf.PerlinNoise(_seed + 7f, t) - 0.5f) * 2f * amount,

@@ -31,9 +31,7 @@ namespace BustWars.Game.Network
         private void Start()
         {
             if (!SteamSession.Ready) return;
-            _created = CallResult<LobbyCreated_t>.Create(OnLobbyCreated);
-            _joinRequested = Callback<GameLobbyJoinRequested_t>.Create(OnJoinRequested);
-            _entered = Callback<LobbyEnter_t>.Create(OnLobbyEntered);
+            EnsureCallbacks();
 
             // Started from the Steam friends list ("Join game") while the game was closed: +connect_lobby <id>.
             string[] args = Environment.GetCommandLineArgs();
@@ -46,9 +44,18 @@ namespace BustWars.Game.Network
         public void CreateLobby()
         {
             if (!SteamSession.Ready) { Failed?.Invoke("net.steamUnavailable"); return; }
+            EnsureCallbacks(); // hosting from the command line can come before our Start
             _hosting = true;
             int maxPlayers = BustWars.Game.Config.BalanceLoader.Current?.network.maxPlayers ?? 6;
             _created.Set(SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, maxPlayers));
+        }
+
+        private void EnsureCallbacks()
+        {
+            if (_created != null) return;
+            _created = CallResult<LobbyCreated_t>.Create(OnLobbyCreated);
+            _joinRequested = Callback<GameLobbyJoinRequested_t>.Create(OnJoinRequested);
+            _entered = Callback<LobbyEnter_t>.Create(OnLobbyEntered);
         }
 
         /// <summary>Host: opens the Steam overlay to invite friends to the lobby.</summary>

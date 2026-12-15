@@ -118,6 +118,150 @@
       "text": "Language"
     },
     {
+      "key": "pause.title",
+      "text": "Paused"
+    },
+    {
+      "key": "settings.tabGeneral",
+      "text": "General"
+    },
+    {
+      "key": "settings.tabPicture",
+      "text": "Graphics"
+    },
+    {
+      "key": "settings.tabSound",
+      "text": "Sound"
+    },
+    {
+      "key": "settings.back",
+      "text": "Back"
+    },
+    {
+      "key": "settings.invertY",
+      "text": "Invert vertical look"
+    },
+    {
+      "key": "settings.on",
+      "text": "On"
+    },
+    {
+      "key": "settings.off",
+      "text": "Off"
+    },
+    {
+      "key": "settings.languageAuto",
+      "text": "Automatic"
+    },
+    {
+      "key": "settings.languageFr",
+      "text": "Français"
+    },
+    {
+      "key": "settings.languageEn",
+      "text": "English"
+    },
+    {
+      "key": "settings.languageNote",
+      "text": "Applied on next launch"
+    },
+    {
+      "key": "settings.quality0",
+      "text": "Low"
+    },
+    {
+      "key": "settings.quality1",
+      "text": "Medium"
+    },
+    {
+      "key": "settings.quality2",
+      "text": "High"
+    },
+    {
+      "key": "keys.forward",
+      "text": "Forward"
+    },
+    {
+      "key": "keys.back",
+      "text": "Back"
+    },
+    {
+      "key": "keys.left",
+      "text": "Left"
+    },
+    {
+      "key": "keys.right",
+      "text": "Right"
+    },
+    {
+      "key": "keys.jump",
+      "text": "Jump"
+    },
+    {
+      "key": "keys.sprint",
+      "text": "Sprint"
+    },
+    {
+      "key": "keys.crouch",
+      "text": "Crouch"
+    },
+    {
+      "key": "keys.attack",
+      "text": "Hit, place"
+    },
+    {
+      "key": "keys.charge",
+      "text": "Charged throw"
+    },
+    {
+      "key": "keys.interact",
+      "text": "Pick up, shop"
+    },
+    {
+      "key": "keys.drop",
+      "text": "Drop"
+    },
+    {
+      "key": "keys.rotate",
+      "text": "Rotate piece"
+    },
+    {
+      "key": "keys.slot",
+      "text": "Slot {0}"
+    },
+    {
+      "key": "keys.hint",
+      "text": "Click a key, then press the new one (Escape to cancel)"
+    },
+    {
+      "key": "keys.pressKey",
+      "text": "Press a key…"
+    },
+    {
+      "key": "keys.reset",
+      "text": "Default keys"
+    },
+    {
+      "key": "keys.mouseLeft",
+      "text": "Left click"
+    },
+    {
+      "key": "keys.mouseRight",
+      "text": "Right click"
+    },
+    {
+      "key": "keys.mouseMiddle",
+      "text": "Middle click"
+    },
+    {
+      "key": "keys.mouseBack",
+      "text": "Mouse back"
+    },
+    {
+      "key": "keys.mouseForward",
+      "text": "Mouse forward"
+    },
+    {
       "key": "hud.yourBust",
       "text": "Your bust {0}°"
     },

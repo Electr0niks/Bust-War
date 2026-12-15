@@ -77,6 +77,37 @@ namespace BustWars.Game.UI
             return button;
         }
 
+        /// <summary>Horizontal slider: a thin track, a yellow fill and a square handle.</summary>
+        public static Slider Slider(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size,
+            float min, float max)
+        {
+            RectTransform root = Rect(parent, name, anchor, position, size);
+            var center = new Vector2(0.5f, 0.5f);
+            Image track = Image(root, "Track", center, Vector2.zero, new Vector2(size.x, 8f), new Color(1f, 1f, 1f, 0.25f));
+            track.raycastTarget = true; // clicking the track jumps there
+
+            RectTransform fillArea = Rect(root, "FillArea", center, Vector2.zero, new Vector2(size.x, 8f));
+            Image fill = Image(fillArea, "Fill", center, Vector2.zero, Vector2.zero, new Color(1f, 0.85f, 0.3f, 0.9f));
+            fill.rectTransform.anchorMin = Vector2.zero;
+            fill.rectTransform.anchorMax = Vector2.one;
+
+            float handleW = Mathf.Min(22f, size.y);
+            RectTransform handleArea = Rect(root, "HandleArea", center, Vector2.zero, new Vector2(size.x - handleW, size.y));
+            Image handle = Image(handleArea, "Handle", center, Vector2.zero, new Vector2(handleW, 0f), Color.white);
+            handle.raycastTarget = true;
+            handle.rectTransform.anchorMin = new Vector2(0f, 0f);
+            handle.rectTransform.anchorMax = new Vector2(0f, 1f);
+
+            var slider = root.gameObject.AddComponent<Slider>();
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
+            slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
+            slider.minValue = min;
+            slider.maxValue = max;
+            return slider;
+        }
+
         /// <summary>One-line text field with a grey placeholder.</summary>
         public static InputField InputField(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size,
             string value, string placeholder)

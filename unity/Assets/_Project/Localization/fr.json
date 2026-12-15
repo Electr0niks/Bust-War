@@ -118,6 +118,150 @@
       "text": "Langue"
     },
     {
+      "key": "pause.title",
+      "text": "Pause"
+    },
+    {
+      "key": "settings.tabGeneral",
+      "text": "Général"
+    },
+    {
+      "key": "settings.tabPicture",
+      "text": "Image"
+    },
+    {
+      "key": "settings.tabSound",
+      "text": "Son"
+    },
+    {
+      "key": "settings.back",
+      "text": "Retour"
+    },
+    {
+      "key": "settings.invertY",
+      "text": "Inverser l'axe vertical"
+    },
+    {
+      "key": "settings.on",
+      "text": "Oui"
+    },
+    {
+      "key": "settings.off",
+      "text": "Non"
+    },
+    {
+      "key": "settings.languageAuto",
+      "text": "Automatique"
+    },
+    {
+      "key": "settings.languageFr",
+      "text": "Français"
+    },
+    {
+      "key": "settings.languageEn",
+      "text": "English"
+    },
+    {
+      "key": "settings.languageNote",
+      "text": "Appliquée au prochain lancement"
+    },
+    {
+      "key": "settings.quality0",
+      "text": "Basse"
+    },
+    {
+      "key": "settings.quality1",
+      "text": "Moyenne"
+    },
+    {
+      "key": "settings.quality2",
+      "text": "Haute"
+    },
+    {
+      "key": "keys.forward",
+      "text": "Avancer"
+    },
+    {
+      "key": "keys.back",
+      "text": "Reculer"
+    },
+    {
+      "key": "keys.left",
+      "text": "Gauche"
+    },
+    {
+      "key": "keys.right",
+      "text": "Droite"
+    },
+    {
+      "key": "keys.jump",
+      "text": "Sauter"
+    },
+    {
+      "key": "keys.sprint",
+      "text": "Sprinter"
+    },
+    {
+      "key": "keys.crouch",
+      "text": "S'accroupir"
+    },
+    {
+      "key": "keys.attack",
+      "text": "Frapper, poser"
+    },
+    {
+      "key": "keys.charge",
+      "text": "Lancer chargé"
+    },
+    {
+      "key": "keys.interact",
+      "text": "Ramasser, boutique"
+    },
+    {
+      "key": "keys.drop",
+      "text": "Lâcher"
+    },
+    {
+      "key": "keys.rotate",
+      "text": "Pivoter la pièce"
+    },
+    {
+      "key": "keys.slot",
+      "text": "Emplacement {0}"
+    },
+    {
+      "key": "keys.hint",
+      "text": "Clique sur une touche, puis appuie sur la nouvelle (Échap pour annuler)"
+    },
+    {
+      "key": "keys.pressKey",
+      "text": "Appuie…"
+    },
+    {
+      "key": "keys.reset",
+      "text": "Touches par défaut"
+    },
+    {
+      "key": "keys.mouseLeft",
+      "text": "Clic gauche"
+    },
+    {
+      "key": "keys.mouseRight",
+      "text": "Clic droit"
+    },
+    {
+      "key": "keys.mouseMiddle",
+      "text": "Clic molette"
+    },
+    {
+      "key": "keys.mouseBack",
+      "text": "Souris arrière"
+    },
+    {
+      "key": "keys.mouseForward",
+      "text": "Souris avant"
+    },
+    {
       "key": "hud.yourBust",
       "text": "Ton buste {0}°"
     },

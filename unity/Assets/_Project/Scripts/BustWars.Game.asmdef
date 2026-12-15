@@ -8,7 +8,9 @@
         "FishNet.Runtime",
         "GameKit.Dependencies",
         "com.rlabrecque.steamworks.net",
-        "FishySteamworks"
+        "FishySteamworks",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

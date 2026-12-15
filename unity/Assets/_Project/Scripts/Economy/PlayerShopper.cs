@@ -88,7 +88,7 @@ namespace BustWars.Game.Economy
             {
                 LooksAtOwnCounter = false;
                 bool dead = _vitals != null && _vitals.IsDead;
-                if (input.CancelPressed || input.InteractPressedInMenu || dead || !NearOwnCounter(transform.position, 0f))
+                if (input.ConsumeCancel() || input.InteractPressedInMenu || dead || !NearOwnCounter(transform.position, 0f))
                     SetOpen(false);
                 return;
             }

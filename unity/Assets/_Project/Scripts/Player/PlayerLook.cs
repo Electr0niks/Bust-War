@@ -1,10 +1,12 @@
+using BustWars.Game.Settings;
 using UnityEngine;
 
 namespace BustWars.Game.Player
 {
     /// <summary>
     /// Raw mouse look (GDD section 4): no smoothing, no acceleration, the view follows the hand exactly.
-    /// Yaw turns the body, pitch turns the camera pivot.
+    /// Yaw turns the body, pitch turns the camera pivot. Sensitivity and inverted Y come from the settings.
+    /// Escape belongs to the pause menu; a click takes the mouse back after an Alt-Tab.
     /// </summary>
     [DefaultExecutionOrder(-10)] // before PlayerMotor, so movement uses this frame's yaw
     public sealed class PlayerLook : MonoBehaviour
@@ -14,13 +16,9 @@ namespace BustWars.Game.Player
 
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private Transform pitchPivot;
-        [SerializeField, Range(0.1f, 10f)] private float sensitivity = 2f; // player setting
-        [SerializeField] private bool invertY;
 
         private float _yaw;
         private float _pitch;
-
-        public float Sensitivity { get => sensitivity; set => sensitivity = Mathf.Clamp(value, 0.1f, 10f); }
 
         private void Start()
         {
@@ -30,14 +28,15 @@ namespace BustWars.Game.Player
 
         private void Update()
         {
-            if (input.MenuOpen) return; // the menu owns the cursor
-            if (input.CancelPressed) LockCursor(false);
+            if (input.MenuOpen || input.Paused) return; // the menu owns the cursor
+            if (!UI.PauseView.Exists && input.ConsumeCancel()) LockCursor(false); // scenes without a pause menu
             else if (input.AttackPressed && Cursor.lockState != CursorLockMode.Locked) LockCursor(true);
             if (Cursor.lockState != CursorLockMode.Locked) return;
 
-            Vector2 d = input.LookDelta * (sensitivity * DegreesPerCount);
+            var settings = SettingsStore.Current;
+            Vector2 d = input.LookDelta * (settings.sensitivity * DegreesPerCount);
             _yaw += d.x;
-            _pitch = Mathf.Clamp(_pitch + (invertY ? d.y : -d.y), -89f, 89f);
+            _pitch = Mathf.Clamp(_pitch + (settings.invertY ? d.y : -d.y), -89f, 89f);
             transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
             pitchPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
         }

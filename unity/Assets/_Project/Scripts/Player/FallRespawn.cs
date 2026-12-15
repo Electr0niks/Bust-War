@@ -120,7 +120,7 @@ namespace BustWars.Game.Player
         {
             if (audioSource == null) return;
             audioSource.pitch = 1f + Random.Range(-_pitchVariation, _pitchVariation);
-            audioSource.PlayOneShot(clip);
+            audioSource.PlayOneShot(clip, AudioLevels.Effects);
         }
     }
 }

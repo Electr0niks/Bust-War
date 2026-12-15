@@ -76,7 +76,7 @@ namespace BustWars.Game.Audio
             src.spatialBlend = spatial ? 1f : 0f;
             src.pitch = 1f + Random.Range(-_pitchVariation, _pitchVariation);
             src.clip = _bank[sfx];
-            src.volume = Mathf.Clamp01(volume);
+            src.volume = Mathf.Clamp01(volume) * AudioLevels.Of(sfx);
             src.Play();
         }
     }

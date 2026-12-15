@@ -25,6 +25,7 @@ namespace BustWars.Game.Combat
         private float _shownUntil = -1f;
         private Transform[] _sparks;
         private AudioSource _hum;
+        private const float HumVolume = 0.5f;
         private bool _wasActive;
         private bool _pulledGold; // gold pulled during this activation (Steam marker "magnet stole gold")
 
@@ -94,7 +95,9 @@ namespace BustWars.Game.Combat
                 float y = 1f + 0.4f * Mathf.Sin(Time.time * 4f + i);
                 _sparks[i].localPosition = Quaternion.Euler(0f, a, 0f) * Vector3.forward * sparkRadiusM + Vector3.up * y;
             }
-            if (!shown && _hum != null && _hum.isPlaying) _hum.Stop();
+            if (_hum == null) return;
+            _hum.volume = HumVolume * AudioLevels.Effects;
+            if (!shown && _hum.isPlaying) _hum.Stop();
         }
 
         // Small glowing cubes orbiting the carrier, built at runtime (purely visual, no collider).
@@ -120,7 +123,6 @@ namespace BustWars.Game.Combat
             _hum.spatialBlend = 1f;
             _hum.minDistance = 3f;
             _hum.maxDistance = 30f;
-            _hum.volume = 0.5f;
         }
     }
 }

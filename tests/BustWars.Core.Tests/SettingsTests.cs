@@ -12,6 +12,9 @@ public class SettingsTests
         Assert.Equal(2f, s.sensitivity);
         Assert.Equal(90f, s.fov);
         Assert.Equal(1, s.graphicsQuality);
+        Assert.Equal(1f, s.volumeSfx);
+        Assert.Equal(1f, s.volumeMusic);
+        Assert.Equal(1f, s.volumeBustus);
         Assert.Equal("", s.language);
         Assert.Equal(1f, s.CameraEffects);
     }
@@ -22,12 +25,16 @@ public class SettingsTests
         var s = new GameSettings
         {
             sensitivity = 50f, fov = float.NaN, volumeMaster = -1f,
+            volumeSfx = 3f, volumeMusic = float.NaN, volumeBustus = -0.5f,
             graphicsQuality = 9, language = "de", bindings = null!
         };
         s.Sanitize();
         Assert.Equal(GameSettings.MaxSensitivity, s.sensitivity);
         Assert.Equal(90f, s.fov);
         Assert.Equal(0f, s.volumeMaster);
+        Assert.Equal(1f, s.volumeSfx);
+        Assert.Equal(1f, s.volumeMusic);
+        Assert.Equal(0f, s.volumeBustus);
         Assert.Equal(GameSettings.QualityLevels - 1, s.graphicsQuality);
         Assert.Equal("", s.language);
         Assert.Equal("", s.bindings);

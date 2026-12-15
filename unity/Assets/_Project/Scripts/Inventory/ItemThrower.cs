@@ -82,7 +82,7 @@ namespace BustWars.Game.Inventory
             {
                 _charging = true;
                 _heldSec = 0f;
-                tensionSource.volume = 0.35f;
+                tensionSource.volume = 0.35f * AudioLevels.Effects;
                 tensionSource.Play();
             }
             else if (canThrow && input.AttackPressed && !ItemIds.IsPlaceable(holder.Inventory.Selected.ItemId)) // a piece is placed (PlayerBuilder)

@@ -42,8 +42,40 @@ namespace BustWars.Editor
             services.AddComponent<HitStop>();
             services.AddComponent<SteamSession>(); // M2: Steam if it runs, local network otherwise
             services.AddComponent<BustWars.Game.Settings.SettingsApplier>(); // M6: volume, screen, graphics quality
+            CreateMusic(services);
             services.AddComponent<SteamTimelineMarkers>(); // M6: markers in Steam's game recording
             return ItemPrefabBuilder.BuildAll();
+        }
+
+        // M6: music rendered by tools/music.py. Kept compressed in memory: the layers must start on the same sample.
+        private static void CreateMusic(GameObject services)
+        {
+            var music = services.AddComponent<BustWars.Game.Audio.MusicPlayer>();
+            GreyboxKit.SetRef(music, "menu", Music("Menu"));
+            GreyboxKit.SetRef(music, "victory", Music("Victory"));
+            GreyboxKit.SetRef(music, "defeat", Music("Defeat"));
+            var so = new SerializedObject(music);
+            SerializedProperty layers = so.FindProperty("matchLayers");
+            string[] names = { "Match_Base", "Match_Tension", "Match_Sudden" };
+            layers.arraySize = names.Length;
+            for (int i = 0; i < names.Length; i++) layers.GetArrayElementAtIndex(i).objectReferenceValue = Music(names[i]);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static AudioClip Music(string name)
+        {
+            string path = $"{GreyboxKit.Root}/Audio/Music/{name}.ogg";
+            var importer = (AudioImporter)AssetImporter.GetAtPath(path);
+            AudioImporterSampleSettings s = importer.defaultSampleSettings;
+            if (s.loadType != AudioClipLoadType.CompressedInMemory)
+            {
+                s.loadType = AudioClipLoadType.CompressedInMemory;
+                s.compressionFormat = AudioCompressionFormat.Vorbis;
+                s.quality = 0.6f;
+                importer.defaultSampleSettings = s;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
         }
 
         /// <summary>A spawn point with its arrival puff (docs/AUDIO_VFX.md: "petit nuage").</summary>

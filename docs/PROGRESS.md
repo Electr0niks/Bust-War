@@ -107,7 +107,7 @@ M6, étape 3 faite : **marqueurs Steam** (enregistrement de partie Steam, API Ti
   **Non vérifié** : filet, échange et aimant en jeu (même chemin de code) ; l'affichage réel dans la barre de
   l'enregistrement Steam (à regarder avec l'enregistrement de partie activé dans Steam, App ID de test 480).
 
-M6, étape 4 en cours : **graphismes et sons définitifs**. Choix de l'utilisateur laissé à Claude (15/12/2026) :
+M6, étape 4 faite : **graphismes et sons définitifs**. Choix de l'utilisateur laissé à Claude (15/12/2026) :
 images faites dans Unity par le code (Bustus, légionnaires, statues et décor n'existent dans aucun pack), sons
 tirés des packs Kenney CC0 (téléchargés avec son accord). Découpage : a. sons Kenney ; b. rendu (cel-shading,
 contours, ciel selon la phase) ; c. Bustus complet et légionnaires ; d. décor des bases et du centre ; e. volumes
@@ -150,6 +150,16 @@ séparés et musique en couches.
   fontaine ; hôte et client à 100 ms sans erreur, 190 images/s en orage avec les deux programmes, 330 seul ; build
   sans erreur ni avertissement (179 Mo). **Non vérifié** : escalade de la tête à la main (seules les hauteurs sont
   mesurées : 1,10 m puis 1,12 m pour un saut de 1,2 m), écran du client, pose de pièces contre les colonnes, PC modeste.
+- e. fait : **volumes séparés et musique en couches**. Réglages > Son : effets, musique et voix de Bustus, en plus du
+  volume général (un son témoin se joue quand on bouge effets ou voix). `tools/music.py` contient la partition et
+  produit les 6 boucles (`Audio/Music/`, 4 Mo, aucun échantillon extérieur) : menu et lobby, 3 couches de partie de
+  même longueur (légère, montée en tension, mort subite), victoire, défaite. `Audio/MusicPlayer` choisit et fond les
+  couches sur chaque machine, sans rien de plus sur le réseau.
+  Vérifié : menu, lobby, trois phases, passage de la boucle (couches calées à l'échantillon près), silence après la
+  chute puis victoire, retour au menu, Entraînement ; curseurs ; hôte et client à 100 ms sans erreur ; build sans
+  erreur ni avertissement (181 Mo). **Non vérifié** : l'écoute (Claude n'entend pas : seuls les accords, les niveaux et
+  les raccords sont contrôlés), la boucle de défaite en jeu, les tests `Core` des volumes (ils tournent sur GitHub au
+  prochain envoi).
 - Défaut trouvé et corrigé : le buste tombé sur le côté restait appuyé contre une colonne sans se briser. Tombé et
   immobile 0,4 s, il se brise maintenant (vaut aussi contre un mur posé). Vérifié dans les 5 directions en Entraînement.
 - Défaut trouvé et corrigé : un maillage régénéré gardait l'ancien découpage des couleurs (`LowPolyModel` réécrit
@@ -389,7 +399,7 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M6, étape 4e : volumes séparés (effets, musique, voix de Bustus) et musique en couches**, puis étape 5 (accessibilité). L'utilisateur doit écouter les nouveaux sons et les voix de Bustus, et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
+**M6, étape 5 : accessibilité**. L'utilisateur doit écouter les nouveaux sons et les voix de Bustus, et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -614,3 +624,4 @@ Aucun (pas encore de code).
 - M6 étape 4b : rendu cel-shading, contours, ciel et brouillard selon la phase.
 - M6 étape 4c : Bustus complet (visage, voix, casse) et légionnaires ; porte d'équipe corrigée pour les joueurs distants.
 - M6 étape 4d : décor des bases et du centre, falaises qui s'effritent en mort subite ; casse du buste appuyé corrigée.
+- M6 étape 4e : volumes séparés (effets, musique, voix de Bustus) et musique en couches ; étape 4 terminée.

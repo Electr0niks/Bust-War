@@ -23,6 +23,9 @@ namespace BustWars.Core.Settings
         public float fov = 90f;
         public bool reduceCameraEffects;
         public float volumeMaster = 1f;
+        public float volumeSfx = 1f;
+        public float volumeMusic = 1f;
+        public float volumeBustus = 1f;
         public int graphicsQuality = 1; // medium: the look the game was tuned with
         public bool fullscreen = true;
         public string language = "";
@@ -35,6 +38,9 @@ namespace BustWars.Core.Settings
             sensitivity = Clamp(sensitivity, MinSensitivity, MaxSensitivity, 2f);
             fov = Clamp(fov, MinFov, MaxFov, 90f);
             volumeMaster = Clamp(volumeMaster, 0f, 1f, 1f);
+            volumeSfx = Clamp(volumeSfx, 0f, 1f, 1f);
+            volumeMusic = Clamp(volumeMusic, 0f, 1f, 1f);
+            volumeBustus = Clamp(volumeBustus, 0f, 1f, 1f);
             graphicsQuality = System.Math.Max(0, System.Math.Min(QualityLevels - 1, graphicsQuality));
             if (Array.IndexOf(Languages, language) < 0) language = "";
             if (bindings == null) bindings = "";

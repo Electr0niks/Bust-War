@@ -89,6 +89,10 @@ Règles générales :
 Une musique de menu et une musique de partie **en couches** : légère au milieu de partie, une couche de plus
 en montée en tension, une autre en mort subite. Courte boucle de victoire et de défaite.
 
+Fait au M6 : marche antique un peu pompeuse en ré mineur, 112 à la noire, écrite et produite par `tools/music.py`
+(le relancer après avoir changé une note ; il vérifie la durée des mélodies et leur accord avec l'harmonie). Les trois
+couches de partie font 32 mesures chacune (68,6 s) et tournent toujours ensemble ; seul leur volume change.
+
 ## Sources
 
 M6 : 27 sons viennent des packs Kenney (CC0) Impact Sounds, Interface Sounds et Music Jingles, rangés dans

@@ -18,6 +18,7 @@ namespace BustWars.Game.Building
     {
         private const float SpinDegPerSec = 900f;
         private const float PuffEverySec = 0.12f;
+        private const float HumVolume = 0.25f;
 
         [SerializeField] private Material bladeMaterial;
 
@@ -38,7 +39,7 @@ namespace BustWars.Game.Building
             _hum.clip = ProceduralSfx.WindLoop();
             _hum.loop = true;
             _hum.spatialBlend = 1f;
-            _hum.volume = 0.25f;
+            _hum.volume = HumVolume * AudioLevels.Effects;
             _hum.minDistance = 2f;
             _hum.maxDistance = 18f;
             _hum.rolloffMode = AudioRolloffMode.Linear;
@@ -76,6 +77,7 @@ namespace BustWars.Game.Building
 
         private void Update()
         {
+            if (_hum != null) _hum.volume = HumVolume * AudioLevels.Effects;
             if (_rotor == null || !_rotor.gameObject.activeInHierarchy)
             {
                 if (_hum != null && _hum.isPlaying) _hum.Stop(); // broken

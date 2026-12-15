@@ -147,6 +147,8 @@ namespace BustWars.Game.UI
             back.onClick.AddListener(Close);
         }
 
+        private float _nextPreview;
+
         private void BuildGeneral(Transform page)
         {
             GameSettings s = SettingsStore.Current;
@@ -177,6 +179,20 @@ namespace BustWars.Game.UI
             GameSettings s = SettingsStore.Current;
             SliderRow(page, 0, "settings.volumeMaster", 0f, 100f,
                 () => s.volumeMaster * 100f, v => s.volumeMaster = Mathf.Round(v) / 100f, v => v.ToString("0") + " %");
+            SliderRow(page, 1, "settings.volumeSfx", 0f, 100f,
+                () => s.volumeSfx * 100f, v => { s.volumeSfx = Mathf.Round(v) / 100f; Preview(Sfx.KnockWood); }, v => v.ToString("0") + " %");
+            SliderRow(page, 2, "settings.volumeMusic", 0f, 100f,
+                () => s.volumeMusic * 100f, v => s.volumeMusic = Mathf.Round(v) / 100f, v => v.ToString("0") + " %");
+            SliderRow(page, 3, "settings.volumeBustus", 0f, 100f,
+                () => s.volumeBustus * 100f, v => { s.volumeBustus = Mathf.Round(v) / 100f; Preview(Sfx.BustHmpf); }, v => v.ToString("0") + " %");
+        }
+
+        // A sample while a volume slider moves (the music is already playing).
+        private void Preview(Sfx sfx)
+        {
+            if (Time.unscaledTime < _nextPreview) return;
+            _nextPreview = Time.unscaledTime + 0.5f;
+            SfxPlayer.Play2D(sfx, 0.7f);
         }
 
         private void BuildKeys(Transform page)

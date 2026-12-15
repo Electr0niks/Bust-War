@@ -1,0 +1,3 @@
+﻿Source : https://github.com/FirstGearGames/FishySteamworks tag 4.1.1 (commit 21e8582), FishNet/Plugins/FishySteamworks.
+Licence BSD 2-Clause : voir LICENSE.txt. Integre au projet car le paquet git 4.1.1 ne contient pas le code.
+Ne pas modifier : remplacer par une nouvelle version du depot.

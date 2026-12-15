@@ -484,6 +484,26 @@
     {
       "key": "net.disconnected",
       "text": "Disconnected"
+    },
+    {
+      "key": "net.steamReady",
+      "text": "Steam connected"
+    },
+    {
+      "key": "net.steamUnavailable",
+      "text": "Steam is not running: local network only"
+    },
+    {
+      "key": "net.steamLobbyReady",
+      "text": "Steam lobby ready: invite your friends"
+    },
+    {
+      "key": "net.lobbyFailed",
+      "text": "Could not create the Steam lobby"
+    },
+    {
+      "key": "net.joiningFriend",
+      "text": "Joining your friend's game…"
     }
   ]
 }

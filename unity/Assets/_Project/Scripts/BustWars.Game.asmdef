@@ -6,7 +6,9 @@
         "Unity.InputSystem",
         "UnityEngine.UI",
         "FishNet.Runtime",
-        "GameKit.Dependencies"
+        "GameKit.Dependencies",
+        "com.rlabrecque.steamworks.net",
+        "FishySteamworks"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

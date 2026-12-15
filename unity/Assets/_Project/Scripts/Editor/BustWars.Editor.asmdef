@@ -5,7 +5,8 @@
         "BustWars.Core",
         "BustWars.Game",
         "FishNet.Runtime",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "FishySteamworks"
     ],
     "includePlatforms": [
         "Editor"

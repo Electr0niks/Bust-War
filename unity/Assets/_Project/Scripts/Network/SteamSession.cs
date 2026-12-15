@@ -1,0 +1,53 @@
+using Steamworks;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+
+namespace BustWars.Game.Network
+{
+    /// <summary>
+    /// M2 step 4: starts Steam for the game (App ID 480 "Spacewar" during development, read from
+    /// steam_appid.txt next to the project or the executable). If Steam is not running, the game still works
+    /// on the local network: Steam features are simply unavailable (no error, it is a normal situation).
+    /// </summary>
+    [DefaultExecutionOrder(-980)]
+    [NoAutoStaticsCleanup] // Ready is reset by ResetStatics below.
+    public sealed class SteamSession : MonoBehaviour
+    {
+        /// <summary>True once Steam answered: lobbies, invitations and the Steam transport can be used.</summary>
+        public static bool Ready { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Ready = false;
+
+        private void Awake()
+        {
+            if (Ready) return; // a scene reload keeps the first session
+            if (!Packsize.Test()) Debug.LogError("SteamSession: Steamworks.NET was built for another platform (Packsize).", this);
+            if (!DllCheck.Test()) Debug.LogError("SteamSession: wrong steam_api64.dll version (DllCheck).", this);
+            try
+            {
+                Ready = SteamAPI.Init();
+            }
+            catch (System.DllNotFoundException e)
+            {
+                Debug.LogError("SteamSession: steam_api64.dll not found. " + e.Message, this);
+                Ready = false;
+            }
+            Debug.Log(Ready
+                ? $"Steam ready: {SteamFriends.GetPersonaName()}."
+                : "Steam is not running: local network only.");
+        }
+
+        private void Update()
+        {
+            if (Ready) SteamAPI.RunCallbacks();
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (!Ready) return;
+            SteamAPI.Shutdown();
+            Ready = false;
+        }
+    }
+}

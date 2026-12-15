@@ -39,6 +39,7 @@ namespace BustWars.Editor
             services.AddComponent<SfxPlayer>();
             services.AddComponent<ImpactFx>();
             services.AddComponent<HitStop>();
+            services.AddComponent<SteamSession>(); // M2: Steam if it runs, local network otherwise
             return ItemPrefabBuilder.BuildAll();
         }
 
@@ -88,6 +89,19 @@ namespace BustWars.Editor
             Object.DestroyImmediate(built);
 
             var netGo = new GameObject("NetworkManager");
+            // M2 step 4: local network (Tugboat) and the Steam relay (FishySteamworks, peer to peer) side by side.
+            var tugboat = netGo.AddComponent<FishNet.Transporting.Tugboat.Tugboat>();
+            var steam = netGo.AddComponent<FishySteamworks.FishySteamworks>();
+            var steamSo = new SerializedObject(steam);
+            steamSo.FindProperty("_peerToPeer").boolValue = true;
+            steamSo.FindProperty("_maximumClients").intValue = 8;
+            steamSo.ApplyModifiedPropertiesWithoutUndo();
+            var multipass = netGo.AddComponent<FishNet.Transporting.Multipass.Multipass>();
+            var multipassSo = new SerializedObject(multipass);
+            SetArray(multipassSo.FindProperty("_transports"), new Object[] { tugboat, steam });
+            multipassSo.ApplyModifiedPropertiesWithoutUndo();
+            var transportManager = netGo.AddComponent<FishNet.Managing.Transporting.TransportManager>();
+            transportManager.Transport = multipass;
             var manager = netGo.AddComponent<NetworkManager>();
             // 60 ticks per second: movement runs on ticks online, 30 would feel coarse for a shooter.
             var time = netGo.AddComponent<FishNet.Managing.Timing.TimeManager>();
@@ -109,8 +123,14 @@ namespace BustWars.Editor
             spawnerSo.FindProperty("_playerPrefab").objectReferenceValue = prefab.GetComponent<NetworkObject>();
             spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
-            var menu = new GameObject("ConnectionMenu").AddComponent<ConnectionMenu>();
+            var menuGo = new GameObject("ConnectionMenu");
+            var lobby = menuGo.AddComponent<SteamLobby>();
+            var menu = menuGo.AddComponent<ConnectionMenu>();
             GreyboxKit.SetRef(menu, "network", manager);
+            GreyboxKit.SetRef(menu, "multipass", multipass);
+            GreyboxKit.SetRef(menu, "local", tugboat);
+            GreyboxKit.SetRef(menu, "steam", steam);
+            GreyboxKit.SetRef(menu, "lobby", lobby);
 
             var events = new GameObject("EventSystem");
             events.AddComponent<EventSystem>();

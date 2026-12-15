@@ -1,51 +1,86 @@
 using BustWars.Game.UI;
 using FishNet.Managing;
 using FishNet.Transporting;
+using FishNet.Transporting.Multipass;
+using FishNet.Transporting.Tugboat;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace BustWars.Game.Network
 {
     /// <summary>
-    /// M2 step 1: host or join a game on the local network (FishNet Tugboat transport), before the Steam
-    /// lobby. Hidden once connected; comes back if the connection is lost.
-    /// Command line for tests: "-bwhost" hosts at once, "-bwjoin 127.0.0.1" joins at once,
-    /// "-bwlatency 100" adds simulated latency.
+    /// M2: host or join a game. The host always listens on the local network (Tugboat) and, when Steam runs,
+    /// also through the Steam relay with a friends-only lobby to invite friends (FishySteamworks). Joining by
+    /// address uses the local network; accepting a Steam invite joins through Steam automatically.
+    /// Command line for tests: "-bwhost", "-bwjoin 127.0.0.1", "-bwlatency 100".
     /// </summary>
     public sealed class ConnectionMenu : MonoBehaviour
     {
         [SerializeField] private NetworkManager network;
+        [SerializeField] private Multipass multipass;
+        [SerializeField] private Tugboat local;
+        [SerializeField] private FishySteamworks.FishySteamworks steam;
+        [SerializeField] private SteamLobby lobby;
         [SerializeField] private string defaultAddress = "127.0.0.1";
 
         private GameObject _panel;
         private InputField _address;
         private Text _status;
+        private Text _steamLabel;
+        private GameObject _inviteButton;
 
         /// <summary>Starts a server and its own client (the host plays too).</summary>
         public void Host()
         {
-            network.ServerManager.StartConnection();
+            multipass.StartConnection(true, IndexOf(local));
+            if (SteamSession.Ready)
+            {
+                multipass.StartConnection(true, IndexOf(steam));
+                lobby.CreateLobby();
+            }
+            multipass.SetClientTransport(local); // the host's own player joins locally
             network.ClientManager.StartConnection();
             SetStatus("net.connecting");
         }
 
+        /// <summary>Joins a host on the local network by address.</summary>
         public void Join(string address)
         {
-            network.TransportManager.Transport.SetClientAddress(string.IsNullOrWhiteSpace(address) ? defaultAddress : address.Trim());
+            multipass.SetClientTransport(local);
+            local.SetClientAddress(string.IsNullOrWhiteSpace(address) ? defaultAddress : address.Trim());
             network.ClientManager.StartConnection();
             SetStatus("net.connecting");
+        }
+
+        /// <summary>Joins a friend's game through Steam (host SteamID from the lobby).</summary>
+        public void JoinSteam(string hostSteamId)
+        {
+            multipass.SetClientTransport(steam);
+            steam.SetClientAddress(hostSteamId);
+            network.ClientManager.StartConnection();
+            SetStatus("net.joiningFriend");
+        }
+
+        private int IndexOf(Transport transport)
+        {
+            for (int i = 0; i < multipass.Transports.Count; i++)
+                if (multipass.Transports[i] == transport) return i;
+            return 0;
         }
 
         private void Start()
         {
-            if (network == null)
+            if (network == null || multipass == null || local == null || steam == null || lobby == null)
             {
-                Debug.LogError("ConnectionMenu: drag the NetworkManager into the field.", this);
+                Debug.LogError("ConnectionMenu: drag the NetworkManager, its transports and the SteamLobby into the fields.", this);
                 enabled = false;
                 return;
             }
             BuildUi();
             network.ClientManager.OnClientConnectionState += OnClientState;
+            lobby.LobbyReady += OnLobbyReady;
+            lobby.JoinHost += JoinSteam;
+            lobby.Failed += SetStatus;
 
             string[] args = System.Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length; i++)
@@ -67,18 +102,33 @@ namespace BustWars.Game.Network
         private void OnDestroy()
         {
             if (network != null) network.ClientManager.OnClientConnectionState -= OnClientState;
+            if (lobby == null) return;
+            lobby.LobbyReady -= OnLobbyReady;
+            lobby.JoinHost -= JoinSteam;
+            lobby.Failed -= SetStatus;
         }
 
         private void OnClientState(ClientConnectionStateArgs args)
         {
             bool connected = args.ConnectionState == LocalConnectionState.Started;
             _panel.SetActive(!connected);
-            if (args.ConnectionState == LocalConnectionState.Stopped) SetStatus("net.disconnected");
+            if (args.ConnectionState == LocalConnectionState.Stopped)
+            {
+                SetStatus("net.disconnected");
+                lobby.Leave();
+                _inviteButton.SetActive(false);
+            }
             if (!connected)
             {
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
             }
+        }
+
+        private void OnLobbyReady()
+        {
+            _inviteButton.SetActive(true);
+            _steamLabel.text = Localizer.Get("net.steamLobbyReady");
         }
 
         private void SetStatus(string key) => _status.text = Localizer.Get(key);
@@ -106,6 +156,17 @@ namespace BustWars.Game.Network
 
             _status = UiFactory.Text(_panel.transform, "Status", center, new Vector2(0f, -100f), new Vector2(480f, 30f), 20);
             _status.text = string.Empty;
+
+            // Steam state, top right, and the invite button once the lobby exists (Escape frees the mouse to click).
+            var topRight = new Vector2(1f, 1f);
+            _steamLabel = UiFactory.Text(canvas.transform, "SteamState", topRight, new Vector2(-220f, -30f), new Vector2(420f, 26f), 18,
+                TextAnchor.MiddleRight);
+            _steamLabel.text = Localizer.Get(SteamSession.Ready ? "net.steamReady" : "net.steamUnavailable");
+            Button invite = UiFactory.Button(canvas.transform, "Invite", topRight, new Vector2(-130f, -70f), new Vector2(220f, 40f),
+                Localizer.Get("lobby.inviteFriends"));
+            invite.onClick.AddListener(lobby.InviteFriends);
+            _inviteButton = invite.gameObject;
+            _inviteButton.SetActive(false);
         }
     }
 }

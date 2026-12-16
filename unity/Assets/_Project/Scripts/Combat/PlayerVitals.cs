@@ -266,7 +266,8 @@ namespace BustWars.Game.Combat
                 _shownDead = IsDead;
                 motor.Frozen = IsDead;
             }
-            bool blink = IsInvulnerable && !IsDead && Mathf.Repeat(Time.time * invulnBlinkHz, 1f) < 0.5f;
+            float blinkHz = Settings.SettingsStore.Current.reduceFlashes ? Mathf.Min(invulnBlinkHz, 2f) : invulnBlinkHz;
+            bool blink = IsInvulnerable && !IsDead && Mathf.Repeat(Time.time * blinkHz, 1f) < 0.5f;
             bool visible = !IsDead && !blink;
             if (_shownVisible == visible) return;
             _shownVisible = visible;

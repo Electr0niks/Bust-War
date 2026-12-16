@@ -52,6 +52,8 @@ MonoBehaviour:
   trimMaterial: {fileID: 2100000, guid: eb93167970218e9428d3a297550bf014, type: 2}
   blueColor: {r: 0.25, g: 0.5, b: 1, a: 1}
   orangeColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+  blueSign: {fileID: 4300000, guid: b496f7cc03eae7b4c918410a1cab40ea, type: 2}
+  orangeSign: {fileID: 4300000, guid: 17b162579ec593f46a934c1b1413afda, type: 2}
 --- !u!114 &2908391944566592478
 MonoBehaviour:
   m_ObjectHideFlags: 0

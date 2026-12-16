@@ -24,6 +24,9 @@ namespace BustWars.Game.Player
         [Tooltip("Same order in both lists: cloth, dark cloth.")]
         [SerializeField] private Material[] blueMaterials = new Material[0];
         [SerializeField] private Material[] orangeMaterials = new Material[0];
+        [Tooltip("Ring or diamond: the team without its color.")]
+        [SerializeField] private GameObject[] blueSigns = new GameObject[0];
+        [SerializeField] private GameObject[] orangeSigns = new GameObject[0];
         [Header("Motion")]
         [SerializeField] private float strideM = 1.5f;
         [SerializeField] private float legSwingDeg = 42f;
@@ -101,6 +104,8 @@ namespace BustWars.Game.Player
         private void Dress(Team team)
         {
             _team = team;
+            foreach (GameObject sign in blueSigns) sign.SetActive(team == Team.Blue);
+            foreach (GameObject sign in orangeSigns) sign.SetActive(team == Team.Orange);
             Material[] from = team == Team.Blue ? orangeMaterials : blueMaterials;
             Material[] to = team == Team.Blue ? blueMaterials : orangeMaterials;
             foreach (Renderer r in renderers)

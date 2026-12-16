@@ -72,7 +72,8 @@ namespace BustWars.Game.Combat
                 float t = Time.time - _litAt;
                 float hz = Mathf.Lerp(2f, 10f, Mathf.Clamp01(t / Mathf.Max(0.1f, _balance != null ? _balance.weapons.bomb.fuseSec : 3f)));
                 bool on = Mathf.Repeat(t * hz, 1f) < 0.5f;
-                ShowBlink(on);
+                // Photosensitivity: no blinking, the bomb stays lit and the ticks speed up all the same.
+                ShowBlink(on || Settings.SettingsStore.Current.reduceFlashes);
                 if (Time.time >= _nextTick)
                 {
                     _nextTick = Time.time + 1f / hz;

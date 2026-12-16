@@ -98,6 +98,10 @@
       "text": "Reduce camera effects"
     },
     {
+      "key": "settings.reduceFlashes",
+      "text": "Reduce flashes and blinking"
+    },
+    {
       "key": "settings.graphicsQuality",
       "text": "Graphics quality"
     },
@@ -268,6 +272,10 @@
     {
       "key": "hud.enemyBust",
       "text": "Enemy bust {0}°"
+    },
+    {
+      "key": "hud.ownBust",
+      "text": "Your bust {0}°"
     },
     {
       "key": "hud.hp",

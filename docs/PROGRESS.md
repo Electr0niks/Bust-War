@@ -160,6 +160,25 @@ séparés et musique en couches.
   erreur ni avertissement (181 Mo). **Non vérifié** : l'écoute (Claude n'entend pas : seuls les accords, les niveaux et
   les raccords sont contrôlés), la boucle de défaite en jeu, les tests `Core` des volumes (ils tournent sur GitHub au
   prochain envoi).
+
+M6, étape 5 faite : **accessibilité** (`docs/QUALITY.md`, section 7).
+- Signe d'équipe en plus de la couleur : **anneau pour les bleus, losange pour les orange**, sur le torse et la cape des
+  légionnaires, les bannières, les deux faces des pièces posées (blanc sur la porte d'équipe), les jauges, le lobby et
+  l'écran de fin. Lauriers pointus pour le Bustus bleu, larges et ronds pour l'orange. Aucune zone de touche changée.
+- Les **deux jauges** sont maintenant à l'écran (GDD section 5), bleue à gauche, orange à droite, avec « Ton buste » ou
+  « Buste adverse » ; avant, seule celle du buste adverse était affichée. Reste de `docs/UI.md` à faire : le
+  visage de Bustus et les icônes de défense sur les jauges.
+- Nouveau réglage Image > « Réduire les flashs et clignotements » : plus d'éclairs ni de flash d'impact, bombe allumée
+  fixe, jauge rouge fixe, bords rouges atténués, invulnérabilité à 2 clignotements par seconde. Même sans ce
+  réglage, la jauge clignote à 2,5 fois par seconde au lieu de 4.
+- Textes : plus petite taille passée de 15 à 19 (hors panneau de mise au point F1), boutique élargie, boutons en gras.
+- Ragdoll : rien à réduire, seul le mannequin bascule, jamais la caméra d'un joueur.
+- Vérifié : captures avec les deux équipes ; simulation des trois daltonismes (bleu et orange restent très
+  séparés, écart de couleur de 105 à 138 contre 135 sans daltonisme) ; réglage mesuré en orage, buste à 32° ; hôte et
+  client à 100 ms sans erreur ; build sans erreur ni avertissement (181 Mo). **Non vérifié** : avis d'une
+  personne daltonienne ou photosensible, lecture sur un vrai écran 1080p ou 1440p, bombe et invulnérabilité à l'œil,
+  écran du client.
+
 - Défaut trouvé et corrigé : le buste tombé sur le côté restait appuyé contre une colonne sans se briser. Tombé et
   immobile 0,4 s, il se brise maintenant (vaut aussi contre un mur posé). Vérifié dans les 5 directions en Entraînement.
 - Défaut trouvé et corrigé : un maillage régénéré gardait l'ancien découpage des couleurs (`LowPolyModel` réécrit
@@ -399,7 +418,7 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M6, étape 5 : accessibilité**. L'utilisateur doit écouter les nouveaux sons et les voix de Bustus, et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
+**M6, étape 6 : performance**. L'utilisateur doit écouter les nouveaux sons et les voix de Bustus, et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou

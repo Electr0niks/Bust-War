@@ -51,16 +51,16 @@ namespace BustWars.Game.UI
         {
             Canvas canvas = UiFactory.CreateCanvas(transform, "ShopCanvas", 30);
             var middle = new Vector2(0.5f, 0.5f);
-            Image panel = UiFactory.Image(canvas.transform, "ShopPanel", middle, Vector2.zero, new Vector2(680f, 470f),
+            Image panel = UiFactory.Image(canvas.transform, "ShopPanel", middle, Vector2.zero, new Vector2(1060f, 470f),
                 new Color(0.08f, 0.08f, 0.1f, 0.92f));
             panel.raycastTarget = true;
             _panel = panel.gameObject;
             Transform p = panel.transform;
 
-            Text title = UiFactory.Text(p, "Title", new Vector2(0.5f, 1f), new Vector2(-150f, -30f), new Vector2(340f, 40f), 30,
+            Text title = UiFactory.Text(p, "Title", new Vector2(0.5f, 1f), new Vector2(-340f, -30f), new Vector2(340f, 40f), 30,
                 TextAnchor.MiddleLeft);
             title.text = Localizer.Get("shop.title");
-            _gold = UiFactory.Text(p, "Gold", new Vector2(0.5f, 1f), new Vector2(170f, -30f), new Vector2(300f, 40f), 26,
+            _gold = UiFactory.Text(p, "Gold", new Vector2(0.5f, 1f), new Vector2(360f, -30f), new Vector2(300f, 40f), 26,
                 TextAnchor.MiddleRight);
             _gold.color = new Color(1f, 0.85f, 0.3f);
 
@@ -68,7 +68,7 @@ namespace BustWars.Game.UI
             for (int i = 0; i < Tabs.Length; i++)
             {
                 ShopTab tab = Tabs[i];
-                _tabButtons[i] = UiFactory.Button(p, "Tab" + tab, new Vector2(0.5f, 1f), new Vector2(-220f + i * 220f, -80f),
+                _tabButtons[i] = UiFactory.Button(p, "Tab" + tab, new Vector2(0.5f, 1f), new Vector2((i - (Tabs.Length - 1) * 0.5f) * 220f, -80f),
                     new Vector2(200f, 40f), Localizer.Get("shop.tab" + tab));
                 _tabButtons[i].onClick.AddListener(() => SelectTab(tab));
             }
@@ -76,7 +76,7 @@ namespace BustWars.Game.UI
             _rows = new Row[MaxRows];
             for (int i = 0; i < MaxRows; i++) _rows[i] = CreateRow(p, i);
 
-            Text hint = UiFactory.Text(p, "Hint", new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(600f, 30f), 18);
+            Text hint = UiFactory.Text(p, "Hint", new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(600f, 30f), 20);
             hint.text = Localizer.Get("shop.closeHint");
             hint.color = new Color(1f, 1f, 1f, 0.6f);
 
@@ -89,19 +89,22 @@ namespace BustWars.Game.UI
         {
             var row = new Row();
             float y = -140f - index * RowHeight;
-            Image bg = UiFactory.Image(parent, "Row" + index, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(640f, RowHeight - 8f),
+            Image bg = UiFactory.Image(parent, "Row" + index, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(1020f, RowHeight - 8f),
                 new Color(1f, 1f, 1f, 0.06f));
             row.Root = bg.gameObject;
             row.Icon = UiFactory.Image(bg.transform, "Icon", new Vector2(0f, 0.5f), new Vector2(36f, 0f), new Vector2(40f, 40f), Color.white);
-            row.Name = UiFactory.Text(bg.transform, "Name", new Vector2(0f, 0.5f), new Vector2(230f, 13f), new Vector2(360f, 30f), 22,
+            row.Name = UiFactory.Text(bg.transform, "Name", new Vector2(0f, 0.5f), new Vector2(435f, 14f), new Vector2(750f, 30f), 24,
                 TextAnchor.MiddleLeft);
-            row.Description = UiFactory.Text(bg.transform, "Description", new Vector2(0f, 0.5f), new Vector2(230f, -14f),
-                new Vector2(360f, 26f), 15, TextAnchor.MiddleLeft);
+            row.Description = UiFactory.Text(bg.transform, "Description", new Vector2(0f, 0.5f), new Vector2(435f, -15f),
+                new Vector2(750f, 26f), 19, TextAnchor.MiddleLeft);
             row.Description.color = new Color(1f, 1f, 1f, 0.7f);
-            row.Buy = UiFactory.Button(bg.transform, "Buy", new Vector2(1f, 0.5f), new Vector2(-100f, 0f), new Vector2(180f, 48f), "");
+            row.Buy = UiFactory.Button(bg.transform, "Buy", new Vector2(1f, 0.5f), new Vector2(-120f, 0f), new Vector2(220f, 48f), "");
             row.BuyImage = row.Buy.GetComponent<Image>();
             row.BuyLabel = row.Buy.GetComponentInChildren<Text>();
-            row.BuyLabel.fontSize = 18;
+            row.BuyLabel.fontSize = 20;
+            row.BuyLabel.resizeTextForBestFit = true; // the longest refusals only just fit
+            row.BuyLabel.resizeTextMinSize = 16;
+            row.BuyLabel.resizeTextMaxSize = 20;
             row.Buy.onClick.AddListener(() => OnBuy(row));
             return row;
         }

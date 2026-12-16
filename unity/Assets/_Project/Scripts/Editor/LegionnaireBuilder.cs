@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BustWars.Core.Match;
 using UnityEngine;
 
 namespace BustWars.Editor
@@ -14,6 +15,7 @@ namespace BustWars.Editor
         {
             public Transform Body, LeftLeg, RightLeg, LeftArm, RightArm, Cape;
             public readonly List<Renderer> Renderers = new List<Renderer>();
+            public readonly List<Object> BlueSigns = new List<Object>(), OrangeSigns = new List<Object>();
         }
 
         public static Parts Build(Transform parent, string meshPrefix, Material cloth, Material darkCloth)
@@ -64,6 +66,27 @@ namespace BustWars.Editor
                 .Box(darkCloth, new Vector3(0f, -0.4f, -0.02f), new Vector3(0.56f, 0.82f, 0.04f), default, 0.015f), meshPrefix + "Cape");
             p.Cape.localRotation = Quaternion.Euler(10f, 0f, 0f);
             return p;
+        }
+
+        /// <summary>
+        /// The team sign in white on the chest and on the cape: flat, so the silhouette stays the same for both
+        /// teams. LegionnaireLook shows the right ones.
+        /// </summary>
+        public static void AddTeamSigns(Parts p)
+        {
+            Material white = GreyboxKit.GetMaterial("Eye_White", Color.white);
+            foreach (Team team in new[] { Team.Blue, Team.Orange })
+            {
+                List<Object> signs = team == Team.Blue ? p.BlueSigns : p.OrangeSigns;
+                Renderer chest = TeamSigns.Add(new LowPolyModel(), white, team, Vector3.zero, 0.085f, 0.018f)
+                    .Build(p.Body, "ChestSign_" + team, "Legion_ChestSign_" + team, new Vector3(0f, 0.82f, 0.305f));
+                Renderer back = TeamSigns.Add(new LowPolyModel(), white, team, Vector3.zero, 0.16f, 0.026f)
+                    .Build(p.Cape, "CapeSign_" + team, "Legion_CapeSign_" + team, new Vector3(0f, -0.36f, -0.04f));
+                p.Renderers.Add(chest);
+                p.Renderers.Add(back);
+                signs.Add(chest.gameObject);
+                signs.Add(back.gameObject);
+            }
         }
 
         private static LowPolyModel Arm(Material cloth, Material skin) => new LowPolyModel()

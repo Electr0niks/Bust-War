@@ -182,7 +182,7 @@ namespace BustWars.Editor
             events.AddComponent<InputSystemUIInputModule>();
         }
 
-        /// <summary>HUD: hotbar, crosshair, messages and the debug overlay; with a target bust, its gauge too.</summary>
+        /// <summary>HUD: hotbar, crosshair, messages and the debug overlay; with busts in the scene, their gauges too.</summary>
         public static void CreateHud(BustController enemyBust)
         {
             var hud = new GameObject("HUD");
@@ -197,11 +197,7 @@ namespace BustWars.Editor
             hud.AddComponent<ResultsView>();
             hud.AddComponent<LobbyView>();
             hud.AddComponent<TipView>(); // M6: tips in the lobby and during the preparation
-            if (enemyBust != null)
-            {
-                var gauge = hud.AddComponent<TiltGaugeView>();
-                GreyboxKit.SetRef(gauge, "bust", enemyBust);
-            }
+            if (enemyBust != null) hud.AddComponent<TiltGaugeView>();
             var overlay = hud.AddComponent<DebugOverlay>();
             if (enemyBust != null) GreyboxKit.SetRef(overlay, "bust", enemyBust);
         }
@@ -231,6 +227,7 @@ namespace BustWars.Editor
             Material orange = GreyboxKit.GetMaterial("Greybox_TeamOrange", new Color(0.98f, 0.45f, 0.09f));
             Material orangeDark = GreyboxKit.GetMaterial("Legion_OrangeDark", new Color(0.62f, 0.27f, 0.06f));
             LegionnaireBuilder.Parts legion = LegionnaireBuilder.Build(graphics, "Legion_", blue, blueDark);
+            LegionnaireBuilder.AddTeamSigns(legion);
             Object[] bodyRenderers = legion.Renderers.ToArray();
 
             var rig = new GameObject("CameraRig");
@@ -331,6 +328,8 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(legionLook, "hand", tpPivot);
             var legionSo = new SerializedObject(legionLook);
             SetArray(legionSo.FindProperty("renderers"), bodyRenderers);
+            SetArray(legionSo.FindProperty("blueSigns"), legion.BlueSigns.ToArray());
+            SetArray(legionSo.FindProperty("orangeSigns"), legion.OrangeSigns.ToArray());
             SetArray(legionSo.FindProperty("blueMaterials"), new Object[] { blue, blueDark });
             SetArray(legionSo.FindProperty("orangeMaterials"), new Object[] { orange, orangeDark });
             legionSo.ApplyModifiedPropertiesWithoutUndo();

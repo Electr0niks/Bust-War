@@ -1,50 +1,87 @@
+using BustWars.Core.Match;
 using BustWars.Game.Bust;
+using BustWars.Game.Network;
+using BustWars.Game.Player;
+using BustWars.Game.Settings;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace BustWars.Game.UI
 {
     /// <summary>
-    /// Top-center gauge of the enemy bust's tilt (docs/UI.md): fills toward the fall angle, turns red and
-    /// blinks above the last mood threshold (30°).
+    /// Top-center gauges of the tilt of both busts (GDD section 5, docs/UI.md): blue on the left, orange on
+    /// the right, each with its team sign and whose it is for the local player. A gauge fills toward the fall
+    /// angle, turns red and blinks above the last mood threshold (30°).
     /// </summary>
     public sealed class TiltGaugeView : MonoBehaviour
     {
-        [SerializeField] private BustController bust;
-        [SerializeField] private Color teamColor = new Color(0.98f, 0.45f, 0.09f);
-        [SerializeField] private float width = 360f;
+        [SerializeField] private Color blue = new Color(0.3f, 0.58f, 1f);
+        [SerializeField] private Color orange = new Color(0.98f, 0.45f, 0.09f);
+        [SerializeField] private float width = 300f;
+        [SerializeField] private float gapPx = 70f;
         [SerializeField] private float blinkFromDeg = 30f;
+        [Tooltip("Under 3 per second: the limit usually advised for photosensitive players.")]
+        [SerializeField] private float blinkHz = 2.5f;
 
-        private Image _fill;
-        private Text _label;
-        private int _shownTenths = -1;
+        private sealed class Gauge
+        {
+            public Team Team;
+            public Color Color;
+            public RectTransform Root;
+            public Image Fill;
+            public Text Label;
+            public int ShownTenths = -1;
+            public bool ShownOwn;
+        }
+
+        private Gauge[] _gauges;
+        private PlayerMotor _me;
 
         private void Start()
         {
             Canvas canvas = UiFactory.CreateCanvas(transform, "GaugeCanvas", 10);
-            var top = new Vector2(0.5f, 1f);
-            UiFactory.Image(canvas.transform, "GaugeBack", top, new Vector2(0f, -50f), new Vector2(width + 8f, 26f), new Color(0f, 0f, 0f, 0.5f));
-            _fill = UiFactory.Image(canvas.transform, "GaugeFill", top, new Vector2(0f, -50f), new Vector2(width, 18f), teamColor);
-            _fill.rectTransform.pivot = new Vector2(0f, 0.5f);
-            _fill.rectTransform.anchoredPosition = new Vector2(-width * 0.5f, -50f);
-            _label = UiFactory.Text(canvas.transform, "GaugeLabel", top, new Vector2(0f, -82f), new Vector2(400f, 26f), 20);
+            _gauges = new[] { Build(canvas.transform, Team.Blue, blue, -1f), Build(canvas.transform, Team.Orange, orange, 1f) };
+        }
+
+        private Gauge Build(Transform canvas, Team team, Color color, float side)
+        {
+            var middle = new Vector2(0.5f, 0.5f);
+            var g = new Gauge { Team = team, Color = color };
+            g.Root = UiFactory.Rect(canvas, "Gauge_" + team, new Vector2(0.5f, 1f), new Vector2(side * (width + gapPx) * 0.5f, -50f), new Vector2(width, 26f));
+            UiFactory.Image(g.Root, "Back", middle, Vector2.zero, new Vector2(width + 8f, 26f), new Color(0f, 0f, 0f, 0.5f));
+            g.Fill = UiFactory.Image(g.Root, "Fill", middle, Vector2.zero, new Vector2(0f, 18f), color);
+            g.Fill.rectTransform.pivot = new Vector2(0f, 0.5f);
+            g.Fill.rectTransform.anchoredPosition = new Vector2(-width * 0.5f, 0f);
+            UiFactory.TeamSign(g.Root, team, middle, new Vector2(side * (width * 0.5f + 30f), 0f), 30f, color);
+            g.Label = UiFactory.Text(g.Root, "Label", middle, new Vector2(0f, -30f), new Vector2(width, 26f), 20);
+            return g;
         }
 
         private void Update()
         {
+            if (_me == null && LocalPlayer.Root != null) _me = LocalPlayer.Root.GetComponent<PlayerMotor>();
+            foreach (Gauge g in _gauges) Refresh(g);
+        }
+
+        private void Refresh(Gauge g)
+        {
+            BustController bust = BustController.Of(g.Team);
+            if (g.Root.gameObject.activeSelf != (bust != null)) g.Root.gameObject.SetActive(bust != null);
             if (bust == null) return;
+
             float w = width * Mathf.Clamp01(bust.Angle / bust.FallAngle);
-            if (!Mathf.Approximately(_fill.rectTransform.sizeDelta.x, w)) _fill.rectTransform.sizeDelta = new Vector2(w, 18f);
+            if (!Mathf.Approximately(g.Fill.rectTransform.sizeDelta.x, w)) g.Fill.rectTransform.sizeDelta = new Vector2(w, 18f);
             bool danger = bust.Angle >= blinkFromDeg && !bust.HasFallen;
-            bool blinkOn = !danger || Mathf.Repeat(Time.unscaledTime * 4f, 1f) < 0.6f;
-            _fill.color = danger ? (blinkOn ? Color.red : teamColor) : teamColor;
+            bool red = danger && (SettingsStore.Current.reduceFlashes || Mathf.Repeat(Time.unscaledTime * blinkHz, 1f) < 0.6f);
+            g.Fill.color = red ? Color.red : g.Color;
 
             int tenths = Mathf.RoundToInt(bust.Angle * 10f);
-            if (tenths == _shownTenths) return; // rebuild the text only when the value changes
-            _shownTenths = tenths;
-            _label.text = Localizer.Table != null
-                ? Localizer.Table.Format("hud.enemyBust", (tenths / 10f).ToString("0.0"))
-                : (tenths / 10f).ToString("0.0");
+            bool own = _me != null && _me.Team == g.Team;
+            if (tenths == g.ShownTenths && own == g.ShownOwn) return; // rebuild the text only when it changes
+            g.ShownTenths = tenths;
+            g.ShownOwn = own;
+            string value = (tenths / 10f).ToString("0.0");
+            g.Label.text = Localizer.Table != null ? Localizer.Table.Format(own ? "hud.ownBust" : "hud.enemyBust", value) : value;
         }
     }
 }

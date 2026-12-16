@@ -150,6 +150,8 @@ namespace BustWars.Editor
             so.FindProperty("kind").enumValueIndex = (int)kind;
             so.FindProperty("material").objectReferenceValue = mat;
             so.FindProperty("trimMaterial").objectReferenceValue = trim;
+            so.FindProperty("blueSign").objectReferenceValue = TeamSigns.SignMesh(Core.Match.Team.Blue, trim);
+            so.FindProperty("orangeSign").objectReferenceValue = TeamSigns.SignMesh(Core.Match.Team.Orange, trim);
             so.ApplyModifiedPropertiesWithoutUndo();
             root.AddComponent<FishNet.Object.NetworkObject>();
             root.AddComponent<BustWars.Game.Network.NetworkStructure>();

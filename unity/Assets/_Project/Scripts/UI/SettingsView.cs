@@ -156,7 +156,7 @@ namespace BustWars.Game.UI
                 () => s.sensitivity, v => s.sensitivity = Mathf.Round(v * 10f) / 10f, v => v.ToString("0.0"));
             ChoiceRow(page, 1, "settings.invertY", () => OnOff(s.invertY), () => s.invertY = !s.invertY);
             ChoiceRow(page, 2, "settings.language", () => LanguageName(s.language), () => s.language = GameSettings.NextLanguage(s.language));
-            Text note = UiFactory.Text(page, "LanguageNote", new Vector2(0.5f, 0.5f), new Vector2(180f, RowY(2) - 34f), new Vector2(420f, 26f), 17);
+            Text note = UiFactory.Text(page, "LanguageNote", new Vector2(0.5f, 0.5f), new Vector2(180f, RowY(2) - 34f), new Vector2(420f, 26f), 20);
             note.text = Localizer.Get("settings.languageNote");
             note.color = new Color(1f, 1f, 1f, 0.6f);
         }
@@ -172,6 +172,7 @@ namespace BustWars.Game.UI
                 () => s.graphicsQuality = (s.graphicsQuality + 1) % GameSettings.QualityLevels);
             ChoiceRow(page, 3, "settings.displayMode", () => Localizer.Get(s.fullscreen ? "settings.fullscreen" : "settings.windowed"),
                 () => s.fullscreen = !s.fullscreen);
+            ChoiceRow(page, 4, "settings.reduceFlashes", () => OnOff(s.reduceFlashes), () => s.reduceFlashes = !s.reduceFlashes);
         }
 
         private void BuildSound(Transform page)
@@ -212,7 +213,7 @@ namespace BustWars.Game.UI
                 b.onClick.AddListener(() => StartRebind(index));
                 _keyLabels.Add(b.GetComponentInChildren<Text>());
             }
-            Text hint = UiFactory.Text(page, "KeysHint", center, new Vector2(0f, -205f), new Vector2(900f, 26f), 18);
+            Text hint = UiFactory.Text(page, "KeysHint", center, new Vector2(0f, -205f), new Vector2(900f, 26f), 20);
             hint.text = Localizer.Get("keys.hint");
             hint.color = new Color(1f, 1f, 1f, 0.65f);
             Button reset = UiFactory.Button(page, "ResetKeys", center, new Vector2(0f, -250f), new Vector2(320f, 44f), Localizer.Get("keys.reset"));

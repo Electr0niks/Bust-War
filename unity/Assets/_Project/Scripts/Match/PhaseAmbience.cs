@@ -1,4 +1,5 @@
 using BustWars.Core.Match;
+using BustWars.Game.Settings;
 using UnityEngine;
 
 namespace BustWars.Game.Match
@@ -65,7 +66,7 @@ namespace BustWars.Game.Match
             if (_blend > 1.9f && Time.time >= _nextFlash)
             {
                 _nextFlash = Time.time + Random.Range(lightningEverySec.x, lightningEverySec.y);
-                _flash = 1f;
+                _flash = SettingsStore.Current.reduceFlashes ? 0f : 1f;
             }
             _flash = Mathf.Max(0f, _flash - Time.deltaTime * 5f);
 

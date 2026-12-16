@@ -43,7 +43,7 @@ namespace BustWars.Editor
             head.localPosition = new Vector3(0f, 2.75f, 0f);
             head.localRotation = Quaternion.Euler(-7f, 0f, 0f);
 
-            LowPolyModel skull = AddSkull(new LowPolyModel(), marble, shade, team);
+            LowPolyModel skull = AddSkull(new LowPolyModel(), marble, shade, team, teamName == "Orange");
             skull.Build(head, "Skull", id + "Skull");
 
             Renderer chin = new LowPolyModel()
@@ -136,8 +136,11 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(shatter, "pieces", pieces);
         }
 
-        /// <summary>Skull, jaw, ears and laurels, shared with his statues (DecorBuilder).</summary>
-        public static LowPolyModel AddSkull(LowPolyModel skull, Material stone, Material shade, Material laurel)
+        /// <summary>
+        /// Skull, jaw, ears and laurels, shared with his statues (DecorBuilder). Blue wears pointed leaves, orange
+        /// broad blunt ones: the teams differ by more than their color (docs/QUALITY.md, section 7).
+        /// </summary>
+        public static LowPolyModel AddSkull(LowPolyModel skull, Material stone, Material shade, Material laurel, bool broadLeaves = false)
         {
             skull
                 .Box(stone, new Vector3(0f, 0.2f, 0f), new Vector3(1.3f, 1.35f, 1.35f), default, 0.14f)
@@ -150,7 +153,10 @@ namespace BustWars.Editor
                 float a = (i + 0.5f) / leaves * 360f;
                 if (Mathf.Abs(Mathf.DeltaAngle(a, 0f)) < 20f) continue; // the wreath is open at the front
                 Vector3 around = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
-                skull.Frustum(laurel, new Vector3(around.x * 0.8f, 0.78f + 0.05f * (i % 2), around.z * 0.82f), 0.16f, 0f, 0.5f, 3, new Vector3(62f, a + 35f, 0f));
+                var at = new Vector3(around.x * 0.8f, 0.78f + 0.05f * (i % 2), around.z * 0.82f);
+                var turn = new Vector3(62f, a + 35f, 0f);
+                if (broadLeaves) skull.Frustum(laurel, at, 0.07f, 0.2f, 0.36f, 6, turn, new Vector3(1f, 1f, 0.45f));
+                else skull.Frustum(laurel, at, 0.16f, 0f, 0.5f, 3, turn);
             }
             return skull;
         }

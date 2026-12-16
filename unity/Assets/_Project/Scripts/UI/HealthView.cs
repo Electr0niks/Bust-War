@@ -13,7 +13,7 @@ namespace BustWars.Game.UI
     /// </summary>
     public sealed class HealthView : MonoBehaviour
     {
-        [SerializeField] private Vector2 barSize = new Vector2(260f, 22f);
+        [SerializeField] private Vector2 barSize = new Vector2(260f, 26f);
         [SerializeField] private float lostDrainPerSec = 40f;
         [SerializeField] private float flashSec = 0.35f;
 
@@ -46,9 +46,9 @@ namespace BustWars.Game.UI
             _lost = BarPart(back.transform, "Lost", new Color(1f, 1f, 1f, 0.8f)).rectTransform;
             _fillImage = BarPart(back.transform, "Fill", FullColor);
             _fill = _fillImage.rectTransform;
-            _hpText = UiFactory.Text(back.transform, "Hp", new Vector2(0.5f, 0.5f), Vector2.zero, barSize, 16);
+            _hpText = UiFactory.Text(back.transform, "Hp", new Vector2(0.5f, 0.5f), Vector2.zero, barSize, 20);
             _invulnText = UiFactory.Text(canvas.transform, "Invulnerable", bottomLeft, new Vector2(40f + barSize.x * 0.5f, 92f),
-                new Vector2(barSize.x, 24f), 16);
+                new Vector2(barSize.x, 26f), 20);
             _invulnText.color = new Color(0.75f, 0.9f, 1f);
             _invulnText.text = Localizer.Get("hud.invulnerable");
             _invulnText.enabled = false;
@@ -113,7 +113,7 @@ namespace BustWars.Game.UI
             {
                 _flashLeft -= Time.deltaTime;
                 Color c = _flash.color;
-                c.a = 0.55f * Mathf.Clamp01(_flashLeft / flashSec);
+                c.a = (Settings.SettingsStore.Current.reduceFlashes ? 0.2f : 0.55f) * Mathf.Clamp01(_flashLeft / flashSec);
                 _flash.color = c;
             }
 

@@ -45,10 +45,10 @@ namespace BustWars.Game.UI
                 _icons[i] = UiFactory.Image(_frames[i].transform, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero,
                     new Vector2(slotSize * 0.55f, slotSize * 0.55f), Color.white);
                 Text number = UiFactory.Text(_frames[i].transform, "Number", new Vector2(0f, 1f), new Vector2(12f, -12f),
-                    new Vector2(20f, 20f), 16);
+                    new Vector2(22f, 24f), 20);
                 number.text = (i + 1).ToString();
                 _counts[i] = UiFactory.Text(_frames[i].transform, "Count", new Vector2(1f, 0f), new Vector2(-16f, 14f),
-                    new Vector2(30f, 20f), 18, TextAnchor.MiddleRight);
+                    new Vector2(30f, 24f), 22, TextAnchor.MiddleRight);
             }
             _name = UiFactory.Text(canvas.transform, "SelectedName", bottom, new Vector2(0f, 60f + slotSize * 0.5f + 34f),
                 new Vector2(400f, 30f), 22);

@@ -1,3 +1,4 @@
+using BustWars.Core.Match;
 using BustWars.Game.Match;
 using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
@@ -20,6 +21,7 @@ namespace BustWars.Editor
 
         private sealed class TeamLook
         {
+            public Team Team;
             public Material Color, Stone, Shade, Roof;
             public Material[] Paving;
         }
@@ -31,6 +33,7 @@ namespace BustWars.Editor
             LoadMaterials();
             DressBase(arena.Find("Base_Blue"), -1, new TeamLook
             {
+                Team = Team.Blue,
                 Color = blue,
                 Stone = Mat("Decor_Marble", 0xdedad3),
                 Shade = GetMaterial("Bustus_Shade", new Color(0.84f, 0.83f, 0.82f)),
@@ -39,6 +42,7 @@ namespace BustWars.Editor
             });
             DressBase(arena.Find("Base_Orange"), +1, new TeamLook
             {
+                Team = Team.Orange,
                 Color = orange,
                 Stone = Mat("Decor_Sandstone", 0xefd5ab),
                 Shade = Mat("Decor_SandstoneShade", 0xdcbd8e),
@@ -110,7 +114,7 @@ namespace BustWars.Editor
                 .Frustum(_water, fountain + Vector3.up * 0.125f, 1.02f, 1.02f, 0.05f, 12)
                 .Box(look.Stone, fountain + Vector3.up * 0.5f, new Vector3(1.02f, 1f, 1.02f), default, 0.1f)
                 .Box(look.Color, fountain + Vector3.up * 0.86f, new Vector3(1.06f, 0.1f, 1.06f), default, 0.02f);
-            StatueHead(props, look.Stone, look.Shade, look.Color, look.Color, fountain + Vector3.up * 1.52f, Quaternion.Euler(0f, inward, 0f), 0.55f);
+            StatueHead(props, look.Stone, look.Shade, look.Color, look.Color, fountain + Vector3.up * 1.52f, Quaternion.Euler(0f, inward, 0f), 0.55f, look.Team == Team.Orange);
 
             // Launch pad: the emperor's open stone hand, flat on the ground, fingers up toward the center.
             Matrix4x4 hand = Matrix4x4.TRS(new Vector3(side * 40f, 0f, 12f), Quaternion.Euler(0f, inward, 0f), Vector3.one);
@@ -134,7 +138,7 @@ namespace BustWars.Editor
             // Big banners down the cliffs, visible from everywhere.
             foreach (float x in new[] { 44f, 56f })
                 for (int z = -1; z <= 1; z += 2)
-                    Banner(props, look.Color, new Vector3(side * x, -3.4f, z * 15.1f), z > 0 ? 0f : 180f, 2.2f, 5.6f);
+                    Banner(props, look, new Vector3(side * x, -3.4f, z * 15.1f), z > 0 ? 0f : 180f, 2.2f, 5.6f);
             props.Build(decor, "Props", $"Decor_{tag}_Props");
         }
 
@@ -204,7 +208,7 @@ namespace BustWars.Editor
             foreach (float x in new[] { 58.4f, 60.8f }) Column(m, decor, look.Stone, new Vector3(side * x, 0f, -z), height, false);
             Beam(m, decor, look, new Vector3(side * 57.2f, height + 0.22f, z), 8.2f);
             Beam(m, decor, look, new Vector3(side * 59.6f, height + 0.22f, -z), 3.4f);
-            foreach (float x in new[] { 54.8f, 59.6f }) Banner(m, look.Color, new Vector3(side * x, 2.9f, z), 180f, 1.1f, 2.1f);
+            foreach (float x in new[] { 54.8f, 59.6f }) Banner(m, look, new Vector3(side * x, 2.9f, z), 180f, 1.1f, 2.1f);
             // Drums of the fallen columns.
             for (int i = 0; i < 2; i++)
             {
@@ -261,8 +265,8 @@ namespace BustWars.Editor
                 m.Box(look.Stone, pillar, size, default, 0.07f)
                     .Box(look.Shade, new Vector3(x, 0.2f, z * 2.9f), new Vector3(1.24f, 0.4f, 1.24f), default, 0.05f);
                 Solid(decor, "GatePillar", pillar, size);
-                Banner(m, look.Color, new Vector3(x - side * 0.58f, 2.4f, z * 2.9f), inward, 0.8f, 2.2f);
-                StatueHead(m, look.Stone, look.Shade, look.Color, look.Color, new Vector3(x, 5.5f, z * 2.9f), Quaternion.Euler(0f, inward, 0f), 0.55f);
+                Banner(m, look, new Vector3(x - side * 0.58f, 2.4f, z * 2.9f), inward, 0.8f, 2.2f);
+                StatueHead(m, look.Stone, look.Shade, look.Color, look.Color, new Vector3(x, 5.5f, z * 2.9f), Quaternion.Euler(0f, inward, 0f), 0.55f, look.Team == Team.Orange);
                 Solid(decor, "GateHead", new Vector3(x, 5.45f, z * 2.9f), new Vector3(0.75f, 1.1f, 0.85f));
             }
             var lintel = new Vector3(x, 4.55f, 0f);
@@ -468,24 +472,25 @@ namespace BustWars.Editor
                 .Frustum(_clay, foot + Vector3.up * 0.82f * s, 0.34f * s, 0.12f * s, 0.26f * s, 8)
                 .Frustum(_clay, foot + Vector3.up * 1.02f * s, 0.11f * s, 0.17f * s, 0.16f * s, 8);
 
-        // Hanging cloth with a white ring, facing yaw.
-        private static void Banner(LowPolyModel m, Material cloth, Vector3 center, float yawDeg, float w, float h)
+        // Hanging cloth with the team's white sign, facing yaw.
+        private static void Banner(LowPolyModel m, TeamLook look, Vector3 center, float yawDeg, float w, float h)
         {
             Matrix4x4 before = m.Place;
             m.Place = before * Matrix4x4.TRS(center, Quaternion.Euler(0f, yawDeg, 0f), Vector3.one);
+            Material cloth = look.Color;
             m.Box(cloth, Vector3.zero, new Vector3(w, h, 0.07f), default, 0f)
                 .Box(cloth, new Vector3(0f, -h * 0.5f, 0f), new Vector3(w * 0.7f, w * 0.7f, 0.06f), new Vector3(0f, 0f, 45f), 0f)
-                .Arc(_white, new Vector3(0f, h * 0.12f, 0.04f), w * 0.26f, w * 0.06f, 360f, 10, 4)
                 .Frustum(_gold, new Vector3(0f, h * 0.5f, 0f), 0.06f, 0.06f, w + 0.3f, 6, new Vector3(0f, 0f, 90f));
+            TeamSigns.Add(m, _white, look.Team, new Vector3(0f, h * 0.12f, 0.04f), w * 0.26f, w * 0.06f);
             m.Place = before;
         }
 
         // A still head of Bustus (or of his father) for the statues.
-        private static void StatueHead(LowPolyModel m, Material stone, Material shade, Material laurel, Material eyes, Vector3 at, Quaternion rot, float scale)
+        private static void StatueHead(LowPolyModel m, Material stone, Material shade, Material laurel, Material eyes, Vector3 at, Quaternion rot, float scale, bool broadLeaves = false)
         {
             Matrix4x4 before = m.Place;
             m.Place = before * Matrix4x4.TRS(at, rot, Vector3.one * scale);
-            BustusBuilder.AddSkull(m, stone, shade, laurel);
+            BustusBuilder.AddSkull(m, stone, shade, laurel, broadLeaves);
             m.Box(stone, new Vector3(0f, -0.82f, 0.72f), new Vector3(0.85f, 0.36f, 0.42f), default, 0.08f)
                 .Frustum(stone, new Vector3(0f, 0.02f, 0.98f), 0.38f, 0.13f, 0.95f, 4, new Vector3(116f, 0f, 0f), new Vector3(0.85f, 1f, 1.1f))
                 .Box(_dark, new Vector3(0f, -0.46f, 0.71f), new Vector3(0.55f, 0.08f, 0.12f), new Vector3(0f, 0f, 7f), 0f);

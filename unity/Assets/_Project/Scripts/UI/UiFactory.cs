@@ -1,3 +1,5 @@
+using BustWars.Core.Match;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,8 +9,32 @@ namespace BustWars.Game.UI
     /// Builds the M1 greybox HUD from code (uGUI, never OnGUI): canvas, panels, texts and round sprites.
     /// Placeholder look until the real HUD of docs/UI.md.
     /// </summary>
+    [NoAutoStaticsCleanup] // the ring sprite is only a cache, rebuilt when it is gone
     public static class UiFactory
     {
+        private static Sprite _ring;
+
+        /// <summary>
+        /// The sign of a team, for those who cannot rely on its color (docs/QUALITY.md, section 7): a ring for
+        /// blue, a diamond for orange, as on the banners and the capes.
+        /// </summary>
+        public static Image TeamSign(Transform parent, Team team, Vector2 anchor, Vector2 position, float size, Color color)
+        {
+            Image sign = Image(parent, "Sign_" + team, anchor, position, Vector2.one * size, color);
+            SetTeamSign(sign, team, size);
+            return sign;
+        }
+
+        /// <summary>Changes the team an existing sign stands for.</summary>
+        public static void SetTeamSign(Image sign, Team team, float size)
+        {
+            if (_ring == null) _ring = RoundSprite(64, 0.6f);
+            bool blue = team == Team.Blue;
+            sign.sprite = blue ? _ring : null;
+            sign.rectTransform.sizeDelta = Vector2.one * (blue ? size : size * 0.72f);
+            sign.rectTransform.localRotation = Quaternion.Euler(0f, 0f, blue ? 0f : 45f);
+        }
+
         public static Canvas CreateCanvas(Transform parent, string name, int sortingOrder)
         {
             var go = new GameObject(name);
@@ -72,6 +98,7 @@ namespace BustWars.Game.UI
             button.targetGraphic = bg;
             Text text = Text(bg.transform, "Label", new Vector2(0.5f, 0.5f), Vector2.zero, size, 22);
             text.color = new Color(0.1f, 0.1f, 0.1f);
+            text.fontStyle = FontStyle.Bold; // thin dark letters on yellow were hard to read in 1080p
             text.text = label;
             Object.Destroy(text.GetComponent<Shadow>());
             return button;

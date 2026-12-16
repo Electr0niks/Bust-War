@@ -27,6 +27,7 @@ namespace BustWars.Game.Feel
         public static void Emit(Fx fx, Vector3 position, int count, Color color)
         {
             if (Instance == null) return;
+            if (fx == Fx.Flash && Settings.SettingsStore.Current.reduceFlashes) return; // the chips, dust and sounds stay
             var p = new ParticleSystem.EmitParams { position = position, startColor = color, applyShapeToPosition = true };
             Instance._systems[(int)fx].Emit(p, count);
         }

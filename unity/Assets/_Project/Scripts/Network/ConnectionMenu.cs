@@ -214,7 +214,7 @@ namespace BustWars.Game.Network
 
             // Steam state, top right, and the invite button once the lobby exists (Escape frees the mouse to click).
             var topRight = new Vector2(1f, 1f);
-            _steamLabel = UiFactory.Text(canvas.transform, "SteamState", topRight, new Vector2(-220f, -30f), new Vector2(420f, 26f), 18,
+            _steamLabel = UiFactory.Text(canvas.transform, "SteamState", topRight, new Vector2(-220f, -30f), new Vector2(420f, 26f), 20,
                 TextAnchor.MiddleRight);
             _steamLabel.text = Localizer.Get(SteamSession.Ready ? "net.steamReady" : "net.steamUnavailable");
             Button invite = UiFactory.Button(canvas.transform, "Invite", topRight, new Vector2(-130f, -70f), new Vector2(220f, 40f),

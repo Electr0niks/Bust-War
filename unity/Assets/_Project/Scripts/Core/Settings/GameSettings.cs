@@ -22,6 +22,8 @@ namespace BustWars.Core.Settings
         public bool invertY;
         public float fov = 90f;
         public bool reduceCameraEffects;
+        /// <summary>Photosensitivity: no lightning, no blinking, softer hurt effect.</summary>
+        public bool reduceFlashes;
         public float volumeMaster = 1f;
         public float volumeSfx = 1f;
         public float volumeMusic = 1f;

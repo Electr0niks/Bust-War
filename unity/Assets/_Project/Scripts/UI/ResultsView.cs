@@ -34,6 +34,7 @@ namespace BustWars.Game.UI
         private Button _shuffle;
         private Button _lobby;
         private Text _waiting;
+        private Image _sign;
         private MatchDirector _director;
         private FallReplay _replay;
         private List<(EndTitle title, string player)> _titles = new List<(EndTitle, string)>();
@@ -49,6 +50,7 @@ namespace BustWars.Game.UI
             UiFactory.Image(_panel.transform, "Dim", centre, Vector2.zero, new Vector2(4000f, 3000f), new Color(0f, 0f, 0f, 0.65f));
             _headline = UiFactory.Text(_panel.transform, "Headline", centre, new Vector2(0f, 230f), new Vector2(1000f, 120f), 96);
             _winner = UiFactory.Text(_panel.transform, "Winner", centre, new Vector2(0f, 150f), new Vector2(1000f, 40f), 30);
+            _sign = UiFactory.TeamSign(_panel.transform, Team.Blue, centre, new Vector2(0f, 330f), 64f, blue);
             for (int i = 0; i < 6; i++)
             {
                 Text line = UiFactory.Text(_panel.transform, "Title_" + i, centre, new Vector2(0f, 70f - i * 46f), new Vector2(1000f, 40f), 30);
@@ -139,7 +141,8 @@ namespace BustWars.Game.UI
             PlayerVitals me = LocalPlayer.Root != null ? LocalPlayer.Root.GetComponent<PlayerVitals>() : null;
             bool won = me == null || me.Team == winner;
             _headline.text = Localizer.Get(won ? "results.victory" : "results.defeat");
-            _headline.color = winner == Team.Blue ? blue : orange;
+            _headline.color = _sign.color = winner == Team.Blue ? blue : orange;
+            UiFactory.SetTeamSign(_sign, winner, 64f);
             _winner.text = Localizer.Table != null
                 ? Localizer.Table.Format("results.teamWins", Localizer.Get("team." + winner))
                 : Localizer.Get("results.teamWins");

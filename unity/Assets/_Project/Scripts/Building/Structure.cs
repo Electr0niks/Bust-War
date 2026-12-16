@@ -39,6 +39,10 @@ namespace BustWars.Game.Building
         private NetworkStructure _net;
         private FishNet.Object.NetworkObject _netObject;
         private Transform _visual;
+        [Tooltip("Ring or diamond on both faces: the team without its color. Radius 1, facing Z.")]
+        [SerializeField] private Mesh blueSign;
+        [SerializeField] private Mesh orangeSign;
+        private readonly List<MeshFilter> _signs = new List<MeshFilter>();
         private Renderer _trim;
         private Transform _colliders;
         private Collider _doorPanel;
@@ -130,6 +134,38 @@ namespace BustWars.Game.Building
             Vector3 size = kind == StructureKind.Ramp ? new Vector3(s.WidthM, TrimM, 0.1f)
                                                       : new Vector3(s.WidthM + 0.01f, TrimM, Mathf.Min(s.DepthM + 0.01f, 0.3f));
             _trim = Part(_visual, "TeamTrim", at, Quaternion.identity, size, trimMaterial);
+            AddSigns(PieceShapes.Boxes(cfg, kind));
+        }
+
+        // The team sign on both large faces of the widest box (the panel for a door).
+        private void AddSigns(IEnumerable<PieceBox> boxes)
+        {
+            PieceBox widest = default;
+            float best = -1f;
+            foreach (PieceBox box in boxes)
+            {
+                Vector3 b = box.Size;
+                float face = b.x * b.y * b.z / Mathf.Min(b.x, b.y, b.z) + (box.DoorPanel ? 100f : 0f);
+                if (face <= best) continue;
+                best = face;
+                widest = box;
+            }
+            if (best < 0f) return;
+            Vector3 s = widest.Size;
+            int thin = s.x <= s.y && s.x <= s.z ? 0 : (s.y <= s.z ? 1 : 2);
+            float radius = Mathf.Min(0.3f, 0.35f * Mathf.Min(s[(thin + 1) % 3], s[(thin + 2) % 3]));
+            Vector3 axis = Vector3.zero;
+            axis[thin] = 1f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var sign = new GameObject("TeamSign");
+                sign.transform.SetParent(_visual, false);
+                sign.transform.localPosition = widest.Center + widest.Rotation * (axis * (side * s[thin] * 0.5f));
+                sign.transform.localRotation = widest.Rotation * Quaternion.FromToRotation(Vector3.forward, axis);
+                sign.transform.localScale = new Vector3(radius, radius, 0.1f);
+                _signs.Add(sign.AddComponent<MeshFilter>());
+                sign.AddComponent<MeshRenderer>().sharedMaterial = trimMaterial;
+            }
         }
 
         private static Renderer Part(Transform parent, string name, Vector3 at, Quaternion rot, Vector3 size, Material mat)
@@ -319,6 +355,12 @@ namespace BustWars.Game.Building
             Color team = Team == Team.Blue ? blueColor : orangeColor;
             _block.SetColor("_BaseColor", team);
             _trim.SetPropertyBlock(_block);
+            if (_doorPanelVisual != null) _block.SetColor("_BaseColor", Color.white); // on a panel already in the team's color
+            foreach (MeshFilter sign in _signs)
+            {
+                sign.sharedMesh = Team == Team.Blue ? blueSign : orangeSign;
+                sign.GetComponent<Renderer>().SetPropertyBlock(_block);
+            }
             if (_doorPanelVisual == null) return;
             _block.SetColor("_BaseColor", team * 0.75f);
             _doorPanelVisual.SetPropertyBlock(_block);

@@ -78,6 +78,8 @@ namespace BustWars.Game.UI
             Text head = UiFactory.Text(_panel.transform, titleKey, centre, new Vector2(x, 170f), new Vector2(460f, 44f), 34);
             head.text = Localizer.Get(titleKey);
             head.color = color;
+            Team team = rows == _blueRows ? Team.Blue : Team.Orange;
+            UiFactory.TeamSign(_panel.transform, team, centre, new Vector2(x - 195f, 170f), 34f, color);
             for (int i = 0; i < _rows; i++)
             {
                 UiFactory.Image(_panel.transform, titleKey + "_Slot" + i, centre, new Vector2(x, 115f - i * 48f), new Vector2(440f, 42f), new Color(color.r, color.g, color.b, 0.18f));

@@ -1,6 +1,7 @@
 using BustWars.Core.Inventory;
 using BustWars.Game.Inventory;
 using BustWars.Game.Network;
+using BustWars.Game.Player;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,6 +24,8 @@ namespace BustWars.Game.UI
         private int _target;
         private int _shownAmount = -1;
         private float _pulse;
+        private bool _hintShown;
+        private int _hintVersion;
 
         private void Start()
         {
@@ -78,7 +81,15 @@ namespace BustWars.Game.UI
             float s = 1f + 0.4f * _pulse;
             _coin.rectTransform.localScale = new Vector3(s, s, 1f);
             _amount.rectTransform.localScale = new Vector3(1f + 0.2f * _pulse, 1f + 0.2f * _pulse, 1f);
-            _hint.text = _shopper != null && !_shopper.IsOpen && _shopper.LooksAtOwnCounter ? Localizer.Get("shop.openHint") : string.Empty;
+            ShowHint(_shopper != null && !_shopper.IsOpen && _shopper.LooksAtOwnCounter);
+        }
+
+        private void ShowHint(bool show)
+        {
+            if (show == _hintShown && (!show || _hintVersion == PlayerControls.Version)) return;
+            _hintShown = show;
+            _hintVersion = PlayerControls.Version;
+            _hint.text = show && Localizer.Table != null ? Localizer.Table.Format("shop.openHint", KeyNames.Of(PlayerControls.Interact)) : string.Empty;
         }
     }
 }

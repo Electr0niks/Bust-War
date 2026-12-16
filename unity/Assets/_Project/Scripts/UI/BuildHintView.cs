@@ -1,5 +1,6 @@
 using BustWars.Game.Building;
 using BustWars.Game.Network;
+using BustWars.Game.Player;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,12 +12,15 @@ namespace BustWars.Game.UI
     /// </summary>
     public sealed class BuildHintView : MonoBehaviour
     {
+        private const string HowToPlaceKey = "build.hint";
+
         [SerializeField] private Color hintColor = new Color(1f, 1f, 1f, 0.85f);
         [SerializeField] private Color refusalColor = new Color(1f, 0.4f, 0.35f);
 
         private Text _text;
         private PlayerBuilder _builder;
         private string _shownKey;
+        private int _shownVersion;
 
         private void Start()
         {
@@ -34,9 +38,12 @@ namespace BustWars.Game.UI
         private void Update()
         {
             string key = _builder != null && _builder.isActiveAndEnabled ? _builder.HintKey : null;
-            if (key == _shownKey && (key == null || _text.color == (_builder.HintIsRefusal ? refusalColor : hintColor))) return;
+            if (key == _shownKey && _shownVersion == PlayerControls.Version && (key == null || _text.color == (_builder.HintIsRefusal ? refusalColor : hintColor))) return;
             _shownKey = key;
-            _text.text = key != null ? Localizer.Get(key) : string.Empty;
+            _shownVersion = PlayerControls.Version;
+            if (key == HowToPlaceKey && Localizer.Table != null)
+                _text.text = Localizer.Table.Format(key, KeyNames.Of(PlayerControls.Attack), KeyNames.Of(PlayerControls.Rotate));
+            else _text.text = key != null ? Localizer.Get(key) : string.Empty;
             _text.color = key != null && _builder.HintIsRefusal ? refusalColor : hintColor;
         }
     }

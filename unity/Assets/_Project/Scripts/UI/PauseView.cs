@@ -46,8 +46,8 @@ namespace BustWars.Game.UI
                 if (IsOpen) SetOpen(false); // the game ended (disconnection): the main menu takes over
                 return;
             }
+            if (IsOpen) KeepCursorFree(); // even behind the settings: the lobby locks the mouse when the match starts
             if (SettingsView.IsOpen) return;
-            if (IsOpen) KeepCursorFree();
             if (_input.MenuOpen) return; // the shop closes itself with Escape
             if (Time.frameCount == SettingsView.EscapeHandledFrame) return;
             if (_input.ConsumeCancel()) SetOpen(!IsOpen);

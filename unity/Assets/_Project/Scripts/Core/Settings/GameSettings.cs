@@ -31,7 +31,7 @@ namespace BustWars.Core.Settings
         public int graphicsQuality = 1; // medium: the look the game was tuned with
         public bool fullscreen = true;
         public string language = "";
-        /// <summary>Key remapping, as saved by the Input System (empty: default keys).</summary>
+        /// <summary>Key remapping, as written by PlayerControls (empty: default keys).</summary>
         public string bindings = "";
 
         /// <summary>Brings every value back into its range (hand-edited or older save files).</summary>

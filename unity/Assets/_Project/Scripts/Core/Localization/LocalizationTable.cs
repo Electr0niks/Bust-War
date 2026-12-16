@@ -52,6 +52,9 @@ namespace BustWars.Core.Localization
             return string.Format(Culture, Get(key), args);
         }
 
+        /// <summary>A number on its own, written as the language does.</summary>
+        public string Number(float value, string format) => value.ToString(format, Culture);
+
         // GetCultureInfo caches the culture: no static field needed here.
         private CultureInfo Culture => Language == "fr" ? CultureInfo.GetCultureInfo("fr-FR") : CultureInfo.InvariantCulture;
 

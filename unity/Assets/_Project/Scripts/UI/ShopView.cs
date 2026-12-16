@@ -4,6 +4,7 @@ using BustWars.Core.Inventory;
 using BustWars.Game.Economy;
 using BustWars.Game.Inventory;
 using BustWars.Game.Network;
+using BustWars.Game.Player;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,6 +30,7 @@ namespace BustWars.Game.UI
 
         private GameObject _panel;
         private Text _gold;
+        private Text _hint;
         private Button[] _tabButtons;
         private Row[] _rows;
         private ShopTab _tab = ShopTab.Weapons;
@@ -76,9 +78,8 @@ namespace BustWars.Game.UI
             _rows = new Row[MaxRows];
             for (int i = 0; i < MaxRows; i++) _rows[i] = CreateRow(p, i);
 
-            Text hint = UiFactory.Text(p, "Hint", new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(600f, 30f), 20);
-            hint.text = Localizer.Get("shop.closeHint");
-            hint.color = new Color(1f, 1f, 1f, 0.6f);
+            _hint = UiFactory.Text(p, "Hint", new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(600f, 30f), 20);
+            _hint.color = new Color(1f, 1f, 1f, 0.6f);
 
             _panel.SetActive(false);
             LocalPlayer.Changed += Bind;
@@ -148,6 +149,7 @@ namespace BustWars.Game.UI
                     _teams = _shopper.Teams;
                     _teams.Bought += OnTeamBought;
                 }
+                if (Localizer.Table != null) _hint.text = Localizer.Table.Format("shop.closeHint", KeyNames.Of(PlayerControls.Interact));
                 Refresh();
             }
         }

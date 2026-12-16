@@ -28,6 +28,8 @@ namespace BustWars.Game.UI
         private readonly List<Text> _keyLabels = new List<Text>();
         private InputActionRebindingExtensions.RebindingOperation _rebind;
         private int _rebindEndedFrame = -1;
+        private bool _swallowClick; // the left click just chosen as a key must not also press a button when released
+        private int _heldFrame;
         private Action _onClosed;
         private bool _refreshing;
 
@@ -79,8 +81,18 @@ namespace BustWars.Game.UI
             if (Instance == this) Instance = null;
         }
 
+        private void OnApplicationQuit()
+        {
+            if (IsOpen) SettingsStore.Save(); // closed with Alt+F4
+        }
+
         private void Update()
         {
+            if (_swallowClick)
+            {
+                if (Mouse.current != null && Mouse.current.leftButton.isPressed) _heldFrame = Time.frameCount;
+                else if (Time.frameCount > _heldFrame + 1) _swallowClick = false;
+            }
             if (!IsOpen || _rebind != null || Time.frameCount == _rebindEndedFrame) return;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
@@ -153,7 +165,7 @@ namespace BustWars.Game.UI
         {
             GameSettings s = SettingsStore.Current;
             SliderRow(page, 0, "settings.sensitivity", GameSettings.MinSensitivity, GameSettings.MaxSensitivity,
-                () => s.sensitivity, v => s.sensitivity = Mathf.Round(v * 10f) / 10f, v => v.ToString("0.0"));
+                () => s.sensitivity, v => s.sensitivity = Mathf.Round(v * 10f) / 10f, v => Localizer.Number(v, "0.0"));
             ChoiceRow(page, 1, "settings.invertY", () => OnOff(s.invertY), () => s.invertY = !s.invertY);
             ChoiceRow(page, 2, "settings.language", () => LanguageName(s.language), () => s.language = GameSettings.NextLanguage(s.language));
             Text note = UiFactory.Text(page, "LanguageNote", new Vector2(0.5f, 0.5f), new Vector2(180f, RowY(2) - 34f), new Vector2(420f, 26f), 20);
@@ -284,27 +296,12 @@ namespace BustWars.Game.UI
         {
             IReadOnlyList<PlayerControls.Rebindable> keys = PlayerControls.Rebindables;
             for (int i = 0; i < keys.Count && i < _keyLabels.Count; i++)
-                _keyLabels[i].text = KeyName(keys[i]);
-        }
-
-        // Keyboard keys use the Input System's names (they follow the keyboard layout); mouse buttons are ours.
-        private static string KeyName(PlayerControls.Rebindable k)
-        {
-            string path = k.Action.bindings[k.BindingIndex].effectivePath;
-            switch (path)
-            {
-                case "<Mouse>/leftButton": return Localizer.Get("keys.mouseLeft");
-                case "<Mouse>/rightButton": return Localizer.Get("keys.mouseRight");
-                case "<Mouse>/middleButton": return Localizer.Get("keys.mouseMiddle");
-                case "<Mouse>/backButton": return Localizer.Get("keys.mouseBack");
-                case "<Mouse>/forwardButton": return Localizer.Get("keys.mouseForward");
-                default: return k.Action.GetBindingDisplayString(k.BindingIndex);
-            }
+                _keyLabels[i].text = KeyNames.Of(keys[i].Action, keys[i].BindingIndex);
         }
 
         private void StartRebind(int index)
         {
-            if (_rebind != null) return;
+            if (_rebind != null || _swallowClick) return;
             PlayerControls.Rebindable k = PlayerControls.Rebindables[index];
             bool wasEnabled = PlayerControls.Map.enabled;
             PlayerControls.Map.Disable(); // an action must be off while it listens for a new key
@@ -325,6 +322,7 @@ namespace BustWars.Game.UI
             _rebind?.Dispose();
             _rebind = null;
             _rebindEndedFrame = Time.frameCount;
+            _swallowClick = Mouse.current != null && Mouse.current.leftButton.isPressed;
             if (done)
             {
                 ResolveConflicts(k, oldPath);

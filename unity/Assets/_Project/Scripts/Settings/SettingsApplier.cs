@@ -35,6 +35,7 @@ namespace BustWars.Game.Settings
         private RenderPipelineAsset _original;
         private UniversalRenderPipelineAsset _copy;
         private bool _ownsCopy;
+        private bool? _appliedFullscreen;
 
         private void Awake()
         {
@@ -81,6 +82,8 @@ namespace BustWars.Game.Settings
         private void ApplyScreen(bool fullscreen)
         {
             if (Application.isEditor) return; // the Game view has its own size
+            if (_appliedFullscreen == fullscreen) return; // another setting changed: leave the window as the player put it (Alt+Enter)
+            _appliedFullscreen = fullscreen;
             bool isFull = Screen.fullScreenMode != FullScreenMode.Windowed;
             if (isFull == fullscreen) return;
             int w = Display.main.systemWidth, h = Display.main.systemHeight;

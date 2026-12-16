@@ -48,6 +48,8 @@ public class TipsTests
         var en = new LanguageFile { language = "en", entries = new[] { new LocalizedEntry { key = "a", text = "×{0}" } } };
         Assert.Equal("×1,5", new LocalizationTable(fr, en).Format("a", 1.5f));
         Assert.Equal("×1.5", new LocalizationTable(en, en).Format("a", 1.5f));
+        Assert.Equal("12,5", new LocalizationTable(fr, en).Number(12.5f, "0.0"));
+        Assert.Equal("12.5", new LocalizationTable(en, en).Number(12.5f, "0.0"));
     }
 
     [Fact]

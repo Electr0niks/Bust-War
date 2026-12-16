@@ -9,12 +9,15 @@ namespace BustWars.Game.Network
     /// steam_appid.txt next to the project or the executable). If Steam is not running, the game still works
     /// on the local network: Steam features are simply unavailable (no error, it is a normal situation).
     /// </summary>
-    [DefaultExecutionOrder(-980)] // OnApplicationQuit still closes the network itself before shutting Steam down
+    [DefaultExecutionOrder(-995)] // before Localizer, which asks for Steam's language; OnApplicationQuit still closes the network itself before shutting Steam down
     [NoAutoStaticsCleanup] // Ready is reset by ResetStatics below.
     public sealed class SteamSession : MonoBehaviour
     {
         /// <summary>True once Steam answered: lobbies, invitations and the Steam transport can be used.</summary>
         public static bool Ready { get; private set; }
+
+        /// <summary>Language of the Steam client ("french", "english"...); empty without Steam.</summary>
+        public static string Language => Ready ? SteamUtils.GetSteamUILanguage() : string.Empty;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Ready = false;
@@ -34,7 +37,7 @@ namespace BustWars.Game.Network
                 Ready = false;
             }
             Debug.Log(Ready
-                ? $"Steam ready: {SteamFriends.GetPersonaName()}."
+                ? "Steam ready."
                 : "Steam is not running: local network only.");
         }
 

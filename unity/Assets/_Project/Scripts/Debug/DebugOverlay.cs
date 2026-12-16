@@ -21,6 +21,12 @@ namespace BustWars.Game.DebugTools
         [SerializeField] private Vector3 crateDropCenter = new Vector3(0f, 12f, 0f);
         [SerializeField] private float refreshSec = 0.25f;
 
+#if UNITY_EDITOR || DEBUG
+        private static bool Developer => true;
+#else
+        private static bool Developer => false;
+#endif
+
         private Text _text;
         private GameObject _panel;
         private float _nextRefresh;
@@ -38,6 +44,7 @@ namespace BustWars.Game.DebugTools
                 new Vector2(360f, 140f), new Color(0f, 0f, 0f, 0.45f)).gameObject;
             _text = UiFactory.Text(_panel.transform, "Text", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(340f, 130f), 16,
                 TextAnchor.UpperLeft);
+            _panel.SetActive(Developer); // a player may still ask for it with F1
             if (bust != null)
             {
                 bust.Hit += OnBustHit;
@@ -106,7 +113,7 @@ namespace BustWars.Game.DebugTools
                 _sb.AppendLine(Localizer.Table?.Format("debug.timer", timer));
             }
             _sb.AppendLine(Localizer.Table?.Format("debug.objects", items.Count, asleep));
-            _sb.Append(Localizer.Get("debug.help"));
+            if (Developer) _sb.Append(Localizer.Get("debug.help"));
             _text.text = _sb.ToString();
         }
 

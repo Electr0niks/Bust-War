@@ -39,6 +39,7 @@ namespace BustWars.Game.Player
             _map?.Dispose();
             _map = null;
             _rebindables.Clear();
+            Version = 0;
         }
 
         public static InputAction Move { get; private set; }
@@ -74,8 +75,35 @@ namespace BustWars.Game.Player
             }
         }
 
-        /// <summary>Saves the remapped keys into the settings (the caller saves the settings).</summary>
-        public static void StoreOverrides() => SettingsStore.Current.bindings = Map.SaveBindingOverridesAsJson();
+        /// <summary>Goes up each time a key changes: texts that name a key know they are out of date.</summary>
+        public static int Version { get; private set; }
+
+        /// <summary>
+        /// Saves the remapped keys into the settings (the caller saves the settings), one "action|binding|key" per
+        /// line. Not the Input System's own JSON: it finds bindings by an id, and actions made in code get new
+        /// random ids at each launch.
+        /// </summary>
+        public static void StoreOverrides()
+        {
+            var saved = new System.Text.StringBuilder();
+            foreach (InputAction action in Map.actions)
+                for (int i = 0; i < action.bindings.Count; i++)
+                    if (action.bindings[i].overridePath != null)
+                        saved.Append(action.name).Append('|').Append(i).Append('|').Append(action.bindings[i].overridePath).Append('\n');
+            SettingsStore.Current.bindings = saved.ToString();
+            Version++;
+        }
+
+        private static void LoadOverrides(string saved)
+        {
+            foreach (string line in saved.Split('\n'))
+            {
+                string[] part = line.Split(new[] { '|' }, 3);
+                if (part.Length < 3 || !int.TryParse(part[1], out int index)) continue; // empty or damaged: default key
+                InputAction action = _map.FindAction(part[0]);
+                if (action != null && index >= 0 && index < action.bindings.Count) action.ApplyBindingOverride(index, part[2]);
+            }
+        }
 
         public static void ResetToDefaults()
         {
@@ -124,12 +152,7 @@ namespace BustWars.Game.Player
             _rebindables.Add(new Rebindable("keys.rotate", Rotate, 0));
             for (int i = 0; i < Slots.Length; i++) _rebindables.Add(new Rebindable("keys.slot", Slots[i], 0, i + 1));
 
-            string saved = SettingsStore.Current.bindings;
-            if (!string.IsNullOrEmpty(saved))
-            {
-                try { _map.LoadBindingOverridesFromJson(saved); }
-                catch (System.Exception) { _map.RemoveAllBindingOverrides(); } // damaged save: default keys
-            }
+            LoadOverrides(SettingsStore.Current.bindings);
         }
     }
 }

@@ -1,5 +1,6 @@
 using BustWars.Core.Match;
 using BustWars.Game.Bust;
+using BustWars.Game.Config;
 using BustWars.Game.Network;
 using BustWars.Game.Player;
 using BustWars.Game.Settings;
@@ -11,7 +12,7 @@ namespace BustWars.Game.UI
     /// <summary>
     /// Top-center gauges of the tilt of both busts (GDD section 5, docs/UI.md): blue on the left, orange on
     /// the right, each with its team sign and whose it is for the local player. A gauge fills toward the fall
-    /// angle, turns red and blinks above the last mood threshold (30°).
+    /// angle, turns red and blinks from the alarm angle on (the last mood threshold, when Bustus screams).
     /// </summary>
     public sealed class TiltGaugeView : MonoBehaviour
     {
@@ -19,7 +20,6 @@ namespace BustWars.Game.UI
         [SerializeField] private Color orange = new Color(0.98f, 0.45f, 0.09f);
         [SerializeField] private float width = 300f;
         [SerializeField] private float gapPx = 70f;
-        [SerializeField] private float blinkFromDeg = 30f;
         [Tooltip("Under 3 per second: the limit usually advised for photosensitive players.")]
         [SerializeField] private float blinkHz = 2.5f;
 
@@ -35,11 +35,13 @@ namespace BustWars.Game.UI
         }
 
         private Gauge[] _gauges;
+        private float _alarmDeg = 30f;
         private PlayerMotor _me;
 
         private void Start()
         {
             Canvas canvas = UiFactory.CreateCanvas(transform, "GaugeCanvas", 10);
+            if (BalanceLoader.Current != null) _alarmDeg = TimelineMarkers.AlarmAngleDeg(BalanceLoader.Current.bust);
             _gauges = new[] { Build(canvas.transform, Team.Blue, blue, -1f), Build(canvas.transform, Team.Orange, orange, 1f) };
         }
 
@@ -71,7 +73,7 @@ namespace BustWars.Game.UI
 
             float w = width * Mathf.Clamp01(bust.Angle / bust.FallAngle);
             if (!Mathf.Approximately(g.Fill.rectTransform.sizeDelta.x, w)) g.Fill.rectTransform.sizeDelta = new Vector2(w, 18f);
-            bool danger = bust.Angle >= blinkFromDeg && !bust.HasFallen;
+            bool danger = bust.Angle >= _alarmDeg && !bust.HasFallen;
             bool red = danger && (SettingsStore.Current.reduceFlashes || Mathf.Repeat(Time.unscaledTime * blinkHz, 1f) < 0.6f);
             g.Fill.color = red ? Color.red : g.Color;
 
@@ -80,7 +82,7 @@ namespace BustWars.Game.UI
             if (tenths == g.ShownTenths && own == g.ShownOwn) return; // rebuild the text only when it changes
             g.ShownTenths = tenths;
             g.ShownOwn = own;
-            string value = (tenths / 10f).ToString("0.0");
+            string value = Localizer.Number(tenths / 10f, "0.0");
             g.Label.text = Localizer.Table != null ? Localizer.Table.Format(own ? "hud.ownBust" : "hud.enemyBust", value) : value;
         }
     }

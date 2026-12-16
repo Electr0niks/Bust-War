@@ -2,6 +2,10 @@
   "language": "en",
   "entries": [
     {
+      "key": "game.title",
+      "text": "BUST WARS"
+    },
+    {
       "key": "menu.play",
       "text": "Play"
     },
@@ -767,11 +771,11 @@
     },
     {
       "key": "shop.openHint",
-      "text": "E: shop"
+      "text": "{0}: shop"
     },
     {
       "key": "shop.closeHint",
-      "text": "Click: buy     E or Esc: close"
+      "text": "Click: buy     {0} or Esc: close"
     },
     {
       "key": "shop.desc.crate",
@@ -803,7 +807,7 @@
     },
     {
       "key": "build.hint",
-      "text": "Left click: place    R: rotate"
+      "text": "{0}: place    {1}: rotate"
     },
     {
       "key": "placement.Blocked",

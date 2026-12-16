@@ -64,6 +64,8 @@ namespace BustWars.Game.Building
         private static void ResetStatics()
         {
             ActiveList.Clear();
+            foreach (Material m in TintedMaterials.Values)
+                if (m != null) DestroyImmediate(m); // the editor keeps them between two plays otherwise
             TintedMaterials.Clear();
         }
 

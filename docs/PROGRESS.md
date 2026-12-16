@@ -38,7 +38,7 @@
 - Terrain d'essai des déplacements dans le navigateur : `tools/movement_lab/`.
 - Maquettes de la direction artistique : `tools/style_preview/`, images dans `docs/art/`.
 - `unity/Assets/_Project/Config/balance.json` : fichier d'équilibrage unique.
-- `unity/Assets/_Project/Localization/` : textes du jeu en français et en anglais (116 clés).
+- `unity/Assets/_Project/Localization/` : textes du jeu en français et en anglais (246 clés).
 - Outils : `tools/balance_check.py` (calculs d'équilibrage), `tools/map_svg.py` (schéma de la carte),
   `tools/hud_svg.py` (maquette de l'écran de jeu).
 - Outils installés sur le PC : CLI Unity 1.3.0 (`%LOCALAPPDATA%\Unity\bin\unity.exe`), éditeur 6000.7.0f1 avec
@@ -196,6 +196,23 @@ M6, étape 6 faite : **performance** (budgets de `docs/QUALITY.md`, section 3).
 - Build sans erreur ni avertissement (181 Mo) ; hôte et 5 clients, puis client à 100 ms, sans exception ; pièces
   identiques à l'œil. **Non vérifié** : PC modeste, partie longue de 30 min, tests `Core` (la cale lit maintenant une liste ;
   ils tournent sur GitHub au prochain envoi).
+
+M6, étape 7 faite : **build de sortie, textes de la page Steam, revue de code du M6**.
+- Revue du M6 : 10 constats, tous corrigés. Les plus visibles : les touches modifiées étaient perdues au redémarrage ; choisir
+  le clic gauche comme touche relançait l'écoute ; les indications (boutique, construction) affichaient toujours E et R ;
+  la souris se bloquait si l'hôte lançait la partie pendant qu'un joueur était dans les réglages ; le panneau de mise au
+  point (F1) s'affichait dans un build de sortie.
+- Menu principal : titre et les deux Bustus face à face devant la carte (avant : écran noir, et musique inaudible faute
+  d'écouteur) ; l'interface de jeu reste cachée tant qu'on n'est pas en partie.
+- Langue automatique : celle de Steam, comme le demande le GDD (avant : celle de Windows) ; sans Steam, celle de Windows.
+- **Bust Wars > Build Release** : `unity/Builds/Release`, 109 Mo, arène seule, sans outils de développement, licences
+  jointes. **Bust Wars > Make Icon** : icône du jeu (le Bustus bleu).
+- `docs/STEAM.md` : textes français et anglais, images à fournir, déclaration IA proposée, marche à suivre.
+- Vérifié : build sans erreur ni avertissement ; menu, Entraînement et partie rejointe à 100 ms avec ce build, journal sans
+  erreur. **Non vérifié** : souris libérée, Alt+Entrée et Alt+F4 depuis les réglages à la main ; partie par Steam sur deux PC
+  avec ce build ; tests `Core` (GitHub, au prochain envoi).
+- À la charge de l'utilisateur : compte Steamworks, App ID, nom d'éditeur (le projet dit encore « DefaultCompany »),
+  décision sur la déclaration IA, images de la page et bande-annonce.
 
 - Défaut trouvé et corrigé : le buste tombé sur le côté restait appuyé contre une colonne sans se briser. Tombé et
   immobile 0,4 s, il se brise maintenant (vaut aussi contre un mur posé). Vérifié dans les 5 directions en Entraînement.
@@ -436,7 +453,9 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M6, étape 7 : build de sortie, textes de la page Steam, revue du M6**. L'utilisateur doit écouter les nouveaux sons et les voix de Bustus, et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
+**Validation du M6 par l'utilisateur** : toutes les étapes sont faites. Il reste à jouer à la main : les nouveaux sons et les voix
+de Bustus, la liste « fin du M5 » de `docs/PLAYTESTS.md` (de préférence à deux, sur deux PC), un PC modeste, puis les
+points de `docs/STEAM.md` (compte Steamworks, nom d'éditeur, images).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou
@@ -596,7 +615,7 @@ En attente d'avis : glissade, sprint automatique, pose en ligne (`docs/BRAINSTOR
 
 ## Bugs connus
 
-Aucun (pas encore de code).
+Aucun connu.
 
 ## Journal des sessions
 
@@ -662,3 +681,5 @@ Aucun (pas encore de code).
 - M6 étape 4c : Bustus complet (visage, voix, casse) et légionnaires ; porte d'équipe corrigée pour les joueurs distants.
 - M6 étape 4d : décor des bases et du centre, falaises qui s'effritent en mort subite ; casse du buste appuyé corrigée.
 - M6 étape 4e : volumes séparés (effets, musique, voix de Bustus) et musique en couches ; étape 4 terminée.
+- M6 étape 5 : accessibilité. M6 étape 6 : performance.
+- M6 étape 7 : revue de code du M6 (10 corrections), menu et icône, build de sortie, textes de la page Steam. M6 à valider.

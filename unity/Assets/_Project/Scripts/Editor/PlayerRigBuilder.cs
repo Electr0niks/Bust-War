@@ -186,6 +186,7 @@ namespace BustWars.Editor
         public static void CreateHud(BustController enemyBust)
         {
             var hud = new GameObject("HUD");
+            hud.AddComponent<HudVisibility>();
             hud.AddComponent<HotbarView>();
             hud.AddComponent<CrosshairView>();
             hud.AddComponent<HealthView>();

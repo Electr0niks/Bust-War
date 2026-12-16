@@ -79,12 +79,44 @@ namespace BustWars.Editor
             CreateEconomy(arena, catalog, blueBust, target, mats);
             CreateMatch(arena);
             PlayerRigBuilder.CreateHud(target);
+            CreateMenuBackdrop(blueBust.gameObject, target.gameObject);
 
             System.IO.Directory.CreateDirectory(Root + "/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
             ReserializeSceneNetworkObjects(scene); // scene ids for the shared busts, dummy and items (needs the saved path)
             AddToBuildSettings(ScenePath);
             Debug.Log($"Arena greybox created: {ScenePath}. Press Play.");
+        }
+
+        // Main menu (docs/UI.md): the two Bustus face to face, high over the south edge, the map behind them.
+        private static void CreateMenuBackdrop(GameObject blueBust, GameObject orangeBust)
+        {
+            var backdrop = new GameObject("MenuBackdrop").AddComponent<BustWars.Game.UI.MenuBackdrop>();
+            var stage = new GameObject("Stage");
+            stage.transform.SetParent(backdrop.transform, false);
+            stage.transform.position = new Vector3(0f, 30f, -80f);
+
+            Transform Bust(string name, GameObject source, float side)
+            {
+                var bust = new GameObject(name).transform;
+                bust.SetParent(stage.transform, false);
+                bust.localPosition = new Vector3(side * 5.2f, -5.2f, 12f);
+                bust.localRotation = Quaternion.Euler(0f, -side * 28f, 0f); // a little toward the camera
+                bust.localScale = Vector3.one * 1.8f;
+                BustusBuilder.CopyLook(source, bust);
+                return bust;
+            }
+
+            SetRef(backdrop, "stage", stage);
+            SetRef(backdrop, "blue", Bust("Bustus_Blue", blueBust, -1f));
+            SetRef(backdrop, "orange", Bust("Bustus_Orange", orangeBust, 1f));
+
+            var camera = new GameObject("MenuCamera").AddComponent<Camera>();
+            camera.transform.SetParent(stage.transform, false);
+            camera.fieldOfView = 40f;
+            camera.farClipPlane = 400f;
+            camera.gameObject.AddComponent<AudioListener>();
+            UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(camera).renderPostProcessing = true;
         }
 
         /// <summary>

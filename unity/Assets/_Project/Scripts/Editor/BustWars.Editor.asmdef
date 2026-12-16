@@ -2,6 +2,7 @@
     "name": "BustWars.Editor",
     "rootNamespace": "BustWars.Editor",
     "references": [
+        "Unity.RenderPipelines.Core.Editor",
         "BustWars.Core",
         "BustWars.Game",
         "FishNet.Runtime",

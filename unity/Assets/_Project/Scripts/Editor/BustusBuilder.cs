@@ -11,6 +11,21 @@ namespace BustWars.Editor
     /// </summary>
     public static class BustusBuilder
     {
+        /// <summary>What is seen of a bust, without its colliders and scripts (main menu, icon).</summary>
+        public static void CopyLook(GameObject bust, Transform parent)
+        {
+            foreach (MeshRenderer source in bust.GetComponentsInChildren<MeshRenderer>())
+            {
+                var part = new GameObject(source.name);
+                part.transform.SetParent(parent, false);
+                part.transform.localPosition = bust.transform.InverseTransformPoint(source.transform.position);
+                part.transform.localRotation = Quaternion.Inverse(bust.transform.rotation) * source.transform.rotation;
+                part.transform.localScale = source.transform.lossyScale;
+                part.AddComponent<MeshFilter>().sharedMesh = source.GetComponent<MeshFilter>().sharedMesh;
+                part.AddComponent<MeshRenderer>().sharedMaterials = source.sharedMaterials;
+            }
+        }
+
         public static void AddModel(GameObject bust, Material marble, Material team, string teamName, float yawDeg)
         {
             Material shade = GreyboxKit.GetMaterial("Bustus_Shade", new Color(0.84f, 0.83f, 0.82f));

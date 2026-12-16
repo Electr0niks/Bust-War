@@ -187,6 +187,10 @@ namespace BustWars.Game.Network
 
             Text title = UiFactory.Text(_panel.transform, "Title", center, new Vector2(0f, 190f), new Vector2(480f, 40f), 30);
             title.text = Localizer.Get("menu.play");
+            Text game = UiFactory.Text(_panel.transform, "GameTitle", center, new Vector2(0f, 350f), new Vector2(1200f, 150f), 120);
+            game.text = Localizer.Get("game.title");
+            game.fontStyle = FontStyle.Bold;
+            game.color = new Color(1f, 0.85f, 0.3f);
 
             Button host = UiFactory.Button(_panel.transform, "Host", center, new Vector2(0f, 130f), new Vector2(300f, 48f),
                 Localizer.Get("net.host"));

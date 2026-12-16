@@ -40,7 +40,6 @@ namespace BustWars.Editor
 
             System.IO.Directory.CreateDirectory(Root + "/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
-            AddToBuildSettings(ScenePath);
             Debug.Log($"Movement test scene created: {ScenePath}. Press Play.");
         }
 

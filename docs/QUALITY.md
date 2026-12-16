@@ -49,7 +49,9 @@ Ce qui fait qu'un jeu paraît soigné, à prévoir dès le M1 et pas seulement e
 | Latence jouable | 100 ms sans gêne, 150 ms encore jouable |
 | Allocations mémoire par image en jeu | Aucune dans les scripts appelés à chaque image |
 
-Mesure : profileur Unity à la fin de chaque jalon, sur la scène la plus chargée.
+Mesure : profileur Unity à la fin de chaque jalon, sur la scène la plus chargée. `tools/perf.ps1` la joue tout seul
+dans le build de développement : hôte en 1920 × 1080, 5 autres joueurs sans affichage, 300 pièces, 50 caisses, les trois
+qualités, puis chaque effet coupé à son tour. Le résultat s'affiche à la fin (environ 2 min).
 
 ## 4. Qualité du code
 

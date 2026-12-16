@@ -52,12 +52,12 @@ namespace BustWars.Core.Bust
         public bool SuddenDeath { get; set; }
 
         /// <summary>Directions (from the bust outward) of planks wedged against the pedestal.</summary>
-        public void SetWedges(IEnumerable<FlatVector> directions)
+        public void SetWedges(IReadOnlyList<FlatVector> directions)
         {
             _wedges.Clear();
-            foreach (FlatVector d in directions)
+            for (int i = 0; i < directions.Count; i++) // every physics step: no enumerator
             {
-                FlatVector n = d.Normalized;
+                FlatVector n = directions[i].Normalized;
                 if (n.Magnitude > 0f) _wedges.Add(n);
             }
         }

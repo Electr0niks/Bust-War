@@ -29,12 +29,16 @@ namespace BustWars.Game.Settings
         };
         [SerializeField, Range(0.3f, 1f)] private float windowedScreenShare = 0.75f;
 
+        [Tooltip("Frames per second never go above this, or above the screen's own rate if it is higher: no need to heat the PC.")]
+        [SerializeField] private int maxFrameRate = 144;
+
         private RenderPipelineAsset _original;
         private UniversalRenderPipelineAsset _copy;
         private bool _ownsCopy;
 
         private void Awake()
         {
+            Application.targetFrameRate = Mathf.Max(maxFrameRate, Mathf.CeilToInt((float)Screen.currentResolution.refreshRateRatio.value));
             _original = QualitySettings.renderPipeline;
             if (_original is UniversalRenderPipelineAsset urp)
             {

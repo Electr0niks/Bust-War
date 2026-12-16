@@ -2,10 +2,10 @@ using BustWars.Core.Config;
 using BustWars.Core.Economy;
 using BustWars.Core.Inventory;
 using BustWars.Core.Match;
-using BustWars.Game.Combat;
 using BustWars.Game.Config;
 using BustWars.Game.Inventory;
 using BustWars.Game.Network;
+using BustWars.Game.Player;
 using UnityEngine;
 
 namespace BustWars.Game.Economy
@@ -81,8 +81,9 @@ namespace BustWars.Game.Economy
         private int TeamSize()
         {
             int n = 0;
-            foreach (PlayerVitals v in FindObjectsByType<PlayerVitals>())
-                if (v.Team == team) n++;
+            var players = PlayerMotor.All; // asked every frame: never search the scene here
+            for (int i = 0; i < players.Count; i++)
+                if (players[i].Team == team) n++;
             return Mathf.Max(1, n);
         }
 

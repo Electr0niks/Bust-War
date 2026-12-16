@@ -179,6 +179,24 @@ M6, étape 5 faite : **accessibilité** (`docs/QUALITY.md`, section 7).
   personne daltonienne ou photosensible, lecture sur un vrai écran 1080p ou 1440p, bombe et invulnérabilité à l'œil,
   écran du client.
 
+
+M6, étape 6 faite : **performance** (budgets de `docs/QUALITY.md`, section 3).
+- `tools/perf.ps1` et `Debug/PerfBench` mesurent la partie la plus chargée : 6 joueurs, 300 pièces, 50 caisses qui
+  tombent, orage, vue sur toute la carte en 1080p.
+- Sur ce PC (RTX 4070, Ryzen 5 5600), avant puis après : **171 puis 259 images/s** ; 1 % des images les plus lentes à 9,0 puis
+  6,1 ms ; processeur 5,5 puis 3,8 ms. À 2 joueurs : 406 images/s.
+- Corrigé : les générateurs d'or cherchaient les joueurs dans toute la scène à chaque image ; chaque bande et signe
+  d'équipe était dessiné à part (425 puis 67 changements de matériau par image) ; 4 scripts allouaient de la mémoire à
+  chaque image. Plus aucun de nos scripts n'alloue, sauf le panneau de mise au point (F1) ; le reste vient de FishNet.
+- Images par seconde plafonnées à 144, ou à la fréquence de l'écran si elle est plus haute (avant : aucune limite).
+- Chargement de la scène : 2,8 s (budget 10 s). Mémoire en Entraînement : environ 1,2 Go (PC visé : 8 Go).
+- **PC modeste : estimation, pas une mesure.** Carte GTX 1060 prise 5 fois plus lente (environ 6 ms, jusqu'à 9) et
+  processeur 2 fois plus lent (environ 8 ms) : les 60 images/s (16,7 ms) devraient tenir. À vérifier sur un vrai PC. La qualité
+  basse ne change presque rien ici, car c'est le processeur qui limite.
+- Build sans erreur ni avertissement (181 Mo) ; hôte et 5 clients, puis client à 100 ms, sans exception ; pièces
+  identiques à l'œil. **Non vérifié** : PC modeste, partie longue de 30 min, tests `Core` (la cale lit maintenant une liste ;
+  ils tournent sur GitHub au prochain envoi).
+
 - Défaut trouvé et corrigé : le buste tombé sur le côté restait appuyé contre une colonne sans se briser. Tombé et
   immobile 0,4 s, il se brise maintenant (vaut aussi contre un mur posé). Vérifié dans les 5 directions en Entraînement.
 - Défaut trouvé et corrigé : un maillage régénéré gardait l'ancien découpage des couleurs (`LowPolyModel` réécrit
@@ -418,7 +436,7 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 
 ## Prochaine tâche
 
-**M6, étape 6 : performance**. L'utilisateur doit écouter les nouveaux sons et les voix de Bustus, et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
+**M6, étape 7 : build de sortie, textes de la page Steam, revue du M6**. L'utilisateur doit écouter les nouveaux sons et les voix de Bustus, et dire ceux qui ne vont pas. La liste « fin du M5 » de `docs/PLAYTESTS.md` reste à jouer à la main (de préférence à deux, sur deux PC).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou

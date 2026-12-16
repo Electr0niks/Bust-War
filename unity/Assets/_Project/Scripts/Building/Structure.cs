@@ -17,7 +17,7 @@ namespace BustWars.Game.Building
     /// and a wood or stone knock, seen and heard by everyone. Every hit takes resistance away (section 9):
     /// cracks spread as it weakens, and at zero it bursts into short-lived pieces with a crash.
     /// </summary>
-    [NoAutoStaticsCleanup] // Active is cleared by ResetStatics below.
+    [NoAutoStaticsCleanup] // Active and the tinted materials are cleared by ResetStatics below.
     public sealed class Structure : MonoBehaviour
     {
         private const float TrimM = 0.06f;
@@ -28,6 +28,7 @@ namespace BustWars.Game.Building
         private const float DespawnDelaySec = 0.3f; // the break announcement reaches everyone first
 
         private static readonly List<Structure> ActiveList = new List<Structure>(320);
+        private static readonly Dictionary<Color, Material> TintedMaterials = new Dictionary<Color, Material>();
 
         [SerializeField] private StructureKind kind;
         [SerializeField] private Material material;
@@ -49,7 +50,6 @@ namespace BustWars.Game.Building
         private Renderer _doorPanelVisual;
         private readonly List<Renderer> _parts = new List<Renderer>();
         private readonly List<GameObject> _cracks = new List<GameObject>();
-        private MaterialPropertyBlock _block;
         private MaterialPropertyBlock _partBlock;
         private BalanceConfig _cfg;
         private StructureHealth _health; // the rules: offline or host
@@ -61,7 +61,11 @@ namespace BustWars.Game.Building
         public static IReadOnlyList<Structure> Active => ActiveList;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => ActiveList.Clear();
+        private static void ResetStatics()
+        {
+            ActiveList.Clear();
+            TintedMaterials.Clear();
+        }
 
         public StructureKind Kind => kind;
         /// <summary>Everything seen of the piece (hidden when it breaks): effects add their parts here.</summary>
@@ -87,7 +91,6 @@ namespace BustWars.Game.Building
         {
             _net = GetComponent<NetworkStructure>();
             _netObject = GetComponent<FishNet.Object.NetworkObject>();
-            _block = new MaterialPropertyBlock();
             _partBlock = new MaterialPropertyBlock();
             _cfg = BalanceLoader.Current;
             if (_cfg != null) Build(_cfg);
@@ -164,7 +167,9 @@ namespace BustWars.Game.Building
                 sign.transform.localRotation = widest.Rotation * Quaternion.FromToRotation(Vector3.forward, axis);
                 sign.transform.localScale = new Vector3(radius, radius, 0.1f);
                 _signs.Add(sign.AddComponent<MeshFilter>());
-                sign.AddComponent<MeshRenderer>().sharedMaterial = trimMaterial;
+                var face = sign.AddComponent<MeshRenderer>();
+                face.sharedMaterial = trimMaterial;
+                face.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
         }
 
@@ -337,7 +342,7 @@ namespace BustWars.Game.Building
             Color c = material.color;
             float k = Mathf.Lerp(0.65f, 1f, f);
             _partBlock.SetColor("_BaseColor", new Color(c.r * k, c.g * k, c.b * k, c.a)); // glass keeps its transparency
-            foreach (Renderer r in _parts) r.SetPropertyBlock(_partBlock);
+            foreach (Renderer r in _parts) r.SetPropertyBlock(f < 1f ? _partBlock : null); // intact pieces are drawn together
         }
 
         /// <summary>Rules side: the builder's team owns the piece.</summary>
@@ -353,17 +358,28 @@ namespace BustWars.Game.Building
         {
             if (_trim == null) return;
             Color team = Team == Team.Blue ? blueColor : orangeColor;
-            _block.SetColor("_BaseColor", team);
-            _trim.SetPropertyBlock(_block);
-            if (_doorPanelVisual != null) _block.SetColor("_BaseColor", Color.white); // on a panel already in the team's color
+            Material trim = Tinted(trimMaterial, team);
+            _trim.sharedMaterial = trim;
+            Material onFace = _doorPanelVisual != null ? Tinted(trimMaterial, Color.white) : trim; // a panel already has the team's color
             foreach (MeshFilter sign in _signs)
             {
                 sign.sharedMesh = Team == Team.Blue ? blueSign : orangeSign;
-                sign.GetComponent<Renderer>().SetPropertyBlock(_block);
+                sign.GetComponent<Renderer>().sharedMaterial = onFace;
             }
             if (_doorPanelVisual == null) return;
-            _block.SetColor("_BaseColor", team * 0.75f);
-            _doorPanelVisual.SetPropertyBlock(_block);
+            _doorPanelVisual.sharedMaterial = Tinted(trimMaterial, new Color(team.r * 0.75f, team.g * 0.75f, team.b * 0.75f));
+        }
+
+        // One material per color, shared by every piece: the renderer draws them together. A property block on each
+        // strip cost a draw of its own (300 pieces: 415 material changes per frame, docs/QUALITY.md section 3).
+        private static Material Tinted(Material source, Color color)
+        {
+            if (source == null) return null;
+            if (TintedMaterials.TryGetValue(color, out Material mat) && mat != null) return mat;
+            mat = new Material(source) { name = source.name + " (team)", hideFlags = HideFlags.DontSave };
+            mat.SetColor("_BaseColor", color);
+            TintedMaterials[color] = mat;
+            return mat;
         }
 
         /// <summary>Rules side: everyone sees and hears the piece land.</summary>

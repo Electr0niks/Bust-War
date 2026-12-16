@@ -73,8 +73,10 @@ namespace BustWars.Game.Match
         private void LateUpdate()
         {
             float now = Time.time;
-            foreach (BustController bust in BustController.All)
+            var busts = BustController.All;
+            for (int i = 0; i < busts.Count; i++) // a foreach on the interface would allocate every frame
             {
+                BustController bust = busts[i];
                 if (!_history.TryGetValue(bust, out List<Pose> poses)) _history[bust] = poses = new List<Pose>(256);
                 poses.Add(new Pose { Time = now, Position = bust.transform.position, Rotation = bust.transform.rotation });
                 // Keep a little more than one replay's worth, except what the replay still needs.

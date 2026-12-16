@@ -21,6 +21,7 @@ namespace BustWars.Game.UI
         private Economy.PlayerShopper _shopper;
         private float _shown;
         private int _target;
+        private int _shownAmount = -1;
         private float _pulse;
 
         private void Start()
@@ -67,7 +68,12 @@ namespace BustWars.Game.UI
         private void Update()
         {
             _shown = Mathf.MoveTowards(_shown, _target, countUpPerSec * Time.unscaledDeltaTime);
-            _amount.text = Mathf.RoundToInt(_shown).ToString();
+            int amount = Mathf.RoundToInt(_shown);
+            if (amount != _shownAmount)
+            {
+                _shownAmount = amount;
+                _amount.text = amount.ToString();
+            }
             _pulse = Mathf.Max(0f, _pulse - Time.unscaledDeltaTime * 3f);
             float s = 1f + 0.4f * _pulse;
             _coin.rectTransform.localScale = new Vector3(s, s, 1f);

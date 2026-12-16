@@ -250,6 +250,7 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(motor, "input", input);
             GreyboxKit.SetRef(look, "input", input);
             GreyboxKit.SetRef(look, "pitchPivot", pivot.transform);
+            GreyboxKit.SetRef(look, "graphics", graphics);
             GreyboxKit.SetRef(feel, "motor", motor);
             GreyboxKit.SetRef(feel, "view", cam);
             GreyboxKit.SetRef(respawn, "motor", motor);

@@ -16,6 +16,8 @@ namespace BustWars.Game.Player
 
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private Transform pitchPivot;
+        [Tooltip("Everything drawn of the player, moved by the network smoothing.")]
+        [SerializeField] private Transform graphics;
 
         private float _yaw;
         private float _pitch;
@@ -39,6 +41,13 @@ namespace BustWars.Game.Player
             _pitch = Mathf.Clamp(_pitch + (settings.invertY ? d.y : -d.y), -89f, 89f);
             transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
             pitchPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+        }
+
+        // The network smoothing keeps the old facing of the graphics when the body is turned during a tick (respawn,
+        // swap ball): the view would stay turned from the body and the keys would push the wrong way.
+        private void LateUpdate()
+        {
+            if (graphics != null) graphics.localRotation = Quaternion.identity;
         }
 
         /// <summary>Points the view along a yaw, level with the horizon (respawn).</summary>

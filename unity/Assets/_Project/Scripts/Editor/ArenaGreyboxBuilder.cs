@@ -116,7 +116,7 @@ namespace BustWars.Editor
             camera.fieldOfView = 40f;
             camera.farClipPlane = 400f;
             camera.gameObject.AddComponent<AudioListener>();
-            UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(camera).renderPostProcessing = true;
+            RenderingSetup.SetUpCamera(camera);
         }
 
         /// <summary>

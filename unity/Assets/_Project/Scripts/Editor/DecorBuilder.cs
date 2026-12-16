@@ -22,11 +22,13 @@ namespace BustWars.Editor
         private sealed class TeamLook
         {
             public Team Team;
-            public Material Color, Stone, Shade, Roof;
+            public Material Color, Cloth, Stone, Shade, Roof;
             public Material[] Paving;
         }
 
-        private static Material _grass, _dirt, _rock, _rockDark, _wood, _woodLight, _leaf, _leafLight, _gold, _water, _clay, _white, _dark, _cloud, _violet, _old, _oldShade;
+        private static Material _grass, _dirt, _rock, _rockDark, _wood, _woodLight, _leaf, _leafLight, _gold, _water, _clay, _white, _dark, _cloud, _violet, _old, _oldShade, _blade, _bladeLight;
+        private static Material _clothWhite;
+        private static Material[] _petals;
 
         public static void Dress(Transform arena, Material blue, Material orange)
         {
@@ -35,6 +37,7 @@ namespace BustWars.Editor
             {
                 Team = Team.Blue,
                 Color = blue,
+                Cloth = Windy("Decor_ClothBlue", blue.color, 0.16f),
                 Stone = Mat("Decor_Marble", 0xdedad3),
                 Shade = GetMaterial("Bustus_Shade", new Color(0.84f, 0.83f, 0.82f)),
                 Roof = Mat("Decor_RoofBlue", 0x1d4ed8),
@@ -44,6 +47,7 @@ namespace BustWars.Editor
             {
                 Team = Team.Orange,
                 Color = orange,
+                Cloth = Windy("Decor_ClothOrange", orange.color, 0.16f),
                 Stone = Mat("Decor_Sandstone", 0xefd5ab),
                 Shade = Mat("Decor_SandstoneShade", 0xdcbd8e),
                 Roof = Mat("Decor_RoofOrange", 0xb8461f),
@@ -63,24 +67,40 @@ namespace BustWars.Editor
             return mat;
         }
 
+        /// <summary>Moves in the wind, by up to sway meters where the mesh is free; seen from both sides.</summary>
+        private static Material Windy(string name, Color color, float sway)
+        {
+            Material mat = GetMaterial(name, color);
+            mat.color = color;
+            mat.SetFloat("_Sway", sway);
+            mat.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
         private static Color Hex(int rgb) => new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
 
         private static void LoadMaterials()
         {
-            _grass = Mat("Decor_Grass", 0x86cf6b);
+            _grass = Mat("Decor_Grass", 0x6aa544);
+            _blade = Windy("Decor_BladeA", Hex(0x74b347), 0.05f);
+            _bladeLight = Windy("Decor_BladeB", Hex(0x93c657), 0.05f);
+            _petals = new[] { Windy("Decor_PetalWhite", Hex(0xfff8ea), 0.05f), Windy("Decor_PetalYellow", Hex(0xf7d34a), 0.05f), Windy("Decor_PetalPink", Hex(0xe886b4), 0.05f) };
             _dirt = Mat("Decor_Dirt", 0x7a4a2b);
             _rock = Mat("Decor_Rock", 0x8d7f6d);
             _rockDark = Mat("Decor_RockDark", 0x75695b);
             _wood = Mat("Decor_Wood", 0xb8794a);
             _woodLight = Mat("Decor_WoodLight", 0xa86c40);
-            _leaf = Mat("Decor_Cypress", 0x2f6b3a);
-            _leafLight = Mat("Decor_Bush", 0x5fa94f);
+            _leaf = Windy("Decor_Cypress", Hex(0x35703c), 0.14f);
+            _leafLight = Windy("Decor_Bush", Hex(0x5b9a45), 0.05f);
             _gold = GetMaterial("Greybox_Gold", new Color(0.98f, 0.8f, 0.08f));
             _water = Mat("Decor_Water", 0x5ec4ee);
             _clay = Mat("Decor_Clay", 0xc2703d);
             _white = GetMaterial("Eye_White", Color.white);
+            _clothWhite = Windy("Decor_ClothWhite", Color.white, 0.16f);
             _dark = GetMaterial("Bustus_Mouth", new Color(0.2f, 0.16f, 0.18f));
             _cloud = Mat("Decor_Cloud", 0xf8fafc);
+            _cloud.SetColor("_EmissionColor", new Color(0.07f, 0.08f, 0.1f)); // light goes through a cloud
             _violet = Mat("Decor_Violet", 0x8b5cf6);
             _old = Mat("Decor_OldStone", 0xcfc8b8);
             _oldShade = Mat("Decor_OldStoneShade", 0xb9b1a0);
@@ -149,7 +169,23 @@ namespace BustWars.Editor
             m.Box(_grass, mid + Vector3.down * 0.4f, new Vector3(24f, 0.8f, 30f), default, 0f)
                 .Box(_dirt, mid + Vector3.down * 1.4f, new Vector3(23.8f, 1.2f, 29.8f), default, 0f);
             Rock(m, mid + Vector3.down * 2f, 11.8f, 14.8f, 24f, 4, rng);
+            // Uneven edge: boulders and clods under the lawn, never above the ground or under the bridge.
+            var edge = new System.Random(5);
+            float E(float from, float to) => Mathf.Lerp(from, to, (float)edge.NextDouble());
+            for (float d = 0f; d < 108f; d += E(1.1f, 2.1f))
+            {
+                // Walk around the 24 x 30 rectangle.
+                Vector3 at = d < 24f ? new Vector3(38f + d, 0f, 15f) : d < 54f ? new Vector3(62f, 0f, 39f - d)
+                    : d < 78f ? new Vector3(116f - d, 0f, -15f) : new Vector3(38f, 0f, d - 93f);
+                if (d >= 78f && Mathf.Abs(at.z) < 2.8f) continue;
+                if (Mathf.Abs(at.z) == 15f && (Mathf.Abs(at.x - 44f) < 2.2f || Mathf.Abs(at.x - 56f) < 2.2f)) continue; // the big banners
+                float r = E(0.5f, 1.25f);
+                at.y = -0.75f - r * 0.75f;
+                Material stuff = edge.Next(3) == 0 ? _dirt : edge.Next(2) == 0 ? _rock : _rockDark;
+                m.Ball(stuff, new Vector3(side * at.x, at.y, at.z), new Vector3(r * E(0.8f, 1.1f), r * 0.85f, r * E(0.8f, 1.1f)), 6, 4);
+            }
 
+            var slabs = new System.Collections.Generic.HashSet<Vector2Int>();
             // Paved forum, more ruined toward the edges (grass between the slabs).
             for (int x = 40; x <= 60; x += 2)
                 for (int z = -12; z <= 12; z += 2)
@@ -158,8 +194,24 @@ namespace BustWars.Editor
                     float yaw = (float)(rng.NextDouble() - 0.5) * 3f;
                     Material pave = look.Paving[rng.Next(look.Paving.Length)];
                     if (missing) continue;
-                    m.Box(pave, new Vector3(side * x, 0f, z), new Vector3(1.88f, TileTop * 2f, 1.88f), new Vector3(0f, side * yaw, 0f), 0f);
+                    slabs.Add(new Vector2Int(x, z));
+                    m.Box(pave, new Vector3(side * x, 0f, z), new Vector3(1.88f, TileTop * 2f, 1.88f), new Vector3(0f, side * yaw, 0f), 0.02f);
                 }
+            // Wild grass wherever there is no stone, joints included; kept low, nothing can hide in it.
+            bool Free(float x, float z)
+            {
+                if (slabs.Contains(new Vector2Int(Mathf.RoundToInt(x * 0.5f) * 2, Mathf.RoundToInt(z * 0.5f) * 2))
+                    && Mathf.Abs(x - Mathf.Round(x * 0.5f) * 2f) < 0.96f && Mathf.Abs(z - Mathf.Round(z * 0.5f) * 2f) < 0.96f) return false;
+                bool Near(float cx, float cz, float radius) => (x - cx) * (x - cx) + (z - cz) * (z - cz) < radius * radius;
+                return !(Near(58f, 0f, 3.75f) || Near(50f, -9f, 3.95f) || Near(44f, 0f, 1.4f) || Near(50f, 9f, 1.5f) || Near(40f, 12f, 2.7f) || x < 39.8f && Mathf.Abs(z) < 2.2f);
+            }
+            var plants = new LowPolyModel();
+            for (int i = 0; i < 4200; i++)
+            {
+                float x = 38.15f + (float)rng.NextDouble() * 23.7f, z = -14.85f + (float)rng.NextDouble() * 29.7f;
+                if (Free(x, z)) Tuft(plants, new Vector3(side * x, 0f, z), side, rng);
+            }
+            plants.Build(decor, "Plants", $"Decor_{tag}_Plants").shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             // Team mosaic around the pedestal, and the band that tells whose bust it is.
             var bust = new Vector3(side * 58f, 0f, 0f);
@@ -367,6 +419,16 @@ namespace BustWars.Editor
                 .Box(_gold, new Vector3(0f, 0.8f, 0f), new Vector3(1.06f, 0.12f, 1.06f), default, 0.02f);
             m.Place = Matrix4x4.identity;
             m.Build(decor, "Ruins", "Decor_Center");
+
+            var plants = new LowPolyModel();
+            for (int i = 0; i < 1100; i++)
+            {
+                float a = (float)rng.NextDouble() * Mathf.PI, d = Mathf.Sqrt(Mathf.Lerp(8.35f * 8.35f, 11.8f * 11.8f, (float)rng.NextDouble()));
+                int seed = rng.Next();
+                for (int s = -1; s <= 1; s += 2) // the same on both sides
+                    Tuft(plants, top + new Vector3(s * Mathf.Sin(a) * d, 0f, Mathf.Cos(a) * d), s, new System.Random(seed));
+            }
+            plants.Build(decor, "Plants", "Decor_CenterPlants").shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         // ---- Around the map ----
@@ -454,16 +516,58 @@ namespace BustWars.Editor
         {
             float w = Mathf.Min(0.9f, height * 0.17f);
             float yaw = (float)rng.NextDouble() * 90f;
+            (m.WindRoot, m.WindHeight, m.WindPhase) = (foot.y, height + 0.6f, yaw / 90f);
             m.Frustum(_dirt, foot + Vector3.up * 0.4f, 0.2f, 0.15f, 0.9f, 5)
-                .Frustum(_leaf, foot + Vector3.up * (0.6f + height * 0.16f), w * 0.6f, w, height * 0.32f, 7, new Vector3(0f, yaw, 0f))
-                .Frustum(_leaf, foot + Vector3.up * (0.6f + height * 0.65f), w, 0f, height * 0.66f, 7, new Vector3(0f, yaw, 0f));
+                .Ball(_leaf, foot + Vector3.up * (0.6f + height * 0.28f), new Vector3(w, height * 0.3f, w), 7, 4)
+                .Ball(_leaf, foot + Vector3.up * (0.6f + height * 0.52f), new Vector3(w * 0.82f, height * 0.3f, w * 0.82f), 7, 4)
+                .Ball(_leaf, foot + Vector3.up * (0.6f + height * 0.74f), new Vector3(w * 0.52f, height * 0.28f, w * 0.52f), 7, 4);
+            // Tufts of leaves break the smooth outline.
+            for (int i = 0; i < 46; i++)
+            {
+                float t = (float)rng.NextDouble(), a = (float)rng.NextDouble() * 360f;
+                float radius = w * Mathf.Sqrt(Mathf.Max(0.02f, 1f - t * t)) * 0.92f;
+                Vector3 at = foot + Quaternion.Euler(0f, a, 0f) * Vector3.forward * radius + Vector3.up * (0.55f + height * (0.1f + t * 0.8f));
+                m.Frustum(_leaf, at, 0.13f, 0f, 0.5f, 4, new Vector3(24f, a, 0f));
+            }
+            m.WindHeight = 0f;
         }
 
         private static void Bush(LowPolyModel m, Vector3 foot, float r, System.Random rng)
         {
             float lean = (float)rng.NextDouble() * 0.4f;
+            (m.WindRoot, m.WindHeight, m.WindPhase) = (foot.y, r * 1.2f, lean);
             m.Ball(_leafLight, foot + Vector3.up * r * 0.4f, new Vector3(r, r * 0.8f, r), 7, 4)
-                .Ball(_leafLight, foot + new Vector3(r * 0.7f, r * 0.25f, r * lean), Vector3.one * r * 0.6f, 6, 4);
+                .Ball(_leafLight, foot + new Vector3(r * 0.7f, r * 0.25f, r * lean), Vector3.one * r * 0.6f, 8, 4);
+            m.WindHeight = 0f;
+        }
+
+        // A few blades of grass, sometimes a flower or a pebble.
+        private static void Tuft(LowPolyModel m, Vector3 foot, int side, System.Random rng)
+        {
+            float R(float from, float to) => Mathf.Lerp(from, to, (float)rng.NextDouble());
+            float kind = R(0f, 1f);
+            if (kind < 0.025f)
+            {
+                float r = R(0.05f, 0.13f);
+                m.Ball(_rock, foot + Vector3.up * r * 0.2f, new Vector3(r, r * 0.6f, r * 0.8f), 6, 3);
+                return;
+            }
+            float tall = R(0.12f, 0.28f);
+            (m.WindRoot, m.WindHeight, m.WindPhase) = (foot.y, 0.26f, R(0f, 1f));
+            int blades = 4 + rng.Next(3);
+            for (int b = 0; b < blades; b++)
+            {
+                var off = new Vector3(side * R(-0.09f, 0.09f), -0.01f, R(-0.09f, 0.09f));
+                m.Blade(rng.Next(3) == 0 ? _bladeLight : _blade, foot + off, side * R(0f, 360f), R(0.03f, 0.055f), tall * R(0.6f, 1.1f), R(0.02f, 0.1f));
+            }
+            if (kind > 0.955f)
+            {
+                Material petal = _petals[rng.Next(_petals.Length)];
+                Vector3 at = foot + Vector3.up * (tall + 0.06f);
+                m.Blade(_blade, foot, side * R(0f, 360f), 0.02f, tall + 0.06f, 0f)
+                    .Frustum(petal, at, 0.015f, 0.055f, 0.035f, 6);
+            }
+            m.WindHeight = 0f;
         }
 
         private static void Amphora(LowPolyModel m, Vector3 foot, float s) =>
@@ -477,11 +581,17 @@ namespace BustWars.Editor
         {
             Matrix4x4 before = m.Place;
             m.Place = before * Matrix4x4.TRS(center, Quaternion.Euler(0f, yawDeg, 0f), Vector3.one);
-            Material cloth = look.Color;
-            m.Box(cloth, Vector3.zero, new Vector3(w, h, 0.07f), default, 0f)
-                .Box(cloth, new Vector3(0f, -h * 0.5f, 0f), new Vector3(w * 0.7f, w * 0.7f, 0.06f), new Vector3(0f, 0f, 45f), 0f)
-                .Frustum(_gold, new Vector3(0f, h * 0.5f, 0f), 0.06f, 0.06f, w + 0.3f, 6, new Vector3(0f, 0f, 90f));
-            TeamSigns.Add(m, _white, look.Team, new Vector3(0f, h * 0.12f, 0.04f), w * 0.26f, w * 0.06f);
+            Material cloth = look.Cloth;
+            // Held by the pole: the lower, the freer. World heights, as the mesh is built in place.
+            (m.WindRoot, m.WindHeight, m.WindPhase) = (center.y + h * 0.5f, -h, center.x * 0.37f);
+            // In strips, so the cloth can bend.
+            const int strips = 8;
+            for (int i = 0; i < strips; i++)
+                m.Box(cloth, new Vector3(0f, h * (0.5f - (i + 0.5f) / strips), 0f), new Vector3(w, h / strips, 0.04f), default, 0f);
+            m.Frustum(_gold, new Vector3(0f, h * 0.5f, 0f), 0.06f, 0.06f, w + 0.3f, 6, new Vector3(0f, 0f, 90f))
+                .Box(cloth, new Vector3(0f, -h * 0.5f, 0f), new Vector3(w * 0.7f, w * 0.7f, 0.035f), new Vector3(0f, 0f, 45f), 0f);
+            TeamSigns.Add(m, _clothWhite, look.Team, new Vector3(0f, h * 0.12f, 0.04f), w * 0.26f, w * 0.06f);
+            m.WindHeight = 0f;
             m.Place = before;
         }
 

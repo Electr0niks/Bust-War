@@ -14,12 +14,12 @@ namespace BustWars.Game.Match
         [SerializeField] private Light sun;
         [SerializeField] private float blendSec = 6f;
         [SerializeField] private Color tensionSun = new Color(1f, 0.62f, 0.35f);
-        [SerializeField] private float tensionIntensity = 0.85f;
+        [SerializeField] private float tensionIntensity = 1.5f;
         [SerializeField] private Color stormSun = new Color(0.55f, 0.6f, 0.75f);
-        [SerializeField] private float stormIntensity = 0.45f;
+        [SerializeField] private float stormIntensity = 1.15f;
         [SerializeField] private Vector2 lightningEverySec = new Vector2(4f, 9f);
         [Header("Sky (M6): zenith, horizon, void below; the fog takes the horizon color")]
-        [SerializeField] private Color[] clearSky = { new Color(0.33f, 0.58f, 0.92f), new Color(0.78f, 0.89f, 0.98f), new Color(0.5f, 0.68f, 0.9f) };
+        [SerializeField] private Color[] clearSky = { new Color(0.12f, 0.36f, 0.8f), new Color(0.6f, 0.8f, 0.95f), new Color(0.3f, 0.52f, 0.82f) };
         [SerializeField] private Color[] tensionSky = { new Color(0.22f, 0.25f, 0.55f), new Color(0.95f, 0.58f, 0.45f), new Color(0.98f, 0.76f, 0.5f) };
         [SerializeField] private Color[] stormSky = { new Color(0.1f, 0.11f, 0.17f), new Color(0.3f, 0.32f, 0.4f), new Color(0.17f, 0.19f, 0.27f) };
         [SerializeField] private float stormFogEndM = 170f;

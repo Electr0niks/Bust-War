@@ -39,11 +39,13 @@ namespace BustWars.Editor
             Material template = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null
                 ? UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline.defaultMaterial
                 : null;
-            // M6: opaque materials use the cel-shading shader; the Lit template stays for see-through ones.
-            bool toon = name != "Greybox_Template" && ToonRenderingSetup.ToonShader != null;
-            mat = toon ? new Material(ToonRenderingSetup.ToonShader)
+            // M6: opaque materials use the game's own shader; the Lit template stays for see-through ones.
+            bool own = name != "Greybox_Template" && RenderingSetup.GameShader != null;
+            mat = own ? new Material(RenderingSetup.GameShader)
                 : template != null ? new Material(template) : new Material(Shader.Find("Standard"));
             mat.color = color;
+            mat.name = name;
+            if (own) RenderingSetup.SetSurface(mat);
             System.IO.Directory.CreateDirectory(MaterialDir);
             AssetDatabase.CreateAsset(mat, path);
             return mat;
@@ -74,14 +76,15 @@ namespace BustWars.Editor
         {
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.intensity = 1.2f;
+            sun.color = new Color(1f, 0.94f, 0.82f);
+            sun.intensity = 1.9f;
             sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            sun.transform.rotation = Quaternion.Euler(46f, -38f, 0f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.62f, 0.72f, 0.88f);
-            RenderSettings.ambientEquatorColor = new Color(0.5f, 0.5f, 0.5f);
+            RenderSettings.ambientEquatorColor = new Color(0.46f, 0.5f, 0.58f);
             RenderSettings.ambientGroundColor = new Color(0.3f, 0.28f, 0.25f);
-            ToonRenderingSetup.SetUpScene();
+            RenderingSetup.SetUpScene();
         }
 
         /// <summary>One-shot particle burst (call Play on it), using the render pipeline's particle material.</summary>

@@ -264,7 +264,7 @@ Règles :
 
 ## 11. Direction artistique
 
-- Thème : **le petit empire de Bustus**. Îles flottantes dans le ciel, low poly en **cel-shading avec contours**, formes simples, couleurs franches, peu de textures. Maquettes : `docs/art/` (fichiers `empire_*.png`).
+- Thème : **le petit empire de Bustus**. Îles flottantes dans le ciel, low poly **à lumière douce** (v1.22), formes simples, couleurs franches, peu de textures. Maquettes : `docs/art/` (fichiers `empire_*.png`).
 - Chaque base est le petit empire vaniteux de son Bustus : forum pavé en ruine (herbe entre les dalles), colonnade autour du buste à moitié écroulée, mosaïque d'équipe sous le socle, bannières, cyprès. Ses statues sont partout :
   - générateur d'or : fontaine où un petit Bustus crache les pièces ;
   - réapparition : petit temple rond à coupole ;
@@ -289,7 +289,8 @@ Règles :
 - Assets : packs gratuits (Kenney, Quaternius, KayKit, licence à vérifier) et modèles simples faits dans Blender. Éviter les assets générés par IA (déclaration obligatoire sur Steam).
 - **Rendu** (critères ajoutés en v1.20, dans l'esprit de Moon Sweepers) :
   - **Style** : low poly stylisé, propre et moderne, avec des **arêtes nettes et chanfreinées** (bevel) et des surfaces
-    simples, sans surcharge de micro-détails. Le cel-shading et les contours restent ; le chanfrein accroche la lumière
+    simples, sans surcharge de micro-détails. Lumière progressive, reflets et léger grain selon la matière, contours à peine visibles
+    (v1.22, remplace le cel-shading) ; le chanfrein accroche la lumière
     sur les arêtes.
   - **Éclairage** : lumière directionnelle franche pour des ombres nettes ; lumière ambiante bleutée et froide dans
     les ombres ; brouillard de profondeur sous les îles (le vide s'efface dans le bleu).
@@ -492,6 +493,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.22 (16/12/2026)** : rendu rapproché de Moon Sweepers à la demande de l'utilisateur (section 11) : lumière douce et matières au lieu du cel-shading à contours noirs ; herbe, fleurs et vent. À confirmer par l'utilisateur sur captures.
 - **v1.21 (15/12/2026)** : règles des défenses validées au M4 (section 9) : sens de poussée des défenses à effet, valeurs du sol glissant, du trampoline et du ventilateur, cloche et filet accrochés au buste de son équipe à moins de 8 m, filet détruit par une bombe sans effet dans la même explosion.
 - **v1.20 (15/12/2026)** : critères de rendu (section 11) : low poly chanfreiné propre, lumière directionnelle franche et ambiance froide dans les ombres, brouillard sous les îles, bloom léger sur les émissifs, AO subtile ; la lisibilité passe avant la géométrie.
 - **v1.19 (14/12/2026)** : déplacements « Vivant » choisis dans le terrain d'essai : accélérations souples, légère inertie, caméra et arme vivantes, sons de pas, caméra qui glisse sur les marches (section 4, `balance.json`).

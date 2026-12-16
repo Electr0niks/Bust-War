@@ -1,11 +1,11 @@
-// M6: dark outlines drawn on screen from the depth and normal textures (GDD section 11, cel-shading with
-// outlines). Works on every opaque object, runtime meshes included. Drawn on the nearer side of each edge,
+// Discreet outlines: each object darkens along its own silhouette, so players and pieces stand out without a comic
+// book line. Drawn on screen from the depth texture. Works on every opaque object, runtime meshes included. Drawn on the nearer side of each edge,
 // thinner and lighter far away so distant islands stay clean. Used by a Full Screen Pass renderer feature.
 Shader "BustWars/Outline"
 {
     Properties
     {
-        _OutlineColor("Color (alpha: strength)", Color) = (0.1, 0.08, 0.12, 0.85)
+        _OutlineColor("Tint (alpha: strength)", Color) = (0.35, 0.3, 0.4, 0.6)
         _Thickness("Thickness (pixels)", Range(0.5, 3)) = 1
         _DepthThreshold("Depth threshold (relative)", Range(0.01, 1)) = 0.12
         _NormalThreshold("Normal threshold", Range(0.05, 1)) = 0.45
@@ -73,7 +73,7 @@ Shader "BustWars/Outline"
 
                 float edge = max(step(_DepthThreshold, depthEdge), step(_NormalThreshold, normalEdge));
                 edge *= 1.0 - saturate((d - _FadeStart) / max(1.0, _FadeEnd - _FadeStart));
-                return half4(lerp(color.rgb, _OutlineColor.rgb, edge * _OutlineColor.a), color.a);
+                return half4(color.rgb * lerp(1, _OutlineColor.rgb, edge * _OutlineColor.a), color.a);
             }
             ENDHLSL
         }

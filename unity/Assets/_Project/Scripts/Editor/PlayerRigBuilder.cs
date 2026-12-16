@@ -242,7 +242,7 @@ namespace BustWars.Editor
             camGo.transform.SetParent(pivot.transform, false);
             var cam = camGo.AddComponent<Camera>();
             cam.nearClipPlane = 0.05f;
-            UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true; // M6: bloom
+            RenderingSetup.SetUpCamera(cam);
             camGo.AddComponent<AudioListener>();
             camGo.AddComponent<CameraShake>();
 

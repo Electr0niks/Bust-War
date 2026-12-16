@@ -5,8 +5,8 @@ using UnityEngine;
 namespace BustWars.Editor
 {
     /// <summary>
-    /// M6: builds flat-shaded low poly meshes from simple shapes (GDD section 11: sharp, beveled edges, no
-    /// textures). One model = one mesh asset with a submesh per material, so a whole body part is one renderer.
+    /// M6: builds low poly meshes from simple shapes (GDD section 11: clean, beveled shapes, no textures). Normals are
+    /// blended across soft angles only: a cut edge looks rounded and catches the light, big faces stay flat. One model = one mesh asset with a submesh per material, so a whole body part is one renderer.
     /// </summary>
     public sealed class LowPolyModel
     {
@@ -14,6 +14,14 @@ namespace BustWars.Editor
 
         private readonly List<Material> _materials = new List<Material>();
         private readonly List<List<Vector3>> _soups = new List<List<Vector3>>(); // triangles, three points each
+
+        private readonly List<List<Vector2>> _winds = new List<List<Vector2>>(); // uv of each point: phase, freedom to move
+        private readonly HashSet<Material> _upright = new HashSet<Material>();
+
+        private const float SmoothAngleDeg = 47f; // just above the 45 degrees of a cut edge
+
+        /// <summary>Height where the wind has no hold, and the distance to the point that moves most (negative: hangs). 0: still.</summary>
+        public float WindRoot, WindHeight, WindPhase;
 
         /// <summary>Where the next shapes go (a group of shapes drawn around its own origin).</summary>
         public Matrix4x4 Place = Matrix4x4.identity;
@@ -30,6 +38,21 @@ namespace BustWars.Editor
             }
             return this;
         }
+
+        /// <summary>Blade of grass: lit like the ground it grows on, seen from both sides (the material must not cull).</summary>
+        public LowPolyModel Blade(Material mat, Vector3 foot, float yawDeg, float width, float height, float lean)
+        {
+            _upright.Add(mat);
+            Quaternion turn = Quaternion.Euler(0f, yawDeg, 0f);
+            Vector3 side = turn * Vector3.right * (width * 0.5f), front = turn * Vector3.forward * lean;
+            Vector3 middle = foot + front * 0.35f + Vector3.up * (height * 0.55f);
+            Vector3 behind = foot - turn * Vector3.forward;
+            Quad(mat, Matrix4x4.identity, behind, foot - side, foot + side, middle + side * 0.7f, middle - side * 0.7f);
+            Tri(mat, Matrix4x4.identity, behind, middle - side * 0.7f, middle + side * 0.7f, foot + front + Vector3.up * height);
+            return this;
+        }
+
+        private static int Round(int sides) => sides >= 7 && sides < 16 ? sides * 2 : sides; // fewer sides: a shape of its own
 
         private static Vector3 Average(Vector3[] points)
         {
@@ -98,6 +121,7 @@ namespace BustWars.Editor
         public LowPolyModel Frustum(Material mat, Vector3 center, float bottomRadius, float topRadius, float height, int sides,
             Vector3 euler = default, Vector3? scale = null)
         {
+            sides = Round(sides);
             Matrix4x4 m = Matrix4x4.TRS(center, Quaternion.Euler(euler), scale ?? Vector3.one);
             float y = height * 0.5f;
             Vector3 Ring(int i, float r, float at)
@@ -117,6 +141,7 @@ namespace BustWars.Editor
         /// <summary>Ball, or the part of it above fromLatitude (0: a half ball, like a helmet).</summary>
         public LowPolyModel Ball(Material mat, Vector3 center, Vector3 radii, int segments = 8, int rings = 5, float fromLatitudeDeg = -90f)
         {
+            if (segments >= 7) { segments = Round(segments); rings *= 2; }
             Matrix4x4 m = Matrix4x4.TRS(center, Quaternion.identity, radii);
             Vector3 P(int seg, int ring)
             {
@@ -183,16 +208,17 @@ namespace BustWars.Editor
             bool isNew = mesh == null;
             if (isNew) mesh = new Mesh { name = name };
             else mesh.Clear(false);
-            foreach (List<Vector3> soup in _soups)
-                for (int i = 0; i < soup.Count; i += 3)
-                {
-                    Vector3 n = Vector3.Cross(soup[i + 1] - soup[i], soup[i + 2] - soup[i]).normalized;
-                    for (int k = 0; k < 3; k++) { points.Add(soup[i + k]); normals.Add(n); }
-                }
+            var winds = new List<Vector2>();
+            for (int s = 0; s < _soups.Count; s++)
+            {
+                points.AddRange(_soups[s]);
+                winds.AddRange(_winds[s]);
+                AddNormals(_soups[s], _upright.Contains(_materials[s]), normals);
+            }
             mesh.indexFormat = points.Count > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
             mesh.SetVertices(points);
             mesh.SetNormals(normals);
-            mesh.SetUVs(0, new Vector2[points.Count]);
+            mesh.SetUVs(0, winds);
             mesh.subMeshCount = _soups.Count;
             int start = 0;
             for (int s = 0; s < _soups.Count; s++)
@@ -207,6 +233,40 @@ namespace BustWars.Editor
             if (isNew) AssetDatabase.CreateAsset(mesh, path);
             else EditorUtility.SetDirty(mesh);
             return mesh;
+        }
+
+        private static void AddNormals(List<Vector3> soup, bool upright, List<Vector3> normals)
+        {
+            if (upright)
+            {
+                for (int i = 0; i < soup.Count; i++) normals.Add(Vector3.up);
+                return;
+            }
+            // Faces around each point; longer vectors for larger faces, which keeps the large ones flat.
+            var around = new Dictionary<Vector3Int, List<Vector3>>();
+            Vector3Int Key(Vector3 p) => Vector3Int.RoundToInt(p * 2000f);
+            for (int i = 0; i < soup.Count; i += 3)
+            {
+                Vector3 face = Vector3.Cross(soup[i + 1] - soup[i], soup[i + 2] - soup[i]);
+                for (int k = 0; k < 3; k++)
+                {
+                    Vector3Int key = Key(soup[i + k]);
+                    if (!around.TryGetValue(key, out List<Vector3> faces)) around.Add(key, faces = new List<Vector3>());
+                    faces.Add(face);
+                }
+            }
+            float limit = Mathf.Cos(SmoothAngleDeg * Mathf.Deg2Rad);
+            for (int i = 0; i < soup.Count; i += 3)
+            {
+                Vector3 own = Vector3.Cross(soup[i + 1] - soup[i], soup[i + 2] - soup[i]).normalized;
+                for (int k = 0; k < 3; k++)
+                {
+                    Vector3 sum = Vector3.zero;
+                    foreach (Vector3 face in around[Key(soup[i + k])])
+                        if (Vector3.Dot(face.normalized, own) >= limit) sum += face;
+                    normals.Add(sum.sqrMagnitude > 0f ? sum.normalized : own);
+                }
+            }
         }
 
         private void Quad(Material mat, in Matrix4x4 m, Vector3 inside, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
@@ -229,8 +289,13 @@ namespace BustWars.Editor
                 index = _materials.Count;
                 _materials.Add(mat);
                 _soups.Add(new List<Vector3>());
+                _winds.Add(new List<Vector2>());
             }
             _soups[index].Add(a); _soups[index].Add(b); _soups[index].Add(c);
+            _winds[index].Add(Wind(a)); _winds[index].Add(Wind(b)); _winds[index].Add(Wind(c));
         }
+
+        private Vector2 Wind(Vector3 p) =>
+            WindHeight == 0f ? Vector2.zero : new Vector2(WindPhase, Mathf.Clamp01((p.y - WindRoot) / WindHeight));
     }
 }

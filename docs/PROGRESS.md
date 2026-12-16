@@ -3,7 +3,7 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.19), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.22), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
   `docs/TECH.md` (réseau, Steam, assets), `docs/QUALITY.md` (charte qualité), `docs/AUDIO_VFX.md` (sons et effets
   de chaque action), `docs/UI.md` + `docs/hud_mockup.svg` (interface).
@@ -196,6 +196,18 @@ M6, étape 6 faite : **performance** (budgets de `docs/QUALITY.md`, section 3).
 - Build sans erreur ni avertissement (181 Mo) ; hôte et 5 clients, puis client à 100 ms, sans exception ; pièces
   identiques à l'œil. **Non vérifié** : PC modeste, partie longue de 30 min, tests `Core` (la cale lit maintenant une liste ;
   ils tournent sur GitHub au prochain envoi).
+
+M6, ajout demandé par l'utilisateur : **qualité d'image** (objectif : se rapprocher de Moon Sweepers ; avant et après dans
+`docs/art/look_before_after.png`).
+- Le shader `BustWars/Stylized` remplace `BustWars/Toon` : lumière progressive, ombres douces, reflets et grain propres à
+  chaque matière (réglés par nom dans `Editor/RenderingSetup`, menu **Bust Wars > Apply Rendering**), vent sur les plantes et les
+  bannières. Contours limités aux silhouettes et discrets. Bords chanfreinés lissés (`LowPolyModel`), colonnes et dômes ronds.
+- Image : contraste et couleurs, bords lissés (SMAA), coins assombris, ombres de contact, ciel avec soleil et nuages fins.
+- Décor : herbe, fleurs et cailloux (28 cm au plus, purement visuels), cyprès plus fournis, rochers sous le bord des îles.
+- Vérifié : jour, coucher de soleil, orage, menu ; hôte et client à 100 ms avec le build de sortie, sans erreur ; builds sans
+  avertissement (sortie : 125 Mo). 6 joueurs dans le pire cas : 247 à 274 images/s (259 avant l'ajout).
+- **Non vérifié** : PC modeste (le shader calcule plus par pixel), lisibilité en vraie partie, casse du buste et pièces posées de près.
+- Suite proposée : interface (police, icônes, panneaux, transitions), puis mains et impacts.
 
 M6, étape 7 faite : **build de sortie, textes de la page Steam, revue de code du M6**.
 - Revue du M6 : 10 constats, tous corrigés. Les plus visibles : les touches modifiées étaient perdues au redémarrage ; choisir
@@ -683,3 +695,4 @@ Aucun connu.
 - M6 étape 4e : volumes séparés (effets, musique, voix de Bustus) et musique en couches ; étape 4 terminée.
 - M6 étape 5 : accessibilité. M6 étape 6 : performance.
 - M6 étape 7 : revue de code du M6 (10 corrections), menu et icône, build de sortie, textes de la page Steam. M6 à valider.
+- Rendu refait dans l'esprit de Moon Sweepers (lumière douce, matières, herbe, vent) ; interface à suivre.

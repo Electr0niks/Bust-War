@@ -114,7 +114,10 @@ Material:
     - _Glossiness: 0.5
     - _GlossinessSource: 0
     - _GlossyReflections: 1
-    - _Metallic: 0
+    - _GrainAmount: 0.12
+    - _GrainBump: 0.0006
+    - _GrainScale: 6
+    - _Metallic: 0.5
     - _Mode: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.02
@@ -125,6 +128,7 @@ Material:
     - _RimPower: 5
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
+    - _ShadowLevel: 0.55
     - _ShadowSoftness: 0.03
     - _ShadowStep: 0.05
     - _Shininess: 1
@@ -135,6 +139,7 @@ Material:
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
+    - _Sway: 0
     - _UVSec: 0
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1

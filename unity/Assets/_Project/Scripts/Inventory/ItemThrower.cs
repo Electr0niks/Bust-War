@@ -20,6 +20,7 @@ namespace BustWars.Game.Inventory
         [SerializeField] private PlayerInventoryHolder holder;
         [SerializeField] private PlayerMotor motor;
         [SerializeField] private Transform view;
+        [SerializeField] private HeldItemView held;
         [SerializeField] private AudioSource tensionSource;
         [SerializeField] private float spawnDistanceM = 0.7f;
         [SerializeField] private float itemRadiusM = 0.35f;
@@ -89,6 +90,7 @@ namespace BustWars.Game.Inventory
             {
                 Throw(0f);
             }
+            if (held != null) held.SetThrowCharge(Charge01);
         }
 
         private void Release(float charge)
@@ -124,6 +126,7 @@ namespace BustWars.Game.Inventory
                 _actions.RequestThrow(selected, eye, dir, motor.Velocity, charge);
             }
             ThrewFrame = Time.frameCount;
+            if (held != null) held.PlaySwing();
             SfxPlayer.Play2D(Sfx.Whoosh, 0.35f + 0.65f * charge);
         }
 
@@ -153,6 +156,7 @@ namespace BustWars.Game.Inventory
             item.Throw(_body, dir * speed + throwerVelocity, spin);
             if (_vitals != null) _vitals.AuthorityNotifyAction(); // throwing ends the spawn invulnerability
             holder.OnContentsChanged(-1);
+            if (Net.IsOnline && _actions != null) _actions.AnnounceGesture();
             return true;
         }
 

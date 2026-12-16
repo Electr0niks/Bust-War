@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.23 du 16/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.24 du 16/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -292,6 +292,8 @@ Règles :
   « Réduire les flashs et clignotements » supprime le flash de l'éclair et adoucit son dessin.
 - Équipes : **bleu contre orange**. Tout ce qui appartient à une équipe (personnages, défenses, projectiles) porte sa couleur.
 - Personnages : **petits légionnaires** un peu ridicules (maquette : `docs/art/players_lineup.png`). Gros yeux exorbités, casque en métal avec un grand **plumet aux couleurs de l'équipe** (lisible de loin), tunique, cape et jupe d'équipe, ceinture de cuir, sandales. Même silhouette et même taille pour les deux équipes ; seules les couleurs changent. Le visage reste neutre (crème), l'équipe se lit au plumet, au torse et à la cape.
+- **Première personne** (v1.24) : on voit ses deux bras (manche d'équipe, brassard, main) tenir l'objet, le préparer, frapper, lancer, tendre l'arc ou donner un coup de poing. Au repos et en visant, rien ne cache le viseur. Les autres joueurs voient les mêmes gestes ; les gros objets se portent à deux mains. Chaque objet a le même modèle dans l'image d'interface, en main et au sol.
+- **Coups** (v1.24) : étoile et étincelles de bande dessinée à chaque coup qui touche, onde au sol pour le maillet et la bombe, fumée en volutes solides, arme qui se bloque un instant dans sa cible. L'étoile disparaît avec « Réduire les flashs et clignotements ».
 - Buste : voir section 11.1.
 - Assets : packs gratuits (Kenney, Quaternius, KayKit, licence à vérifier) et modèles simples faits dans Blender. Éviter les assets générés par IA (déclaration obligatoire sur Steam).
 - **Rendu** (critères ajoutés en v1.20, dans l'esprit de Moon Sweepers) :
@@ -500,6 +502,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.24 (16/12/2026)** : mains visibles en première personne et coups plus marqués (section 11), demandés par l'utilisateur.
 - **v1.23 (16/12/2026)** : décor vivant (section 11), liste entière validée par l'utilisateur.
 - **v1.22 (16/12/2026)** : rendu rapproché de Moon Sweepers à la demande de l'utilisateur (section 11) : lumière douce et matières au lieu du cel-shading à contours noirs ; herbe, fleurs et vent. À confirmer par l'utilisateur sur captures.
 - **v1.21 (15/12/2026)** : règles des défenses validées au M4 (section 9) : sens de poussée des défenses à effet, valeurs du sol glissant, du trampoline et du ventilateur, cloche et filet accrochés au buste de son équipe à moins de 8 m, filet détruit par une bombe sans effet dans la même explosion.

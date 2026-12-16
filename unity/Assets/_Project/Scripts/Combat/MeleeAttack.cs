@@ -164,27 +164,30 @@ namespace BustWars.Game.Combat
                 if (isAttacker) SfxPlayer.Play2D(Sfx.Swing, itemId == ItemIds.Mallet ? 0.8f : 0.5f);
                 return;
             }
+            if (held != null) held.PlayHit(itemId == ItemIds.Mallet);
             switch (itemId)
             {
                 case ItemIds.Mallet:
                     SfxPlayer.PlayAt(Sfx.MalletHit, point);
                     ImpactFx.Emit(Fx.Dust, point, 10, new Color(0.9f, 0.88f, 0.8f, 0.8f));
-                    ImpactFx.Emit(Fx.Flash, point, 1, new Color(1f, 0.9f, 0.6f, 1f));
+                    ImpactFx.Emit(Fx.Ring, point, 1, new Color(1f, 0.97f, 0.88f), 1.7f);
+                    ImpactFx.Blow(point, new Color(1f, 0.78f, 0.25f), 2f);
                     if (isAttacker) GameFeel.Heavy();
                     break;
                 case ItemIds.Bat:
                     SfxPlayer.PlayAt(Sfx.BatHit, point);
-                    ImpactFx.Emit(Fx.Flash, point, 1, new Color(1f, 0.95f, 0.7f, 0.9f));
+                    ImpactFx.Blow(point, new Color(1f, 0.9f, 0.45f), 1.4f);
                     if (isAttacker) GameFeel.Light();
                     break;
                 case ItemIds.Pickaxe:
                     SfxPlayer.PlayAt(Sfx.PickaxeHit, point);
                     ImpactFx.Emit(Fx.Chips, point, 6, new Color(0.6f, 0.6f, 0.62f));
+                    ImpactFx.Emit(Fx.Sparks, point, 9, new Color(1f, 0.75f, 0.3f));
                     if (isAttacker) GameFeel.Light();
                     break;
                 default:
                     SfxPlayer.PlayAt(Sfx.Paf, point);
-                    ImpactFx.Emit(Fx.Flash, point, 1, new Color(1f, 0.95f, 0.7f, 0.9f));
+                    ImpactFx.Blow(point, new Color(1f, 0.95f, 0.7f), 0.8f);
                     if (isAttacker) GameFeel.Light();
                     break;
             }

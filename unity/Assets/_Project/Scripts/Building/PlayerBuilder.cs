@@ -26,6 +26,7 @@ namespace BustWars.Game.Building
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private PlayerInventoryHolder holder;
         [SerializeField] private Transform view;
+        [SerializeField] private HeldItemView held;
         [SerializeField] private ItemCatalog catalog;
         [SerializeField] private Material ghostMaterial;
         [SerializeField] private Color okColor = new Color(0.3f, 1f, 0.4f, 0.4f);
@@ -109,6 +110,7 @@ namespace BustWars.Game.Building
                 return;
             }
             int slot = holder.Inventory.SelectedIndex;
+            if (held != null) held.PlaySwing();
             if (Net.HasAuthority) AuthorityPlace(slot, p.Position, p.YawDeg);
             else
             {
@@ -224,7 +226,11 @@ namespace BustWars.Game.Building
             if (_vitals != null) _vitals.AuthorityNotifyAction(); // building ends the spawn invulnerability
             Match.MatchStats.PiecePlaced(_vitals);
             holder.OnContentsChanged(-1);
-            if (Net.IsOnline && _actions != null) _actions.SendInventoryToOwner();
+            if (Net.IsOnline && _actions != null)
+            {
+                _actions.SendInventoryToOwner();
+                _actions.AnnounceGesture();
+            }
             return true;
         }
 

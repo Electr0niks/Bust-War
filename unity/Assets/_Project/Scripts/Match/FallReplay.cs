@@ -130,6 +130,7 @@ namespace BustWars.Game.Match
             _camera = go.AddComponent<Camera>();
             _camera.depth = 50f; // over the player's camera
             _camera.fieldOfView = 50f;
+            _camera.cullingMask = ~LayerMask.GetMask(Combat.FirstPersonHands.Layer);
         }
 
         private void Play(float now)

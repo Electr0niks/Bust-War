@@ -30,14 +30,14 @@ Règles générales :
 | Événement | Visuel | Son | Jalon |
 | --- | --- | --- | --- |
 | Charge d'un lancer (clic droit) | Bras qui recule, anneau de charge autour du viseur | Tension qui monte | M1 |
-| Lancer | Traînée derrière l'objet | « Whoosh » plus fort selon la charge | M1 |
+| Lancer, pose d'une pièce | Geste des bras (vu par tous), traînée derrière l'objet | « Whoosh » plus fort selon la charge | M1 |
 | Impact caisse / brique | Éclats, poussière | Choc bois / choc pierre | M1 |
-| Main nue qui touche | Petit flash au point d'impact | « Paf » | M1 |
-| Batte | Prise d'élan courte, traînée de l'arme | « Swing » puis « Bonk » | M3 |
-| Maillet | Prise d'élan visible (pour que l'adversaire réagisse), onde au sol à l'impact, micro-arrêt | Grincement d'élan puis gros « BOUM » | M3 |
+| Main nue qui touche | Les poings frappent l'un après l'autre ; petite étoile et étincelles au point d'impact | « Paf » | M1 |
+| Batte | Prise d'élan courte, balayage avec traînée de l'arme, étoile jaune à l'impact | « Swing » puis « Bonk » | M3 |
+| Maillet | Prise d'élan visible (pour que l'adversaire réagisse), onde au sol, fumée et grande étoile à l'impact, micro-arrêt | Grincement d'élan puis gros « BOUM » | M3 |
 | Pioche | Étincelles sur la pierre, copeaux sur le bois | « Tchac » métallique | M3 |
 | Arc | Corde tendue, flèche qui vibre à pleine charge | Grincement de corde, « tchouf » au tir, impact sourd | M3 |
-| Bombe | Mèche qui crépite, clignotement qui accélère, explosion cartoon | Tic-tac qui accélère, explosion | M3 |
+| Bombe | Mèche qui crépite, clignotement qui accélère, explosion cartoon : étoile, volutes, onde qui s'arrête au rayon des dégâts | Tic-tac qui accélère, explosion | M3 |
 | Boule de bowling | Traînée de poussière au sol | Roulement grave, « strike » quand elle renverse des joueurs | M3 |
 | Aimant | Ondes qui convergent vers le porteur | Bourdonnement électrique, cliquetis des objets attirés | M3 |
 | Boule d'échange | Deux éclairs aux deux positions | « Zwip » | M3 |

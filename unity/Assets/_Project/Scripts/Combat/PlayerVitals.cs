@@ -226,8 +226,11 @@ namespace BustWars.Game.Combat
                 SfxPlayer.Play2D(Sfx.Hurt, 0.9f);
                 GameFeel.Light();
             }
-            else SfxPlayer.PlayAt(Sfx.HitPlayer, point);
-            ImpactFx.Emit(Fx.Flash, point, 1, new Color(1f, 0.35f, 0.3f, 0.9f));
+            else
+            {
+                SfxPlayer.PlayAt(Sfx.HitPlayer, point);
+                ImpactFx.Blow(point, new Color(1f, 0.42f, 0.3f), 1f + Mathf.Clamp01(amount / 40f));
+            }
             Hurt?.Invoke(amount, point);
         }
 

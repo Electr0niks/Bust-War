@@ -176,25 +176,56 @@ namespace BustWars.Editor
             body.mass = 0.1f;
             var box = root.AddComponent<BoxCollider>();
             box.size = new Vector3(0.06f, 0.06f, 0.8f);
-            var shaft = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.DestroyImmediate(shaft.GetComponent<BoxCollider>());
-            shaft.name = "Shaft";
-            shaft.transform.SetParent(root.transform, false);
-            shaft.transform.localScale = new Vector3(0.03f, 0.03f, 0.8f);
-            shaft.GetComponent<Renderer>().sharedMaterial = GreyboxKit.GetMaterial("Item_Arrow", ArrowColor);
-            var tip = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.DestroyImmediate(tip.GetComponent<BoxCollider>());
-            tip.name = "Tip";
-            tip.transform.SetParent(root.transform, false);
-            tip.transform.localPosition = new Vector3(0f, 0f, 0.4f);
-            tip.transform.localScale = new Vector3(0.07f, 0.07f, 0.1f);
-            tip.GetComponent<Renderer>().sharedMaterial = GreyboxKit.GetMaterial("Item_Pickaxe", PickaxeColor);
+            Material red = GreyboxKit.GetMaterial("Item_Magnet", MagnetColor);
+            var forward = new Vector3(90f, 0f, 0f);
+            new LowPolyModel()
+                .Frustum(GreyboxKit.GetMaterial("Item_Bat", BatColor), Vector3.zero, 0.016f, 0.016f, 0.8f, 8, forward)
+                .Frustum(GreyboxKit.GetMaterial("Item_Pickaxe", PickaxeColor), new Vector3(0f, 0f, 0.44f), 0.045f, 0f, 0.13f, 4, forward)
+                .Box(red, new Vector3(0f, 0f, -0.32f), new Vector3(0.11f, 0.008f, 0.16f), default, 0f)
+                .Box(red, new Vector3(0f, 0f, -0.32f), new Vector3(0.008f, 0.11f, 0.16f), default, 0f)
+                .Build(root.transform, "Shaft", "Arrow_Projectile");
             root.AddComponent<BustWars.Game.Combat.Arrow>();
             GreyboxKit.AddHostDrivenNetworking(root);
             root.AddComponent<BustWars.Game.Network.NetworkArrow>();
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, ArrowProjectilePath);
             Object.DestroyImmediate(root);
             GreyboxKit.ReserializePrefab(prefab);
+        }
+
+        // The item's model, laid down and fitted to its collision shape.
+        private static void AddVisual(Transform root, string itemId, Vector3 size, Material mat)
+        {
+            Quaternion turn = Quaternion.identity;
+            float ball = 0f;       // scale of the round ones: what sticks out (fuse, arrows) may stick out
+            LowPolyModel model = null;
+            switch (itemId)
+            {
+                case ItemIds.Pickaxe: case ItemIds.Bat: case ItemIds.Mallet: case ItemIds.Arrow: case ItemIds.SafetyNet:
+                    turn = Quaternion.Euler(90f, 0f, 0f);
+                    break;
+                case ItemIds.Ramp: turn = Quaternion.Euler(0f, 90f, 0f); break;
+                case ItemIds.Bow:
+                    turn = Quaternion.LookRotation(Vector3.up, Vector3.right); // its wood along Z, flat on the ground
+                    ball = size.z / 1.44f;
+                    model = ItemModels.Make(itemId, true).Box(GreyboxKit.GetMaterial("Item_Arrow", ArrowColor), new Vector3(0f, -0.2f, 0f), new Vector3(1.3f, 0.025f, 0.025f), default, 0f); // string
+                    break;
+                case ItemIds.Plank:
+                    Material dark = GreyboxKit.GetMaterial("Item_Mallet", MalletColor);
+                    model = new LowPolyModel().Box(mat, Vector3.zero, size, default, 0.02f);
+                    for (int i = 0; i < 4; i++) // nails
+                        model.Frustum(dark, new Vector3(i % 2 == 0 ? 0.12f : -0.12f, 0f, i < 2 ? 0.85f : -0.85f), 0.02f, 0.02f, size.y + 0.01f, 6);
+                    break;
+                case ItemIds.Bomb: case ItemIds.BowlingBall: ball = size.x; break;
+                case ItemIds.SwapBall: ball = size.x / 0.84f; break;
+            }
+            Transform visual = (model ?? ItemModels.Make(itemId, true)).Build(root, "Visual", model != null ? "World_" + itemId : "Item_" + itemId).transform;
+            visual.localRotation = turn;
+            if (itemId == ItemIds.Bow) visual.localPosition = Vector3.right * -0.2f;
+            if (ball > 0f) { visual.localScale = Vector3.one * ball; return; }
+            Bounds b = visual.GetComponent<MeshFilter>().sharedMesh.bounds;
+            Vector3 room = Quaternion.Inverse(turn) * size; // the box, seen by the model
+            visual.localScale = new Vector3(Mathf.Abs(room.x) / b.size.x, Mathf.Abs(room.y) / b.size.y, Mathf.Abs(room.z) / b.size.z);
+            visual.localPosition = -(turn * Vector3.Scale(visual.localScale, b.center));
         }
 
         private static WorldItem BuildPrefab(string itemId, Vector3 size, Material mat, bool sphere = false,
@@ -206,12 +237,7 @@ namespace BustWars.Editor
             if (sphere) root.AddComponent<SphereCollider>().radius = size.x * 0.5f;
             else root.AddComponent<BoxCollider>().size = size;
 
-            var visual = GameObject.CreatePrimitive(sphere ? PrimitiveType.Sphere : PrimitiveType.Cube);
-            Object.DestroyImmediate(visual.GetComponent<Collider>());
-            visual.name = "Visual";
-            visual.transform.SetParent(root.transform, false);
-            visual.transform.localScale = size;
-            visual.GetComponent<Renderer>().sharedMaterial = mat;
+            AddVisual(root.transform, itemId, size, mat);
 
             var trailGo = new GameObject("ThrowTrail");
             trailGo.transform.SetParent(root.transform, false);

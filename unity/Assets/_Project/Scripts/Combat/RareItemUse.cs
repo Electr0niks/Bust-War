@@ -19,6 +19,7 @@ namespace BustWars.Game.Combat
         [SerializeField] private PlayerMotor motor;
         [SerializeField] private PlayerInventoryHolder holder;
         [SerializeField] private Transform view;
+        [SerializeField] private HeldItemView held;
         [SerializeField] private float rollSpawnDistanceM = 1.1f;
 
         private readonly Collider[] _overlaps = new Collider[8];
@@ -49,8 +50,12 @@ namespace BustWars.Game.Combat
             motor.SprintBlocked = holder.Inventory != null && holder.Inventory.CountOf(ItemIds.BowlingBall) > 0; // heavy: no sprint while carried
             if (!input.AttackPressed || !ItemIds.IsUsedOnClick(id) || (_vitals != null && _vitals.IsDead)) return;
             int slot = holder.Inventory.SelectedIndex;
-            if (Net.HasAuthority) AuthorityUse(slot, view.forward);
+            if (Net.HasAuthority)
+            {
+                if (!AuthorityUse(slot, view.forward)) return;
+            }
             else _actions.RequestUseRare(slot, view.forward);
+            if (held != null) held.PlaySwing();
         }
 
         /// <summary>Rules of a click with a rare item (offline or host). Returns whether it was used.</summary>
@@ -72,7 +77,11 @@ namespace BustWars.Game.Combat
             }
             if (_vitals != null) _vitals.AuthorityNotifyAction();
             holder.OnContentsChanged(-1);
-            if (Net.IsOnline) _actions.SendInventoryToOwner();
+            if (Net.IsOnline)
+            {
+                _actions.SendInventoryToOwner();
+                _actions.AnnounceGesture();
+            }
             return true;
         }
 

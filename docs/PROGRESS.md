@@ -3,7 +3,7 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.23), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.24), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
   `docs/TECH.md` (réseau, Steam, assets), `docs/QUALITY.md` (charte qualité), `docs/AUDIO_VFX.md` (sons et effets
   de chaque action), `docs/UI.md` + `docs/hud_mockup.svg` (interface).
@@ -486,6 +486,18 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
   6 joueurs : 430 images/s carte vide (485 avant), 221 pendant l'orage avec 300 pièces (239 avant dans le pire cas).
 - **Non vérifié** : les sons à l'oreille, le rendu en mouvement, un PC modeste.
 
+**Mains et impacts** (16/12/2026, demandés par l'utilisateur, GDD v1.24) :
+- `Combat/FirstPersonHands` : deux bras à la couleur de l'équipe. Une pose par objet (position, prise, élan, frappe),
+  écrite par `Editor/HandsBuilder` et réglable dans l'inspecteur. Inertie de visée, pas, chute, sprint et recul devant un
+  mur ; « Réduire les effets de caméra » les réduit. `HeldItemView` garde le temps des gestes pour les deux vues.
+- Les modèles de l'interface (`Editor/ItemModels`) servent aussi en main et au sol, à la place des cubes ; les collisions
+  n'ont pas changé. Les pièces de construction se voient en main. Lancer, poser et utiliser un objet rare ont un geste, vu par tous.
+- `Feel/ImpactFx` refait : étoile, étincelles, onde au sol, volutes et éclats (`Shaders/Fx`).
+- Vérifié : captures de chaque objet et des coups, partie avec un client à 100 ms (coup de maillet, tir, bombe), aucun
+  message d'erreur, builds sans erreur. 6 joueurs : 425 images/s carte vide (430 avant), 190 pendant l'orage (221 avant).
+- Un avertissement est apparu pendant un build Client et n'est pas revenu au suivant ; son texte n'a pas été relevé.
+- **Non vérifié** : le ressenti des gestes en jouant, la lisibilité du gros maillet en combat, un PC modeste.
+
 ## Prochaine tâche
 
 **Validation du M6 par l'utilisateur** : toutes les étapes sont faites. Il reste à jouer à la main : les nouveaux sons et les voix
@@ -721,3 +733,4 @@ Aucun connu.
 - Rendu refait dans l'esprit de Moon Sweepers (lumière douce, matières, herbe, vent) ; interface à suivre.
 - Nouvelle interface (police, icônes, boutique en cartes, visages sur les jauges) ; clics du lobby et de la boutique réparés.
 - Décor vivant (oiseaux, montgolfière, torches, orage, Bustus qui bâille) ; le menu ne reste plus dans l'orage.
+- Mains en première personne, objets détaillés en main et au sol, coups plus marqués.

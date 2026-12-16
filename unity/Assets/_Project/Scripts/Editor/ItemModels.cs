@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace BustWars.Editor
 {
-    /// <summary>One recognizable little model per item and team upgrade, drawn for the pictures of the interface.</summary>
+    /// <summary>One recognizable little model per item and team upgrade, drawn for the pictures of the interface;
+    /// the same ones are held in hand and lie on the ground.</summary>
     public static class ItemModels
     {
         public const string Heart = "heart";
@@ -21,7 +22,8 @@ namespace BustWars.Editor
         // Long things lie across the picture, along its rising diagonal.
         private static readonly Vector3 Across = new Vector3(0f, 0f, -45f);
 
-        public static LowPolyModel Make(string id)
+        /// <summary>For a picture: long things lie across it, with everything that tells them apart. Held: upright, as in a hand.</summary>
+        public static LowPolyModel Make(string id, bool held = false)
         {
             Material wood = GreyboxKit.GetMaterial("Item_Bat", ItemPrefabBuilder.BatColor);
             Material darkWood = GreyboxKit.GetMaterial("Item_Mallet", ItemPrefabBuilder.MalletColor);
@@ -41,7 +43,7 @@ namespace BustWars.Editor
                         .Arc(gold, new Vector3(0f, 0f, -0.08f), 0.42f, 0.05f, 360f, 20, 5)
                         .Box(gold, new Vector3(0f, 0f, -0.09f), new Vector3(0.26f, 0.26f, 0.06f), new Vector3(0f, 0f, 45f), 0.02f);
                 case ItemIds.Arrow:
-                    m.Place = Turn(Across);
+                    m.Place = Turn(Across, held);
                     for (int i = -1; i <= 1; i++)
                     {
                         float x = i * 0.2f, y = i == 0 ? 0.08f : -0.04f;
@@ -52,6 +54,7 @@ namespace BustWars.Editor
                     return m;
                 case ItemIds.Brick:
                     Material brick = GreyboxKit.GetMaterial("Item_Brick", ItemPrefabBuilder.BrickColor);
+                    if (held) return m.Box(brick, Vector3.zero, new Vector3(0.56f, 0.26f, 0.34f), default, 0.04f);
                     return m.Box(brick, new Vector3(-0.3f, 0f, 0f), new Vector3(0.56f, 0.26f, 0.34f), default, 0.04f)
                         .Box(brick, new Vector3(0.3f, 0f, 0f), new Vector3(0.56f, 0.26f, 0.34f), default, 0.04f)
                         .Box(brick, new Vector3(0f, 0.28f, 0f), new Vector3(0.56f, 0.26f, 0.34f), new Vector3(0f, 12f, 0f), 0.04f);
@@ -138,28 +141,29 @@ namespace BustWars.Editor
                     return m.Box(darkWood, new Vector3(-0.58f, -0.04f, 0f), new Vector3(0.13f, 1.3f, 0.13f), default, 0.03f)
                         .Box(darkWood, new Vector3(0.58f, -0.04f, 0f), new Vector3(0.13f, 1.3f, 0.13f), default, 0.03f);
                 case ItemIds.Bat:
-                    m.Place = Turn(Across);
+                    m.Place = Turn(Across, held);
                     return m.Frustum(wood, new Vector3(0f, 0.28f, 0f), 0.08f, 0.16f, 0.9f, 14)
                         .Ball(wood, new Vector3(0f, 0.73f, 0f), new Vector3(0.16f, 0.1f, 0.16f), 14, 6)
                         .Frustum(red, new Vector3(0f, -0.36f, 0f), 0.07f, 0.08f, 0.4f, 12)
                         .Frustum(wood, new Vector3(0f, -0.6f, 0f), 0.12f, 0.1f, 0.08f, 12);
                 case ItemIds.Mallet:
-                    m.Place = Turn(new Vector3(0f, 0f, -32f));
+                    m.Place = Turn(new Vector3(0f, 0f, -32f), held);
                     var lying = new Vector3(0f, 0f, 90f);
                     return m.Frustum(wood, new Vector3(0f, -0.3f, 0f), 0.07f, 0.07f, 1.1f, 10)
                         .Frustum(darkWood, new Vector3(0f, 0.38f, 0f), 0.33f, 0.33f, 0.86f, 16, lying)
                         .Frustum(metal, new Vector3(-0.36f, 0.38f, 0f), 0.36f, 0.36f, 0.12f, 16, lying)
                         .Frustum(metal, new Vector3(0.36f, 0.38f, 0f), 0.36f, 0.36f, 0.12f, 16, lying);
                 case ItemIds.Pickaxe:
-                    m.Place = Turn(new Vector3(0f, 0f, -35f));
+                    m.Place = Turn(new Vector3(0f, 0f, -35f), held);
                     return m.Frustum(wood, new Vector3(0f, -0.15f, 0f), 0.06f, 0.06f, 1.3f, 10)
                         .Box(metal, new Vector3(0f, 0.46f, 0f), new Vector3(0.24f, 0.22f, 0.2f), default, 0.04f)
                         .Frustum(metal, new Vector3(-0.36f, 0.42f, 0f), 0.1f, 0.01f, 0.56f, 6, new Vector3(0f, 0f, 105f))
                         .Frustum(metal, new Vector3(0.36f, 0.42f, 0f), 0.1f, 0.01f, 0.56f, 6, new Vector3(0f, 0f, -105f));
                 case ItemIds.Bow:
-                    m.Place = Turn(new Vector3(0f, 0f, -45f));
-                    return m.Arc(darkWood, new Vector3(0f, -0.2f, 0f), 0.66f, 0.06f, 180f, 18, 6)
-                        .Box(light, new Vector3(0f, -0.2f, 0f), new Vector3(1.3f, 0.025f, 0.025f), default, 0f)
+                    m.Place = Turn(new Vector3(0f, 0f, -45f), held);
+                    m.Arc(darkWood, new Vector3(0f, -0.2f, 0f), 0.66f, 0.06f, 180f, 18, 6);
+                    if (held) return m.Box(red, new Vector3(0f, 0.46f, 0f), new Vector3(0.3f, 0.15f, 0.15f), default, 0.04f); // its string moves
+                    return m.Box(light, new Vector3(0f, -0.2f, 0f), new Vector3(1.3f, 0.025f, 0.025f), default, 0f)
                         .Frustum(wood, new Vector3(0f, 0.16f, 0f), 0.028f, 0.028f, 0.9f, 8)
                         .Frustum(metal, new Vector3(0f, 0.68f, 0f), 0.08f, 0f, 0.18f, 4)
                         .Box(red, new Vector3(0f, -0.18f, 0f), new Vector3(0.14f, 0.18f, 0.02f), default, 0.005f);
@@ -177,7 +181,7 @@ namespace BustWars.Editor
                         .Ball(black, new Vector3(0.08f, 0.28f, -0.4f), new Vector3(0.07f, 0.07f, 0.05f), 12, 6)
                         .Ball(black, new Vector3(0f, 0.08f, -0.48f), new Vector3(0.07f, 0.07f, 0.05f), 12, 6);
                 case ItemIds.Magnet:
-                    m.Place = Turn(new Vector3(0f, 0f, 145f));
+                    m.Place = Turn(new Vector3(0f, 0f, 145f), held);
                     return m.Arc(red, Vector3.zero, 0.36f, 0.15f, 180f, 16, 8)
                         .Frustum(red, new Vector3(-0.36f, -0.16f, 0f), 0.15f, 0.15f, 0.32f, 12)
                         .Frustum(red, new Vector3(0.36f, -0.16f, 0f), 0.15f, 0.15f, 0.32f, 12)
@@ -201,7 +205,7 @@ namespace BustWars.Editor
                         .Box(metal, new Vector3(0f, 0.16f, 0f), new Vector3(0.92f, 0.12f, 0.92f), default, 0.02f)
                         .Box(metal, new Vector3(0f, -0.16f, 0f), new Vector3(0.92f, 0.12f, 0.92f), default, 0.02f);
                 default: // heart
-                    m.Place = Turn(new Vector3(-90f, 0f, 0f));
+                    m.Place = Turn(new Vector3(-90f, 0f, 0f), false);
                     return m.Band(red, HeartRing(0.02f, 0.24f), HeartRing(0.6f, 0.24f), false)
                         .Band(red, HeartRing(0.6f, 0.24f), HeartRing(0.86f, 0.17f), false)
                         .Band(red, HeartRing(0.86f, 0.17f), HeartRing(1f, 0f), false)
@@ -226,6 +230,6 @@ namespace BustWars.Editor
             m.Box(mat, at + new Vector3(0f, -0.2f, 0f), new Vector3(0.2f, 0.5f, 0.2f), default, 0.03f)
                 .Frustum(mat, at + new Vector3(0f, 0.24f, 0f), 0.32f, 0f, 0.4f, 4, new Vector3(0f, 45f, 0f), new Vector3(1f, 1f, 1f));
 
-        private static Matrix4x4 Turn(Vector3 euler) => Matrix4x4.Rotate(Quaternion.Euler(euler));
+        private static Matrix4x4 Turn(Vector3 euler, bool held) => held ? Matrix4x4.identity : Matrix4x4.Rotate(Quaternion.Euler(euler));
     }
 }

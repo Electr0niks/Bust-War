@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using BustWars.Core.Inventory;
 using BustWars.Game.Audio;
 using BustWars.Game.Bust;
@@ -38,7 +39,7 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(localizer, "french", AssetDatabase.LoadAssetAtPath<TextAsset>(GreyboxKit.Root + "/Localization/fr.json"));
             GreyboxKit.SetRef(localizer, "english", AssetDatabase.LoadAssetAtPath<TextAsset>(GreyboxKit.Root + "/Localization/en.json"));
             services.AddComponent<SfxPlayer>();
-            services.AddComponent<ImpactFx>();
+            HandsBuilder.SetUpImpactFx(services.AddComponent<ImpactFx>());
             services.AddComponent<HitStop>();
             services.AddComponent<SteamSession>(); // M2: Steam if it runs, local network otherwise
             services.AddComponent<BustWars.Game.Settings.SettingsApplier>(); // M6: volume, screen, graphics quality
@@ -274,29 +275,32 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(thrower, "tensionSource", tension);
 
             // M3 step 2: what is in hand is visible (first person for oneself, at the side for the others).
-            var fpPivot = new GameObject("HeldFirstPerson").transform;
-            fpPivot.SetParent(camGo.transform, false);
-            fpPivot.localPosition = new Vector3(0.36f, -0.42f, 0.6f);
-            fpPivot.localRotation = Quaternion.Euler(25f, -10f, -10f);
-            fpPivot.localScale = Vector3.one * 0.6f; // smaller in first person: never hides the target
+            List<Renderer> armRenderers = HandsBuilder.BuildFirstPerson(camGo.transform, blue, out Transform fpPivot, out FirstPersonHands hands);
+            GreyboxKit.SetRef(hands, "motor", motor);
+            GreyboxKit.SetRef(hands, "feel", feel);
+            GreyboxKit.SetRef(hands, "view", cam);
             var tpPivot = new GameObject("HeldThirdPerson").transform;
             tpPivot.SetParent(legion.Body, false);
             tpPivot.localPosition = new Vector3(0.4f, 0.82f, 0.32f);
             tpPivot.localRotation = Quaternion.Euler(20f, 0f, 0f);
-            string[] heldIds = { ItemIds.Pickaxe, ItemIds.Bat, ItemIds.Mallet, ItemIds.Bow, ItemIds.Arrow,
-                ItemIds.Crate, ItemIds.Plank, ItemIds.Brick, ItemIds.Gold,
-                ItemIds.Bomb, ItemIds.BowlingBall, ItemIds.Magnet, ItemIds.SwapBall };
+            tpPivot.localScale = Vector3.one * 1.2f; // read from far away
+            string[] heldIds = HandsBuilder.HeldIds;
             var fpModels = new Object[heldIds.Length];
             var tpModels = new Object[heldIds.Length];
             for (int i = 0; i < heldIds.Length; i++)
             {
-                fpModels[i] = BuildHeldModel(heldIds[i], fpPivot);
-                tpModels[i] = BuildHeldModel(heldIds[i], tpPivot);
+                fpModels[i] = HandsBuilder.BuildHeld(heldIds[i], fpPivot);
+                GameObject seen = HandsBuilder.BuildHeld(heldIds[i], tpPivot);
+                foreach (MeshRenderer r in seen.GetComponentsInChildren<MeshRenderer>(true))
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                tpModels[i] = seen;
             }
+            HandsBuilder.HideFromReplays(hands.transform);
             var heldView = player.AddComponent<HeldItemView>();
             GreyboxKit.SetRef(heldView, "holder", holder);
-            GreyboxKit.SetRef(heldView, "firstPersonPivot", fpPivot);
             GreyboxKit.SetRef(heldView, "thirdPersonPivot", tpPivot);
+            GreyboxKit.SetRef(hands, "held", heldView);
+            GreyboxKit.SetRef(thrower, "held", heldView);
 
             var hand = player.AddComponent<MeleeAttack>();
             GreyboxKit.SetRef(hand, "input", input);
@@ -329,7 +333,9 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(legionLook, "cape", legion.Cape);
             GreyboxKit.SetRef(legionLook, "hand", tpPivot);
             var legionSo = new SerializedObject(legionLook);
-            SetArray(legionSo.FindProperty("renderers"), bodyRenderers);
+            var dressed = new List<Object>(bodyRenderers);
+            dressed.AddRange(armRenderers); // the arms seen in first person wear the team's color too
+            SetArray(legionSo.FindProperty("renderers"), dressed.ToArray());
             SetArray(legionSo.FindProperty("blueSigns"), legion.BlueSigns.ToArray());
             SetArray(legionSo.FindProperty("orangeSigns"), legion.OrangeSigns.ToArray());
             SetArray(legionSo.FindProperty("blueMaterials"), new Object[] { blue, blueDark });
@@ -345,10 +351,14 @@ namespace BustWars.Editor
             vitalsSo.ApplyModifiedPropertiesWithoutUndo();
             GreyboxKit.SetRef(respawn, "vitals", vitals);
             GreyboxKit.SetRef(heldView, "vitals", vitals);
+            GreyboxKit.SetRef(hands, "vitals", vitals);
             var heldSo = new SerializedObject(heldView);
             var idsProp = heldSo.FindProperty("itemIds");
             idsProp.arraySize = heldIds.Length;
             for (int i = 0; i < heldIds.Length; i++) idsProp.GetArrayElementAtIndex(i).stringValue = heldIds[i];
+            var twoHands = heldSo.FindProperty("twoHands");
+            twoHands.arraySize = heldIds.Length;
+            for (int i = 0; i < heldIds.Length; i++) twoHands.GetArrayElementAtIndex(i).boolValue = HandsBuilder.IsTwoHanded(heldIds[i]);
             SetArray(heldSo.FindProperty("firstPersonModels"), fpModels);
             SetArray(heldSo.FindProperty("thirdPersonModels"), tpModels);
             heldSo.ApplyModifiedPropertiesWithoutUndo();
@@ -373,12 +383,14 @@ namespace BustWars.Editor
             GreyboxKit.SetRef(rare, "motor", motor);
             GreyboxKit.SetRef(rare, "holder", holder);
             GreyboxKit.SetRef(rare, "view", camGo.transform);
+            GreyboxKit.SetRef(rare, "held", heldView);
 
             // M4: pieces placed from the hotbar, with a see-through preview (local player; the host runs the rules).
             var builder = player.AddComponent<BustWars.Game.Building.PlayerBuilder>();
             GreyboxKit.SetRef(builder, "input", input);
             GreyboxKit.SetRef(builder, "holder", holder);
             GreyboxKit.SetRef(builder, "view", camGo.transform);
+            GreyboxKit.SetRef(builder, "held", heldView);
             GreyboxKit.SetRef(builder, "catalog", catalog);
             GreyboxKit.SetRef(builder, "ghostMaterial", GreyboxKit.GetTransparentMaterial("Piece_Preview", new Color(1f, 1f, 1f, 0.4f)));
 
@@ -393,94 +405,6 @@ namespace BustWars.Editor
             SetArray(toggleSo.FindProperty("bodyRenderers"), bodyRenderers);
             toggleSo.ApplyModifiedPropertiesWithoutUndo();
             return player;
-        }
-
-        // Greybox shapes held in the hand: the grip is at the pivot, the tool points up (+Y).
-        private static GameObject BuildHeldModel(string itemId, Transform pivot)
-        {
-            var root = new GameObject("Held_" + itemId);
-            root.transform.SetParent(pivot, false);
-            root.SetActive(false);
-            Material wood = GreyboxKit.GetMaterial("Item_Bat", ItemPrefabBuilder.BatColor);
-            Material metal = GreyboxKit.GetMaterial("Item_Pickaxe", ItemPrefabBuilder.PickaxeColor);
-            switch (itemId)
-            {
-                case ItemIds.Pickaxe:
-                    HeldPart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.25f, 0f), new Vector3(0.04f, 0.3f, 0.04f), Vector3.zero, wood);
-                    HeldPart(root, PrimitiveType.Cube, new Vector3(0f, 0.55f, 0.04f), new Vector3(0.05f, 0.06f, 0.42f), new Vector3(-10f, 0f, 0f), metal);
-                    break;
-                case ItemIds.Bat:
-                    HeldPart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.12f, 0f), new Vector3(0.04f, 0.15f, 0.04f), Vector3.zero, wood);
-                    HeldPart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.45f, 0f), new Vector3(0.08f, 0.22f, 0.08f), Vector3.zero, wood);
-                    break;
-                case ItemIds.Mallet:
-                    HeldPart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.3f, 0f), new Vector3(0.05f, 0.35f, 0.05f), Vector3.zero, wood);
-                    HeldPart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.7f, 0f), new Vector3(0.32f, 0.25f, 0.32f), new Vector3(90f, 0f, 0f),
-                        GreyboxKit.GetMaterial("Item_Mallet", ItemPrefabBuilder.MalletColor));
-                    break;
-                case ItemIds.Bow:
-                    Material bowMat = GreyboxKit.GetMaterial("Item_Bow", ItemPrefabBuilder.BowColor);
-                    HeldPart(root, PrimitiveType.Cube, new Vector3(0f, 0f, 0.1f), new Vector3(0.04f, 0.5f, 0.04f), Vector3.zero, bowMat);
-                    HeldPart(root, PrimitiveType.Cube, new Vector3(0f, 0.36f, 0.03f), new Vector3(0.035f, 0.3f, 0.035f), new Vector3(-30f, 0f, 0f), bowMat);
-                    HeldPart(root, PrimitiveType.Cube, new Vector3(0f, -0.36f, 0.03f), new Vector3(0.035f, 0.3f, 0.035f), new Vector3(30f, 0f, 0f), bowMat);
-                    HeldPart(root, PrimitiveType.Cube, new Vector3(0f, 0f, -0.05f), new Vector3(0.01f, 1.0f, 0.01f), Vector3.zero,
-                        GreyboxKit.GetMaterial("Item_Arrow", ItemPrefabBuilder.ArrowColor));
-                    break;
-                case ItemIds.Arrow:
-                    HeldPart(root, PrimitiveType.Cube, new Vector3(0f, 0.25f, 0f), new Vector3(0.08f, 0.5f, 0.05f), Vector3.zero,
-                        GreyboxKit.GetMaterial("Item_Arrow", ItemPrefabBuilder.ArrowColor));
-                    break;
-                case ItemIds.Plank:
-                    HeldPart(root, PrimitiveType.Cube, new Vector3(0f, 0.2f, 0f), new Vector3(0.12f, 0.7f, 0.03f), Vector3.zero,
-                        GreyboxKit.GetMaterial("Item_Plank", ItemPrefabBuilder.PlankColor));
-                    break;
-                case ItemIds.Brick:
-                    HeldPart(root, PrimitiveType.Cube, new Vector3(0f, 0.05f, 0f), new Vector3(0.2f, 0.1f, 0.12f), Vector3.zero,
-                        GreyboxKit.GetMaterial("Item_Brick", ItemPrefabBuilder.BrickColor));
-                    break;
-                case ItemIds.Gold:
-                    HeldPart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.08f, 0f), new Vector3(0.14f, 0.012f, 0.14f), new Vector3(90f, 0f, 0f),
-                        GreyboxKit.GetMaterial("Item_Gold", ItemPrefabBuilder.GoldColor));
-                    break;
-                case ItemIds.Bomb:
-                    HeldPart(root, PrimitiveType.Sphere, new Vector3(0f, 0.15f, 0.05f), Vector3.one * 0.3f, Vector3.zero,
-                        GreyboxKit.GetMaterial("Item_Bomb", ItemPrefabBuilder.BombColor));
-                    HeldPart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.33f, 0.05f), new Vector3(0.03f, 0.05f, 0.03f), Vector3.zero,
-                        GreyboxKit.GetMaterial("Item_Bat", ItemPrefabBuilder.BatColor));
-                    break;
-                case ItemIds.BowlingBall:
-                    HeldPart(root, PrimitiveType.Sphere, new Vector3(0f, 0.2f, 0.1f), Vector3.one * 0.5f, Vector3.zero,
-                        GreyboxKit.GetMaterial("Item_BowlingBall", ItemPrefabBuilder.BowlingColor));
-                    break;
-                case ItemIds.Magnet:
-                    Material red = GreyboxKit.GetMaterial("Item_Magnet", ItemPrefabBuilder.MagnetColor);
-                    HeldPart(root, PrimitiveType.Cube, new Vector3(-0.1f, 0.25f, 0f), new Vector3(0.07f, 0.3f, 0.07f), Vector3.zero, red);
-                    HeldPart(root, PrimitiveType.Cube, new Vector3(0.1f, 0.25f, 0f), new Vector3(0.07f, 0.3f, 0.07f), Vector3.zero, red);
-                    HeldPart(root, PrimitiveType.Cube, new Vector3(0f, 0.08f, 0f), new Vector3(0.27f, 0.07f, 0.07f), Vector3.zero, red);
-                    break;
-                case ItemIds.SwapBall:
-                    HeldPart(root, PrimitiveType.Sphere, new Vector3(0f, 0.12f, 0.05f), Vector3.one * 0.22f, Vector3.zero,
-                        GreyboxKit.GetMaterial("Item_SwapBall", ItemPrefabBuilder.SwapColor));
-                    break;
-                default: // crate
-                    HeldPart(root, PrimitiveType.Cube, new Vector3(0f, 0.1f, 0.05f), new Vector3(0.3f, 0.3f, 0.3f), Vector3.zero,
-                        GreyboxKit.GetMaterial("Item_Crate", ItemPrefabBuilder.CrateColor));
-                    break;
-            }
-            return root;
-        }
-
-        private static void HeldPart(GameObject root, PrimitiveType shape, Vector3 position, Vector3 scale, Vector3 euler, Material mat)
-        {
-            var part = GameObject.CreatePrimitive(shape);
-            Object.DestroyImmediate(part.GetComponent<Collider>());
-            part.transform.SetParent(root.transform, false);
-            part.transform.localPosition = position;
-            part.transform.localRotation = Quaternion.Euler(euler);
-            part.transform.localScale = scale;
-            var r = part.GetComponent<Renderer>();
-            r.sharedMaterial = mat;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         private static void SetArray(SerializedProperty prop, Object[] values)

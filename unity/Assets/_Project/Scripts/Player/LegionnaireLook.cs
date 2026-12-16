@@ -32,6 +32,8 @@ namespace BustWars.Game.Player
         [SerializeField] private float legSwingDeg = 42f;
         [SerializeField] private float fullSwingSpeed = 5f;
         [SerializeField] private float armLengthM = 0.4f;
+        [Tooltip("Two-handed objects: each hand this far from the middle.")]
+        [SerializeField] private Vector3 carryingHand = new Vector3(0.24f, -0.08f, -0.06f);
         [SerializeField] private float airSpeed = 2f;
         [Tooltip("Crouched: how far the top goes down, and how much it is squashed.")]
         [SerializeField] private float crouchDropM = 0.2f;
@@ -79,7 +81,13 @@ namespace BustWars.Game.Player
             if (cape != null) cape.localRotation = Quaternion.Euler(10f + 35f * amount - Mathf.Clamp(_rise * 4f, -60f, 10f), 0f, 0f);
 
             leftArm.localRotation = Quaternion.Euler(-swing * 0.8f - 60f * _air, 0f, -14f - 30f * _air);
-            if (held != null && held.HandBusy) Reach(rightArm, hand.localPosition);
+            leftArm.localScale = Vector3.one;
+            if (held != null && held.TwoHanded)
+            {
+                Reach(rightArm, hand.localPosition + carryingHand);
+                Reach(leftArm, hand.localPosition + Vector3.Scale(carryingHand, new Vector3(-1f, 1f, 1f)));
+            }
+            else if (held != null && held.HandBusy) Reach(rightArm, hand.localPosition);
             else
             {
                 rightArm.localRotation = Quaternion.Euler(swing * 0.8f - 60f * _air, 0f, 14f + 30f * _air);

@@ -278,6 +278,12 @@ namespace BustWars.Game.Network
             if (!IsOwner) _bow.PlayShotFeedback(charge, false);
         }
 
+        /// <summary>Host: the others see this player throw, place or use something.</summary>
+        public void AnnounceGesture()
+        {
+            if (IsServerInitialized) MeleeSwingRpc();
+        }
+
         [ObserversRpc(ExcludeOwner = true)]
         private void MeleeSwingRpc() { if (_heldView != null) _heldView.PlaySwing(); }
     }

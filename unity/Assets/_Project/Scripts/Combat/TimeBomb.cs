@@ -30,7 +30,6 @@ namespace BustWars.Game.Combat
         private float _litAt;
         private float _nextTick;
         private MaterialPropertyBlock _block;
-        private Color _baseColor;
 
         private void Awake()
         {
@@ -38,7 +37,7 @@ namespace BustWars.Game.Combat
             _item = GetComponent<WorldItem>();
             _net = GetComponent<NetworkRareItem>();
             _block = new MaterialPropertyBlock();
-            if (blinkRenderer != null) _baseColor = blinkRenderer.sharedMaterial.color;
+            _block.SetColor("_BaseColor", blinkColor);
             _item.Thrown += Light;
         }
 
@@ -86,8 +85,7 @@ namespace BustWars.Game.Combat
         private void ShowBlink(bool on)
         {
             if (blinkRenderer == null) return;
-            _block.SetColor("_BaseColor", on ? blinkColor : _baseColor);
-            blinkRenderer.SetPropertyBlock(_block);
+            blinkRenderer.SetPropertyBlock(on ? _block : null, 0); // the first material is the ball's, not the fuse's
         }
 
         private void Explode()

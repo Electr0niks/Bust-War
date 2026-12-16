@@ -26,20 +26,26 @@ namespace BustWars.Game.Combat
             {
                 case RareFx.Explosion:
                     SfxPlayer.PlayAt(Sfx.Boom, a);
-                    ImpactFx.Emit(Fx.Flash, a, 3, new Color(1f, 0.75f, 0.3f, 1f));
-                    ImpactFx.Emit(Fx.Dust, a, 40, new Color(0.35f, 0.33f, 0.3f, 0.9f));
+                    ImpactFx.Emit(Fx.Flash, a, 1, new Color(1f, 0.75f, 0.3f), 5f);
+                    ImpactFx.Emit(Fx.Sparks, a, 26, new Color(1f, 0.6f, 0.2f), 2.2f);
+                    ImpactFx.Emit(Fx.Ring, a, 1, new Color(1f, 0.85f, 0.6f), 4f);
+                    ImpactFx.Emit(Fx.Flash, a, 1, new Color(1f, 0.97f, 0.85f), 3f);
+                    for (int i = 0; i < 24; i++) // a round cloud, not a pile
+                        ImpactFx.Emit(Fx.Dust, a + Random.insideUnitSphere * 1.6f, 1, Color.Lerp(new Color(0.3f, 0.28f, 0.27f), new Color(1f, 0.55f, 0.2f), i % 4 == 0 ? 0.8f : 0f), 2.4f);
                     ImpactFx.Emit(Fx.Chips, a, 14, new Color(0.2f, 0.2f, 0.2f));
                     if (NearLocalPlayer(a, 12f)) GameFeel.Heavy();
                     break;
                 case RareFx.Swap:
                     SfxPlayer.PlayAt(Sfx.Swap, a);
                     SfxPlayer.PlayAt(Sfx.Swap, b);
-                    ImpactFx.Emit(Fx.Flash, a + Vector3.up, 2, new Color(0.75f, 0.4f, 1f, 1f));
-                    ImpactFx.Emit(Fx.Flash, b + Vector3.up, 2, new Color(0.75f, 0.4f, 1f, 1f));
+                    ImpactFx.Emit(Fx.Ring, a + Vector3.up * 0.1f, 1, new Color(0.75f, 0.4f, 1f), 1.5f);
+                    ImpactFx.Blow(a + Vector3.up, new Color(0.75f, 0.4f, 1f), 2f);
+                    ImpactFx.Emit(Fx.Ring, b + Vector3.up * 0.1f, 1, new Color(0.75f, 0.4f, 1f), 1.5f);
+                    ImpactFx.Blow(b + Vector3.up, new Color(0.75f, 0.4f, 1f), 2f);
                     break;
                 case RareFx.Strike:
                     SfxPlayer.PlayAt(Sfx.Strike, a);
-                    ImpactFx.Emit(Fx.Flash, a, 1, new Color(1f, 0.95f, 0.8f, 1f));
+                    ImpactFx.Blow(a, new Color(1f, 0.95f, 0.8f), 2f);
                     if (NearLocalPlayer(a, 6f)) GameFeel.Light();
                     break;
                 case RareFx.Roll:

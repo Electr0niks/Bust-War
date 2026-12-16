@@ -80,6 +80,46 @@ public class PiecesTests
     }
 }
 
+public class JoiningPiecesTests
+{
+    private readonly BalanceConfig _cfg = TestConfig.Load();
+
+    private bool Walls(float dx, float dz, bool turned) => Pieces.MayJoin(_cfg.building, StructureKind.StoneWall, 1f, 0.25f,
+        StructureKind.StoneWall, turned ? 0.25f : 1f, turned ? 1f : 0.25f, dx, dz);
+
+    [Fact]
+    public void Two_walls_close_a_corner_on_the_grid() => Assert.True(Walls(1f, 1f, turned: true));
+
+    [Fact]
+    public void A_wall_can_start_from_the_middle_of_another() => Assert.True(Walls(0f, 1f, turned: true));
+
+    [Fact]
+    public void A_wall_fills_a_gap_narrower_than_itself() => Assert.True(Walls(1f, 0f, turned: false));
+
+    [Fact]
+    public void Two_walls_never_share_the_same_place()
+    {
+        Assert.False(Walls(0f, 0f, turned: false));
+        Assert.False(Walls(0f, 0f, turned: true));
+    }
+
+    [Fact]
+    public void A_floor_reaches_the_foot_of_a_wall_but_does_not_run_through_it()
+    {
+        bool Floor(float dz) => Pieces.MayJoin(_cfg.building, StructureKind.Platform, 1f, 1f, StructureKind.StoneWall, 1f, 0.25f, 0f, dz);
+        Assert.True(Floor(1f));
+        Assert.False(Floor(0f));
+    }
+
+    [Theory]
+    [InlineData(1f, 2f)]
+    [InlineData(-1f, -2f)]
+    [InlineData(2f, 2f)]
+    [InlineData(0f, 0f)]
+    public void Walls_in_a_row_go_edge_to_edge(float aimed, float expected) =>
+        Assert.Equal(expected, Pieces.BesideInRow(aimed, 0f, 2f), 0.001f);
+}
+
 public class PieceDamageTests
 {
     private readonly BalanceConfig _cfg = TestConfig.Load();

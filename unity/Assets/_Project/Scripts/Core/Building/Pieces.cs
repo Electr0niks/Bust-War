@@ -77,6 +77,37 @@ namespace BustWars.Core.Building
             return AutoYawDeg(yaw, stepDeg > 0f ? stepDeg * 0.5f : 45f, 0);
         }
 
+        /// <summary>Pieces that stand up and follow each other in a line.</summary>
+        public static bool IsUpright(StructureKind kind) =>
+            kind == StructureKind.StoneWall || kind == StructureKind.Plank || kind == StructureKind.TeamDoor;
+
+        /// <summary>
+        /// Two pieces whose spaces overlap may still stand together, so that nothing built leaves a hole: where they
+        /// meet (a corner, a wall on the edge of a floor), and when two of the same kind cover each other in part to
+        /// close a gap narrower than a piece. Half sizes and offsets along the same two axes.
+        /// </summary>
+        public static bool MayJoin(BuildingConfig b, StructureKind a, float halfXa, float halfZa, StructureKind other, float halfXb, float halfZb,
+            float dx, float dz)
+        {
+            float ax = System.Math.Abs(dx), az = System.Math.Abs(dz);
+            float into = System.Math.Min(halfXa + halfXb - ax, halfZa + halfZb - az);
+            if (into <= b.jointOverlapM) return true;
+            bool fills = a == StructureKind.StoneWall || a == StructureKind.Plank || a == StructureKind.Platform;
+            bool sameWay = System.Math.Abs(halfXa - halfXb) < 0.01f;
+            return fills && a == other && sameWay && System.Math.Max(ax, az) >= b.gridM * 0.9f;
+        }
+
+        /// <summary>
+        /// Along a row: where a piece aimed at <paramref name="at"/> sits against a neighbor centered at
+        /// <paramref name="neighbor"/>, edge to edge; unchanged when it does not cover it.
+        /// </summary>
+        public static float BesideInRow(float at, float neighbor, float widthM)
+        {
+            float off = at - neighbor, far = System.Math.Abs(off);
+            if (far < 0.1f || far > widthM - 0.1f) return at;
+            return neighbor + (off > 0f ? widthM : -widthM);
+        }
+
         /// <summary>Nearest grid line.</summary>
         public static float Snap(float valueM, float gridM) =>
             gridM <= 0f ? valueM : (float)System.Math.Round(valueM / gridM, MidpointRounding.AwayFromZero) * gridM;

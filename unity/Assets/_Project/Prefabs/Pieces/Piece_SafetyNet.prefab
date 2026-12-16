@@ -49,6 +49,11 @@ MonoBehaviour:
   kind: 6
   material: {fileID: 2100000, guid: 0818ad4fd3a75d847bf462d9906cca31, type: 2}
   trimMaterial: {fileID: 2100000, guid: eb93167970218e9428d3a297550bf014, type: 2}
+  model: {fileID: 4300000, guid: 7afd1973ff03a014cbc3b8cb0da1b27b, type: 2}
+  modelMaterials:
+  - {fileID: 2100000, guid: 3c27a3b29fe393e46bab3d949048264a, type: 2}
+  - {fileID: 2100000, guid: 2bc5f162183eff34e9f69859ec638f5c, type: 2}
+  - {fileID: 2100000, guid: 0818ad4fd3a75d847bf462d9906cca31, type: 2}
   blueColor: {r: 0.25, g: 0.5, b: 1, a: 1}
   orangeColor: {r: 1, g: 0.55, b: 0.15, a: 1}
   blueSign: {fileID: 4300000, guid: b496f7cc03eae7b4c918410a1cab40ea, type: 2}

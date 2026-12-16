@@ -33,6 +33,9 @@ namespace BustWars.Game.Building
         [SerializeField] private StructureKind kind;
         [SerializeField] private Material material;
         [SerializeField] private Material trimMaterial;
+        [Tooltip("The detailed look, in the piece's frame, the size of its colliders. Without it: plain boxes.")]
+        [SerializeField] private Mesh model;
+        [SerializeField] private Material[] modelMaterials = new Material[0];
         [SerializeField] private Color blueColor = new Color(0.25f, 0.5f, 1f);
         [SerializeField] private Color orangeColor = new Color(1f, 0.55f, 0.15f);
 
@@ -114,6 +117,7 @@ namespace BustWars.Game.Building
             _colliders = colliders;
             _visual = new GameObject("Visual").transform;
             _visual.SetParent(transform, false);
+            if (model != null) AddModel();
             foreach (PieceBox box in PieceShapes.Boxes(cfg, kind))
             {
                 var col = new GameObject("Box").transform;
@@ -129,7 +133,7 @@ namespace BustWars.Game.Building
                     _doorPanelVisual = Part(_visual, "Panel", box.Center, box.Rotation, box.Size, trimMaterial);
                     continue;
                 }
-                _parts.Add(Part(_visual, "Part", box.Center, box.Rotation, box.Size, material));
+                if (model == null) _parts.Add(Part(_visual, "Part", box.Center, box.Rotation, box.Size, material));
                 AddCracks(box);
             }
             // The team strip: along the top edge, or across the high end of a ramp.
@@ -173,6 +177,25 @@ namespace BustWars.Game.Building
                 face.sharedMaterial = trimMaterial;
                 face.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
+        }
+
+        private void AddModel()
+        {
+            var look = new GameObject("Model");
+            look.transform.SetParent(_visual, false);
+            look.AddComponent<MeshFilter>().sharedMesh = model;
+            var r = look.AddComponent<MeshRenderer>();
+            r.sharedMaterials = modelMaterials;
+            _parts.Add(r);
+        }
+
+        // Pieces that cover each other in part have faces on the same plane: a hair of shift, steady for each place,
+        // keeps them from flickering.
+        private Vector3 Shift()
+        {
+            Vector3 p = transform.position;
+            int n = Mathf.RoundToInt(p.x) + 2 * Mathf.RoundToInt(p.z) + (Mathf.Abs(transform.forward.x) > 0.5f ? 2 : 0);
+            return Vector3.one * (((n % 4) + 4) % 4 * 0.003f);
         }
 
         private static Renderer Part(Transform parent, string name, Vector3 at, Quaternion rot, Vector3 size, Material mat)
@@ -340,11 +363,18 @@ namespace BustWars.Game.Building
             _shownFraction = f;
             int shown = Mathf.Clamp(Mathf.CeilToInt((1f - f) * CrackCount), 0, CrackCount);
             for (int i = 0; i < _cracks.Count; i++) _cracks[i].SetActive(i < shown);
-            if (material == null) return;
-            Color c = material.color;
             float k = Mathf.Lerp(0.65f, 1f, f);
-            _partBlock.SetColor("_BaseColor", new Color(c.r * k, c.g * k, c.b * k, c.a)); // glass keeps its transparency
-            foreach (Renderer r in _parts) r.SetPropertyBlock(f < 1f ? _partBlock : null); // intact pieces are drawn together
+            foreach (Renderer r in _parts)
+            {
+                Material[] mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null) continue;
+                    Color c = mats[i].color;
+                    _partBlock.SetColor("_BaseColor", new Color(c.r * k, c.g * k, c.b * k, c.a)); // glass keeps its transparency
+                    r.SetPropertyBlock(f < 1f ? _partBlock : null, i); // intact pieces are drawn together
+                }
+            }
         }
 
         /// <summary>Rules side: the builder's team owns the piece.</summary>
@@ -359,6 +389,7 @@ namespace BustWars.Game.Building
         public void ApplyTeam()
         {
             if (_trim == null) return;
+            _visual.localPosition = Shift();
             Color team = Team == Team.Blue ? blueColor : orangeColor;
             Material trim = Tinted(trimMaterial, team);
             _trim.sharedMaterial = trim;

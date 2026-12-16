@@ -150,6 +150,13 @@ namespace BustWars.Editor
             so.FindProperty("kind").enumValueIndex = (int)kind;
             so.FindProperty("material").objectReferenceValue = mat;
             so.FindProperty("trimMaterial").objectReferenceValue = trim;
+            var balance = JsonUtility.FromJson<Core.Config.BalanceConfig>(AssetDatabase.LoadAssetAtPath<TextAsset>(GreyboxKit.BalancePath).text);
+            Renderer look = PieceModels.Make(balance, kind).Build(root.transform, "Model", "Placed_" + kind);
+            so.FindProperty("model").objectReferenceValue = look.GetComponent<MeshFilter>().sharedMesh;
+            SerializedProperty mats = so.FindProperty("modelMaterials");
+            mats.arraySize = look.sharedMaterials.Length;
+            for (int i = 0; i < mats.arraySize; i++) mats.GetArrayElementAtIndex(i).objectReferenceValue = look.sharedMaterials[i];
+            Object.DestroyImmediate(look.gameObject);
             so.FindProperty("blueSign").objectReferenceValue = TeamSigns.SignMesh(Core.Match.Team.Blue, trim);
             so.FindProperty("orangeSign").objectReferenceValue = TeamSigns.SignMesh(Core.Match.Team.Orange, trim);
             so.ApplyModifiedPropertiesWithoutUndo();

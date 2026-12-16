@@ -32,8 +32,9 @@ namespace BustWars.Game.Building
     /// <summary>
     /// M4: turns "this player looks there" into a placement (GDD section 9, building comfort): on a floor the
     /// piece sits where the crosshair is; against a side (a wall, the edge of a platform) it goes next to it,
-    /// at the same level as the piece it touches, so bridges and walls extend without gaps. Everything snaps
-    /// to the grid and to the rotation step. Then the three limits and "something in the way".
+    /// at the same level as the piece it touches; a floor aimed at a floor or at the void carries on from the one
+    /// underfoot. Everything snaps to the grid and to the rotation step, and pieces may sink a little into each
+    /// other and into the scenery, so nothing leaves a hole. Then the three limits and "something in the way".
     /// Used by the local preview and again by the host, from the same position and yaw.
     /// </summary>
     [NoAutoStaticsCleanup] // only scratch buffers, nothing to reset between plays
@@ -42,22 +43,29 @@ namespace BustWars.Game.Building
         private const float FloorNormalY = 0.7f;
         private const float DropSearchM = 3f;
         private const float ClearanceM = 0.06f;
+        private const float SameLevelM = 0.15f;   // bases this close are brought to the same height
+        private const float VoidBelowM = 0.6f;    // aimed this far under the feet: the void, or another level
+        private const float GroundReliefM = 0.3f; // bumps of the ground never stop a piece
+        private const int MaxChain = 4;
 
-        private static readonly RaycastHit[] Hits = new RaycastHit[16];
-        private static readonly Collider[] Overlaps = new Collider[16];
+        private static readonly RaycastHit[] Hits = new RaycastHit[32];
+        private static readonly Collider[] Overlaps = new Collider[48];
 
         public static bool TryAim(BalanceConfig cfg, StructureKind kind, Vector3 eye, Vector3 look, int extraSteps,
             Collider self, out Placement placement)
         {
             placement = default;
             BuildingConfig b = cfg.building;
-            if (!Nearest(eye, look, b.reachM, self, out RaycastHit hit)) return false;
-
+            bool aimed = Nearest(eye, look, b.reachM, self, out RaycastHit hit);
             float lookYaw = Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg;
             float yaw = Pieces.AutoYawDeg(lookYaw, b.rotateStepDeg, extraSteps);
             Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
             PieceSize size = Pieces.Size(cfg, kind);
+            if ((kind == StructureKind.Platform || kind == StructureKind.Ramp)
+                && TryCarryOn(cfg, kind, eye, lookYaw, yaw, aimed, hit, self, out placement)) return true;
+            if (!aimed) return false;
 
+            if (Pieces.IsUpright(kind) && hit.normal.y < FloorNormalY && TryCarryOnRow(cfg, kind, yaw, hit, out placement)) return true;
             if (kind == StructureKind.Plank && TryWedge(cfg, hit.point, out placement)) return true;
 
             Vector3 at = hit.point;
@@ -69,14 +77,183 @@ namespace BustWars.Game.Building
                            + Mathf.Abs(Vector3.Dot(n, rot * Vector3.forward)) * size.DepthM * 0.5f;
                 at += n * (half + 0.02f);
                 var touched = hit.collider.GetComponentInParent<Structure>();
-                if (touched != null) at.y = touched.transform.position.y;
+                if (touched != null) at.y = LevelBeside(cfg, kind, touched, hit.point.y);
                 else if (Physics.Raycast(at + Vector3.up * 0.2f, Vector3.down, out RaycastHit floor, DropSearchM, ~0, QueryTriggerInteraction.Ignore))
                     at.y = floor.point.y;
             }
             at.x = Pieces.Snap(at.x, b.gridM);
             at.z = Pieces.Snap(at.z, b.gridM);
+            at.y = SameLevel(at);
+            if (Pieces.IsUpright(kind)) at = InRow(cfg, kind, at, yaw);
             placement = new Placement(kind, at, yaw);
             return true;
+        }
+
+        // Against a piece: its own base, or a roof when a floor is aimed at the upper half of a wall.
+        private static float LevelBeside(BalanceConfig cfg, StructureKind kind, Structure touched, float aimedY)
+        {
+            float foot = touched.transform.position.y, height = Pieces.Size(cfg, touched.Kind).HeightM;
+            bool wall = touched.Kind == StructureKind.StoneWall || touched.Kind == StructureKind.TeamDoor;
+            return kind == StructureKind.Platform && wall && aimedY > foot + height * 0.5f ? foot + height : foot;
+        }
+
+        // The ground is never quite flat: a piece takes the exact level of the closest one around it.
+        private static float SameLevel(Vector3 at)
+        {
+            var pieces = Structure.Active;
+            float best = 3f * 3f, y = at.y;
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                Vector3 d = pieces[i].transform.position - at;
+                float flat = d.x * d.x + d.z * d.z;
+                if (Mathf.Abs(d.y) > SameLevelM || flat >= best) continue;
+                best = flat;
+                y = pieces[i].transform.position.y;
+            }
+            return y;
+        }
+
+        // Walls in a row go edge to edge, unless the place is too narrow: then they cover each other in part.
+        private static Vector3 InRow(BalanceConfig cfg, StructureKind kind, Vector3 at, float yaw)
+        {
+            bool alongX = IsAlongX(yaw);
+            float width = Pieces.Size(cfg, kind).WidthM;
+            Vector3 beside = at;
+            if (!NeighborInRow(at, alongX, width, out float neighbor)) return at;
+            float moved = Pieces.BesideInRow(alongX ? at.x : at.z, neighbor, width);
+            if (alongX) beside.x = moved; else beside.z = moved;
+            return NeighborInRow(beside, alongX, width, out _) ? at : beside;
+        }
+
+        // The closest upright piece of the same row that a piece centered there would cover.
+        private static bool NeighborInRow(Vector3 at, bool alongX, float width, out float center)
+        {
+            center = 0f;
+            bool found = false;
+            float closest = width - 0.1f;
+            var pieces = Structure.Active;
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                Structure s = pieces[i];
+                if (!IsUprightAlong(s, alongX)) continue;
+                Vector3 d = s.transform.position - at;
+                float along = Mathf.Abs(alongX ? d.x : d.z), across = Mathf.Abs(alongX ? d.z : d.x);
+                if (across > 0.3f || Mathf.Abs(d.y) > SameLevelM || along >= closest) continue;
+                found = true;
+                closest = along;
+                center = alongX ? s.transform.position.x : s.transform.position.z;
+            }
+            return found;
+        }
+
+        private static bool IsUprightAlong(Structure s, bool alongX) =>
+            Pieces.IsUpright(s.Kind) && IsSquare(s.transform.eulerAngles.y) && IsAlongX(s.transform.eulerAngles.y) == alongX;
+
+        // A wall aimed at the face of a wall carries it on, on the side aimed at, instead of standing in front of it.
+        private static bool TryCarryOnRow(BalanceConfig cfg, StructureKind kind, float yaw, RaycastHit hit, out Placement placement)
+        {
+            placement = default;
+            var touched = hit.collider.GetComponentInParent<Structure>();
+            bool alongX = IsAlongX(yaw);
+            if (touched == null || !IsUprightAlong(touched, alongX)) return false;
+            Vector3 at = touched.transform.position;
+            float width = Pieces.Size(cfg, kind).WidthM, off = alongX ? hit.point.x - at.x : hit.point.z - at.z;
+            if (Mathf.Abs(alongX ? hit.normal.x : hit.normal.z) > 0.5f) return false; // its end: right next to it already
+            Vector3 step = (alongX ? Vector3.right : Vector3.forward) * (off >= 0f ? width : -width);
+            if (NeighborInRow(at + step, alongX, width, out _)) return false;
+            placement = new Placement(kind, at + step, yaw);
+            return true;
+        }
+
+        private static bool IsSquare(float yawDeg) => Mathf.Abs(Mathf.DeltaAngle(Mathf.Round(yawDeg / 90f) * 90f, yawDeg)) < 1f;
+
+        private static bool IsAlongX(float yawDeg) => Mathf.Abs(Mathf.Cos(yawDeg * Mathf.Deg2Rad)) > 0.5f;
+
+        // A floor or a ramp that carries on from a floor: the one aimed at, or the one underfoot when looking at the
+        // void (the edge to build from cannot be seen from above). From the ground, the first place past its edge.
+        private static bool TryCarryOn(BalanceConfig cfg, StructureKind kind, Vector3 eye, float lookYaw, float yaw, bool aimed, RaycastHit hit,
+            Collider self, out Placement placement)
+        {
+            placement = default;
+            Structure from = null;
+            RaycastHit under = default;
+            float feetY = self != null ? self.bounds.min.y : eye.y - 1.6f;
+            if (aimed && hit.normal.y >= FloorNormalY && hit.point.y > feetY - VoidBelowM)
+            {
+                var on = hit.collider.GetComponentInParent<Structure>();
+                if (on != null && (on.Kind == StructureKind.Ramp || (on.Kind == StructureKind.Platform && kind == StructureKind.Platform))) from = on;
+            }
+            if (from == null)
+            {
+                if (aimed && (hit.normal.y < FloorNormalY || hit.point.y > feetY - VoidBelowM)) return false;
+                if (!Nearest(eye, Vector3.down, eye.y - feetY + 0.6f, self, out under)) return false;
+                from = under.collider.GetComponentInParent<Structure>();
+            }
+            BuildingConfig b = cfg.building;
+            float way = Pieces.AutoYawDeg(lookYaw, 90f, 0);
+            Vector3 dir = Quaternion.Euler(0f, way, 0f) * Vector3.forward;
+            if (from == null) return TryPastEdge(cfg, kind, eye, dir, under.point.y, yaw, out placement);
+
+            float newHalf = Pieces.Size(cfg, kind).DepthM * 0.5f;
+            for (int i = 0; i < MaxChain; i++)
+            {
+                if (!TryTopAlong(cfg, from, dir, out float top)) return false;
+                Vector3 at = from.transform.position + dir * (Pieces.Size(cfg, from.Kind).DepthM * 0.5f + newHalf);
+                at.y = kind == StructureKind.Platform ? top - b.platformThicknessM : top;
+                Vector3 flat = new Vector3(at.x - eye.x, 0f, at.z - eye.z);
+                if (flat.magnitude - newHalf > b.reachM) return false;
+                Structure there = FloorAt(at, kind == StructureKind.Platform ? at.y : top - b.platformThicknessM);
+                if (there == null)
+                {
+                    placement = new Placement(kind, at, yaw);
+                    return true;
+                }
+                from = there;
+            }
+            return false;
+        }
+
+        // Level to walk on when leaving a floor that way: a ramp is left by its high or its low end.
+        private static bool TryTopAlong(BalanceConfig cfg, Structure from, Vector3 dir, out float top)
+        {
+            top = from.transform.position.y;
+            if (from.Kind == StructureKind.Platform) { top += cfg.building.platformThicknessM; return true; }
+            if (from.Kind != StructureKind.Ramp) return false;
+            float up = Vector3.Dot(from.transform.forward, dir);
+            if (up > 0.9f) top += cfg.building.rampRiseM;
+            return Mathf.Abs(up) > 0.9f;
+        }
+
+        private static Structure FloorAt(Vector3 at, float baseY)
+        {
+            var pieces = Structure.Active;
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                Vector3 d = pieces[i].transform.position - at;
+                if (pieces[i].Kind == StructureKind.Platform && Mathf.Abs(d.x) < 0.9f && Mathf.Abs(d.z) < 0.9f
+                    && Mathf.Abs(pieces[i].transform.position.y - baseY) < SameLevelM) return pieces[i];
+            }
+            return null;
+        }
+
+        private static bool TryPastEdge(BalanceConfig cfg, StructureKind kind, Vector3 eye, Vector3 dir, float groundY, float yaw, out Placement placement)
+        {
+            placement = default;
+            BuildingConfig b = cfg.building;
+            for (float d = b.reachM; d > 0.5f; d -= 0.25f)
+            {
+                Vector3 at = eye + dir * d;
+                at.x = Pieces.Snap(at.x, b.gridM);
+                at.z = Pieces.Snap(at.z, b.gridM);
+                at.y = groundY;
+                if (Ground(at) || !Ground(at - dir * (b.pieceWidthM * 0.5f + 0.15f))) continue;
+                if (kind == StructureKind.Platform) at.y -= b.platformThicknessM;
+                placement = new Placement(kind, at, yaw);
+                return true;
+            }
+            return false;
+
+            bool Ground(Vector3 p) => Physics.Raycast(p + Vector3.up * 0.4f, Vector3.down, 0.8f, ~0, QueryTriggerInteraction.Ignore);
         }
 
         // A plank aimed at a pedestal, or at the ground right next to it, lies flat against it as a wedge
@@ -148,7 +325,8 @@ namespace BustWars.Game.Building
             return PlacementResult.Ok;
         }
 
-        // Players, the bust, the islands' rock or another piece inside the space it takes. Loose objects get pushed.
+        // Players, the bust, a gold generator or another piece inside the space it takes. Loose objects get pushed.
+        // Pieces may meet (Pieces.MayJoin) and the scenery only stops a piece that would be deep inside it.
         private static bool InTheWay(BalanceConfig cfg, Placement p)
         {
             Bounds box = PieceShapes.Footprint(cfg, p.Kind);
@@ -159,9 +337,33 @@ namespace BustWars.Game.Building
             {
                 Rigidbody body = Overlaps[i].attachedRigidbody;
                 if (body != null && !body.isKinematic && body.GetComponent<WorldItem>() != null) continue;
+                var piece = Overlaps[i].GetComponentInParent<Structure>();
+                if (piece != null ? MayJoin(cfg, p, piece) : IsScenery(Overlaps[i])) continue;
                 return true;
             }
+
+            float side = cfg.building.sceneryOverlapM, relief = Mathf.Min(GroundReliefM, box.size.y * 0.5f);
+            Vector3 core = new Vector3(Mathf.Max(half.x - side, 0.01f), Mathf.Max(half.y - relief * 0.5f, 0.01f), Mathf.Max(half.z - side, 0.01f));
+            n = Physics.OverlapBoxNonAlloc(center + Vector3.up * (relief * 0.5f), core, Overlaps, p.Rotation, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (Overlaps[i].attachedRigidbody == null && Overlaps[i].GetComponentInParent<Structure>() == null) return true;
             return false;
+        }
+
+        private static bool IsScenery(Collider c) => c.attachedRigidbody == null && !(c is CharacterController)
+            && c.GetComponentInParent<Bust.BustController>() == null && c.GetComponentInParent<Economy.GoldGeneratorView>() == null
+            && c.GetComponentInParent<Match.RarePedestal>() == null;
+
+        private static bool MayJoin(BalanceConfig cfg, Placement p, Structure other)
+        {
+            float otherYaw = other.transform.eulerAngles.y;
+            if (!IsSquare(p.YawDeg) || !IsSquare(otherYaw)) return false; // a wedge lies at an angle
+            PieceSize a = Pieces.Size(cfg, p.Kind), o = Pieces.Size(cfg, other.Kind);
+            bool ax = IsAlongX(p.YawDeg), ox = IsAlongX(otherYaw);
+            Vector3 d = p.Position - other.transform.position;
+            if (d.y > o.HeightM - SameLevelM || -d.y > a.HeightM - SameLevelM) return true; // one stands on the other
+            return Pieces.MayJoin(cfg.building, p.Kind, (ax ? a.WidthM : a.DepthM) * 0.5f, (ax ? a.DepthM : a.WidthM) * 0.5f,
+                other.Kind, (ox ? o.WidthM : o.DepthM) * 0.5f, (ox ? o.DepthM : o.WidthM) * 0.5f, d.x, d.z);
         }
 
         // First thing hit that is not the builder's own body or a loose object.

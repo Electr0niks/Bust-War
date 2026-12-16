@@ -93,6 +93,12 @@ Retenus pour le lancement : voir « Idées validées » (GDD v1.3).
 
 ## Idées validées
 
+### Inventaire et construction (demandés par l'utilisateur le 16/12/2026, GDD v1.25)
+
+- Quantité visible sur chaque pile, emplacement en plus réservé à l'or.
+- Construction sans trous, et pièces posées plus belles.
+- Invitation des amis Steam depuis le jeu.
+
 ### Décor vivant (toute la liste validée par l'utilisateur le 16/12/2026, GDD v1.23)
 
 Purement visuel et sonore : jamais confondable avec un joueur ou un projectile, sans effet sur le jeu, coupé ou adouci par

@@ -3,7 +3,7 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.24), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.25), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
   `docs/TECH.md` (réseau, Steam, assets), `docs/QUALITY.md` (charte qualité), `docs/AUDIO_VFX.md` (sons et effets
   de chaque action), `docs/UI.md` + `docs/hud_mockup.svg` (interface).
@@ -38,7 +38,7 @@
 - Terrain d'essai des déplacements dans le navigateur : `tools/movement_lab/`.
 - Maquettes de la direction artistique : `tools/style_preview/`, images dans `docs/art/`.
 - `unity/Assets/_Project/Config/balance.json` : fichier d'équilibrage unique.
-- `unity/Assets/_Project/Localization/` : textes du jeu en français et en anglais (246 clés).
+- `unity/Assets/_Project/Localization/` : textes du jeu en français et en anglais (251 clés).
 - Outils : `tools/balance_check.py` (calculs d'équilibrage), `tools/map_svg.py` (schéma de la carte),
   `tools/hud_svg.py` (maquette de l'écran de jeu).
 - Outils installés sur le PC : CLI Unity 1.3.0 (`%LOCALAPPDATA%\Unity\bin\unity.exe`), éditeur 6000.7.0f1 avec
@@ -740,3 +740,10 @@ Aucun connu.
 - Nouvelle interface (police, icônes, boutique en cartes, visages sur les jauges) ; clics du lobby et de la boutique réparés.
 - Décor vivant (oiseaux, montgolfière, torches, orage, Bustus qui bâille) ; le menu ne reste plus dans l'orage.
 - Mains en première personne, objets détaillés en main et au sol, coups plus marqués.
+- Retours de l'utilisateur (GDD v1.25) : touches de travers après une chute corrigées (la caméra restait tournée par rapport
+  au corps), invitation Steam par une liste d'amis dans le jeu (la surcouche Steam n'existe que si Steam lance le jeu),
+  quantités visibles et emplacement réservé à l'or, pose sans trous (`Building/PlacementSolver`, `Pieces.MayJoin`),
+  pièces posées détaillées (`Editor/PieceModels`). À essayer à deux comptes Steam : l'invitation elle-même.
+  Vérifié : pont dans le vide, coins, trous d'un mètre, colonnes, rampes en étage (par script), client à 100 ms sans erreur,
+  builds sans erreur. 6 joueurs, 300 pièces : 160 images/s contre 155 avec l'ancien code mesuré juste avant (PC plus chargé que
+  lors des mesures précédentes). Réponse aux dialogues « scène modifiée » de l'éditeur : ouvrir une scène vide avant de changer de version.

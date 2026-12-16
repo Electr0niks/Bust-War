@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.24 du 16/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.25 du 16/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -31,7 +31,7 @@ Bust Wars est un party game multijoueur compétitif en **première personne**, e
 | Formats | 2v2 standard ; 1v1 et 3v3 sur la même carte |
 | Carte | Une seule arène symétrique, taille fixe, équilibrée pour le 2v2 |
 | Rôles | Un seul rôle, mêmes capacités pour tous |
-| Inventaire | Barre de 5 emplacements ; **tout s'empile sauf les armes** |
+| Inventaire | Barre de 5 emplacements, plus un réservé à l'or ; **tout s'empile sauf les armes** |
 | Vie | 100 PV, régénération après 5 s sans dégâts |
 | Combat | Les coups retirent de la vie **et** projettent la cible (projection fixe par arme) |
 | Mort | Par PV à zéro (inventaire au sol, ramassable) ou chute dans le vide (inventaire perdu) |
@@ -113,7 +113,7 @@ Priorité : des déplacements **très fluides et légers**, jamais lourds. Le ch
 
 ### Règles
 
-- Inventaire : 5 emplacements. **Les armes** (batte, maillet, pioche, arc, bombe) prennent un emplacement chacune et ne s'empilent pas. **Tout le reste s'empile** par type dans un seul emplacement (or, flèches, briques, caisses, planches, ventilateurs, défenses), jusqu'à 99 par pile. L'objet sélectionné est visible en main.
+- Inventaire : 5 emplacements. **Les armes** (batte, maillet, pioche, arc, bombe) prennent un emplacement chacune et ne s'empilent pas. **Tout le reste s'empile** par type dans un seul emplacement (or, flèches, briques, caisses, planches, ventilateurs, défenses), jusqu'à 99 par pile. Un sixième emplacement ne prend que **l'or** : il se remplit en premier, et seul l'or au-delà de 99 occupe les autres emplacements (dépensé en premier). La quantité de chaque pile est écrite sur son emplacement. L'objet sélectionné est visible en main.
 - Ramasser ou acheter un objet le range d'abord sur la pile du même type, sinon dans le premier emplacement libre. Si aucun n'est possible, le ramassage échoue et l'achat est grisé.
 - Un objet rangé n'est qu'une donnée (identifiant + quantité). Il ne redevient un objet physique qu'une fois lâché, lancé ou posé.
 - Vie : 100 PV. Après 5 s sans dégâts, +5 PV par seconde.
@@ -242,7 +242,7 @@ Règles :
 - Trois garde-fous seulement : pas de construction à moins de 3 m d'un point de réapparition ou d'une boutique ; hauteur maximale de 12 m au-dessus des îles ; 150 pièces posées au maximum par équipe (performances réseau).
 - Pose : sélectionner la pièce dans la barre (pas de mode construction séparé), aperçu transparent, clic gauche pour poser ; la pose est instantanée. Pour que construire ne soit jamais pénible :
   - **orientation automatique** : la pièce se tourne d'elle-même face au joueur, une rampe se tourne vers le haut de la surface visée ; R ne sert qu'à corriger ;
-  - **accroche intelligente** : l'aperçu s'aligne sur la grille et sur les bords des pièces voisines, sans trou ni chevauchement ; une planche posée contre le socle d'un buste se place d'elle-même en cale ;
+  - **accroche intelligente** : l'aperçu s'aligne sur la grille et sur les bords et à la hauteur des pièces voisines, **sans trou** : deux pièces peuvent se rentrer un peu l'une dans l'autre là où elles se touchent (coin, mur au bord d'un sol), deux pièces de même type peuvent se recouvrir en partie pour boucher un passage d'un mètre, et le décor ne gêne que s'il atteint le cœur de la pièce. Un mur visé sur un mur le prolonge du côté visé. Une plateforme ou une rampe visée vers le vide prolonge le sol sous les pieds, une plateforme visée en haut d'un mur se pose dessus. Les joueurs, les bustes et les générateurs d'or bloquent toujours la pose. Une planche posée contre le socle d'un buste se place d'elle-même en cale ;
   - **aperçu clair** : vert si la pose est possible, rouge sinon, avec la raison sous le viseur (`docs/UI.md`) ;
   - **pas d'aller-retour** : les pièces s'empilent dans l'inventaire (jusqu'à 99) ; on achète une fois à la boutique de sa base, puis on construit n'importe où.
 - Une pièce posée est définitive : pas d'annulation ni de remboursement (pour la reprendre, il faut la casser).
@@ -439,7 +439,7 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
 ```json
 {
   "player": { "maxHp": 100, "regenDelaySec": 5, "regenPerSec": 5, "respawnSec": 5, "respawnInvulnSec": 2, "ragdollSec": 1.5, "friendlyDamage": false,
-              "inventorySlots": 5, "maxStack": 99 },
+              "inventorySlots": 5, "maxStack": 99, "goldSlot": true },
   "match": { "prepSec": 120, "tensionAtSec": 900, "suddenDeathAtSec": 1500, "startPlanksPerPlayer": 4, "startGoldPerPlayer": 10, "voidCreditSec": 6,
              "defaultTeamSize": 2, "maxTeamSize": 3, "trainingBustResetSec": 3, "endTitlesCount": 4, "tipEverySec": 8 },
   "bust": { "fallAngleDeg": 35, "recoverDelaySec": 20, "recoverDegPerSec": 1, "pushBackDegPerSec": 3,
@@ -471,7 +471,8 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
     "doorThicknessM": 0.3, "slipperyThicknessM": 0.1, "trampolineHeightM": 0.4, "fanWidthM": 1, "fanHeightM": 1.2, "fanDepthM": 0.6,
     "pedestalRadiusM": 1.5, "pedestalHeightM": 1, "wedgeSnapRangeM": 1.2, "glassBellWidthM": 4.4, "glassBellHeightM": 5,
     "safetyNetWidthM": 4, "safetyNetHeightM": 1.2, "safetyNetThicknessM": 0.15, "safetyNetOffsetM": 2.6, "bustPieceRangeM": 8,
-    "wedgeContactM": 0.15, "bustPieceAttachM": 0.6 },
+    "wedgeContactM": 0.15, "bustPieceAttachM": 0.6,
+    "jointOverlapM": 0.3, "sceneryOverlapM": 0.5 },
   "defenses": { "slipperyPushSpeed": 4, "slipperyControl": 0.3, "trampolineKnockbackM": 10, "trampolineAngleDeg": 55,
     "fanRangeM": 6, "fanPlayerSpeed": 4, "fanObjectAccel": 25, "doorOpenDistanceM": 2 },
   "structureHp": { "plank": 10, "stoneWall": 60, "teamDoor": 30, "slipperyFloor": 10, "trampoline": 6,
@@ -502,6 +503,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.25 (16/12/2026)** : emplacement réservé à l'or et quantités affichées (section 4), pose des pièces sans trous (section 9), pièces posées plus détaillées, demandés par l'utilisateur.
 - **v1.24 (16/12/2026)** : mains visibles en première personne et coups plus marqués (section 11), demandés par l'utilisateur.
 - **v1.23 (16/12/2026)** : décor vivant (section 11), liste entière validée par l'utilisateur.
 - **v1.22 (16/12/2026)** : rendu rapproché de Moon Sweepers à la demande de l'utilisateur (section 11) : lumière douce et matières au lieu du cel-shading à contours noirs ; herbe, fleurs et vent. À confirmer par l'utilisateur sur captures.

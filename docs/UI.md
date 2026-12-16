@@ -18,8 +18,7 @@ Maquette générée par `python3 tools/hud_svg.py`.
 | Centre | Viseur | Point simple ; anneau de charge autour pendant un lancer ou un tir d'arc ; petit signe quand un coup touche |
 | Centre (sous le viseur) | Message de pose | En mode construction : « Trop près d'une réapparition », « Limite de 150 pièces atteinte »… |
 | Bas, gauche | PV | Barre de vie, chiffres ; effet sur les bords de l'écran quand on prend des coups |
-| Bas, centre | Barre d'inventaire | 5 emplacements numérotés 1 à 5, icône de l'objet et quantité ; l'emplacement actif est agrandi et surligné |
-| Bas, droite | Or | Toujours visible même si l'or est dans la barre, pour lire son compte vite |
+| Bas, centre | Barre d'inventaire | 5 emplacements numérotés 1 à 5, icône de l'objet et quantité, puis à part l'emplacement 6 réservé à l'or (pièce en filigrane quand il est vide) ; l'emplacement actif est agrandi et surligné |
 | Plein écran | Réapparition | Fondu, compte à rebours « Retour dans 5 », vue de sa base |
 
 ## Style
@@ -43,7 +42,7 @@ S'ouvre en interagissant (E) avec le comptoir de sa base ; on reste vulnérable 
 | Écran | Contenu |
 | --- | --- |
 | Menu principal | Jouer (créer un lobby), Entraînement, Réglages, Quitter. Les deux Bustus face à face en fond |
-| Lobby | Deux colonnes bleu / orange avec les avatars Steam, choix du format (1v1, 2v2, 3v3) par l'hôte, bouton « Inviter des amis » (fenêtre Steam), changer d'équipe, bouton « Prêt », l'hôte lance quand tout le monde est prêt |
+| Lobby | Deux colonnes bleu / orange avec les avatars Steam, choix du format (1v1, 2v2, 3v3) par l'hôte, bouton « Inviter des amis » (liste des amis connectés, dans le jeu ; aussi dans le menu pause pendant une partie ; l'ami invité voit « Rejoindre » sur son menu), changer d'équipe, bouton « Prêt », l'hôte lance quand tout le monde est prêt |
 | Pause (Échap) | Reprendre, Réglages, Quitter la partie. Le jeu continue derrière (partie en ligne) |
 | Réglages | Sensibilité, champ de vision, touches, volume (général, effets, musique, voix de Bustus), réduction des effets de caméra, qualité graphique, plein écran / fenêtré |
 | Résultats | Ralenti de la chute, équipe gagnante, puis les titres un par un, puis Revanche / Revanche équipes mélangées / Retour au lobby (choix de l'hôte) |

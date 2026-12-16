@@ -498,11 +498,17 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 - Un avertissement est apparu pendant un build Client et n'est pas revenu au suivant ; son texte n'a pas été relevé.
 - **Non vérifié** : le ressenti des gestes en jouant, la lisibilité du gros maillet en combat, un PC modeste.
 
+**Images Steam** (16/12/2026, `docs/STEAM.md` section 3) : bannières, capsules, logo et 6 captures par langue dans `docs/steam/`.
+- `Editor/SteamArtBuilder` photographie les deux Bustus, `tools/steam_art.py` pose le logo et fait les tailles.
+- Défaut trouvé pendant les captures et corrigé : les mains prenaient parfois le corps du joueur pour un mur, et l'arme
+  restait reculée, trop près de l'œil. Vérifié au bord d'une colonne (elle recule) et à découvert (elle ne recule plus).
+- Les captures sont mises en scène par script : à remplacer par de vraies parties. La bande-annonce reste à faire.
+
 ## Prochaine tâche
 
 **Validation du M6 par l'utilisateur** : toutes les étapes sont faites. Il reste à jouer à la main : les nouveaux sons et les voix
 de Bustus, la liste « fin du M5 » de `docs/PLAYTESTS.md` (de préférence à deux, sur deux PC), un PC modeste, puis les
-points de `docs/STEAM.md` (compte Steamworks, nom d'éditeur, images).
+points de `docs/STEAM.md` (compte Steamworks, nom d'éditeur, bande-annonce).
 
 **M4 (construction)**, lancé à la demande de l'utilisateur avant la validation du M3 à la main. Plan proposé :
 1. Pose : planche, plateforme, rampe, mur en pierre ; onglet « Défenses » de la boutique ; aperçu fantôme vert ou

@@ -103,3 +103,6 @@ $RECYCLE.BIN/
 # Node tooling (tools/style_preview)
 # ---------------------------------------------------------------
 node_modules/
+
+# Steam pictures before the logo (Bust Wars > Make Steam Pictures)
+docs/steam/plates/

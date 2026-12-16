@@ -116,20 +116,25 @@ pas de note, de prix, de date ni de « ajoute à ta liste ».
 
 | Image | Taille | État |
 | --- | --- | --- |
-| Bannière (header) | 920 × 430 | à faire |
-| Petite capsule | 462 × 174 | à faire |
-| Grande capsule | 1232 × 706 | à faire (**taille à vérifier**) |
-| Capsule verticale | 748 × 896 | à faire (**taille à vérifier**) |
-| Captures d'écran | au moins 5, 1920 × 1080 (**à vérifier**) | à faire, en vraie partie |
-| Bibliothèque : capsule | 600 × 900, logo obligatoire | à faire |
-| Bibliothèque : bannière | 920 × 430 | à faire |
-| Bibliothèque : grand fond | 3840 × 1240, **aucun texte**, sujet dans les 860 × 380 du centre | à faire |
-| Bibliothèque : logo | 1280 de large ou 720 de haut, PNG transparent | à faire |
+| Bannière (header) | 920 × 430 | **faite** : `header_920x430.png` |
+| Petite capsule | 462 × 174 | **faite** : `small_capsule_462x174.png` |
+| Grande capsule | 1232 × 706 | **faite** : `main_capsule_1232x706.png` (**taille à vérifier**) |
+| Capsule verticale | 748 × 896 | **faite** : `vertical_capsule_748x896.png` (**taille à vérifier**) |
+| Captures d'écran | au moins 5, 1920 × 1080 (**à vérifier**) | **6 faites**, en français et en anglais : `screenshots/fr`, `screenshots/en` |
+| Bibliothèque : capsule | 600 × 900, logo obligatoire | **faite** : `library_capsule_600x900.png` |
+| Bibliothèque : bannière | 920 × 430 | **faite** : `library_header_920x430.png` |
+| Bibliothèque : grand fond | 3840 × 1240, **aucun texte**, sujet dans les 860 × 380 du centre | **faite** : `library_hero_3840x1240.png` |
+| Bibliothèque : logo | 1280 de large ou 720 de haut, PNG transparent | **faite** : `library_logo_1280.png` |
 | Icône du jeu | `unity/Assets/_Project/Art/Icon.png` (1024 × 1024) | **faite** (menu Bust Wars > Make Icon) |
 | Bande-annonce | fortement conseillée | à faire |
 
-Visuel principal (GDD section 11) : les deux Bustus face à face, front contre front. Le fond du menu principal montre
-déjà la scène : elle peut servir de base.
+Visuel principal (GDD section 11) : les deux Bustus face à face, front contre front, entre les deux îles.
+
+Les images sont dans `docs/steam/`. Pour les refaire : menu **Bust Wars > Make Steam Pictures** (photos sans texte, dans
+`docs/steam/plates/`), puis `python tools/steam_art.py` (logo et tailles). Tout vient du jeu et de ces deux scripts.
+
+Les captures sont prises dans le jeu, à 4 joueurs, mais **mises en scène** : joueurs, objets et inclinaison du buste ont été
+placés par script, et le panneau de mesure et le bouton d'invitation cachés. À remplacer par des moments de vraies parties après les premiers tests.
 
 ## 4. Déclaration IA
 

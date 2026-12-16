@@ -82,6 +82,7 @@ namespace BustWars.Core.Config
         public bool friendlyDamage;
         public int inventorySlots;
         public int maxStack;
+        public bool goldSlot;           // one more slot, for gold only
     }
 
     [Serializable]
@@ -287,6 +288,8 @@ namespace BustWars.Core.Config
         public float safetyNetOffsetM;  // from the bust's center toward the void
         public float bustPieceRangeM;   // how close to its own bust a builder must be for the bell or the net
         public float wedgeContactM;     // gap allowed between a plank and the pedestal for it to count as a wedge
+        public float jointOverlapM;     // how far two pieces may sink into each other where they meet (corners)
+        public float sceneryOverlapM;   // how far a piece's sides may sink into the scenery
         public float bustPieceAttachM;  // a bell or net this close to its spot belongs to that bust
     }
 

@@ -8,14 +8,18 @@ using UnityEngine.UI;
 namespace BustWars.Game.UI
 {
     /// <summary>
-    /// Bottom-center hotbar (docs/UI.md): numbered slots with the item's picture and count, the active slot
-    /// bigger and highlighted, a pulse when a slot receives an item, the selected item's name above.
+    /// Bottom-center hotbar (docs/UI.md): numbered slots with the item's picture and count, the gold-only
+    /// slot set apart on the right, the active slot bigger and highlighted, a pulse when a slot receives an item, the selected item's name above.
     /// </summary>
     public sealed class HotbarView : MonoBehaviour
     {
         [SerializeField] private float slotSize = 72f;
         [SerializeField] private float spacing = 10f;
 
+        private const float PurseGap = 16f;
+        private static readonly Color EmptyPurse = new Color(1f, 1f, 1f, 0.3f);
+
+        private int _purse = -1;
         private Image[] _frames;
         private Image[] _selection;
         private Image[] _icons;
@@ -29,7 +33,8 @@ namespace BustWars.Game.UI
         private void Start()
         {
             Canvas canvas = UiFactory.CreateCanvas(transform, "HotbarCanvas", 10);
-            int n = BalanceLoader.Current != null ? BalanceLoader.Current.player.inventorySlots : 5;
+            int items = BalanceLoader.Current != null ? BalanceLoader.Current.player.inventorySlots : 5;
+            int n = items + (BalanceLoader.Current != null && BalanceLoader.Current.player.goldSlot ? 1 : 0);
             _frames = new Image[n];
             _selection = new Image[n];
             _icons = new Image[n];
@@ -37,11 +42,11 @@ namespace BustWars.Game.UI
             _pulse = new float[n];
             _shownIds = new string[n];
             _shownCounts = new int[n];
-            float width = n * slotSize + (n - 1) * spacing;
+            float width = items * slotSize + (items - 1) * spacing;
             var bottom = new Vector2(0.5f, 0f);
             for (int i = 0; i < n; i++)
             {
-                float x = -width * 0.5f + slotSize * 0.5f + i * (slotSize + spacing);
+                float x = -width * 0.5f + slotSize * 0.5f + i * (slotSize + spacing) + (i == items ? PurseGap : 0f);
                 _frames[i] = UiFactory.Panel(canvas.transform, $"Slot{i + 1}", bottom, new Vector2(x, 60f),
                     new Vector2(slotSize, slotSize), UiStyle.Hud);
                 _selection[i] = UiFactory.Panel(_frames[i].transform, "Selected", new Vector2(0.5f, 0.5f), Vector2.zero,
@@ -49,13 +54,15 @@ namespace BustWars.Game.UI
                 _selection[i].sprite = UiStyle.Frame;
                 _icons[i] = UiFactory.Image(_frames[i].transform, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero,
                     new Vector2(slotSize * 0.86f, slotSize * 0.86f), Color.white);
+                if (i == items) _purse = i;
                 Text number = UiFactory.Text(_frames[i].transform, "Number", new Vector2(0f, 1f), new Vector2(13f, -13f),
                     new Vector2(22f, 24f), 18);
                 number.color = UiStyle.Soft;
                 number.text = (i + 1).ToString();
-                _counts[i] = UiFactory.Text(_frames[i].transform, "Count", new Vector2(1f, 0f), new Vector2(-23f, 15f),
-                    new Vector2(30f, 24f), 24, TextAnchor.MiddleRight);
-                UiFactory.AddOutline(_counts[i], 1.5f);
+                _counts[i] = UiFactory.Text(_frames[i].transform, "Count", new Vector2(1f, 0f), new Vector2(-33f, 16f),
+                    new Vector2(56f, 40f), 28, TextAnchor.MiddleRight); // a lower box hides the number
+                UiFactory.AddOutline(_counts[i], 2f);
+                if (i == _purse) _counts[i].color = UiStyle.Gold;
             }
             _name = UiFactory.Text(canvas.transform, "SelectedName", bottom, new Vector2(0f, 60f + slotSize * 0.5f + 34f),
                 new Vector2(400f, 30f), 24);
@@ -111,7 +118,13 @@ namespace BustWars.Game.UI
                     _icons[i].sprite = UiTheme.IconOf(s.ItemId);
                     _icons[i].color = _icons[i].sprite != null ? Color.white : entry.iconColor;
                 }
-                _counts[i].text = s.Count > 1 ? s.Count.ToString() : string.Empty;
+                if (i == _purse && !has) // says what the empty slot is for
+                {
+                    _icons[i].enabled = true;
+                    _icons[i].sprite = UiTheme.IconOf(ItemIds.Gold);
+                    _icons[i].color = EmptyPurse;
+                }
+                _counts[i].text = s.Count > 1 || i == _purse ? s.Count.ToString() : string.Empty;
             }
             ItemStack sel = inv.Selected;
             _name.text = sel.IsEmpty ? string.Empty : Localizer.Get("item." + sel.ItemId);

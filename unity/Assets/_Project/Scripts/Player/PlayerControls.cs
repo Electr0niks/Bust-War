@@ -54,7 +54,7 @@ namespace BustWars.Game.Player
         public static InputAction Rotate { get; private set; }
         public static InputAction Scroll { get; private set; }
         public static InputAction Cancel { get; private set; }
-        public static readonly InputAction[] Slots = new InputAction[5];
+        public static readonly InputAction[] Slots = new InputAction[6];
 
         public static InputActionMap Map
         {

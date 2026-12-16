@@ -24,21 +24,25 @@ namespace BustWars.Core.Inventory
 
     /// <summary>
     /// Host-side hotbar (GDD section 4): fixed slots, stackables merge up to maxStack,
-    /// weapons take one slot each. Stored items are data only, never physics objects.
+    /// weapons take one slot each, and an extra last slot (the purse) only takes gold. Stored items are data only, never physics objects.
     /// </summary>
     public sealed class PlayerInventory
     {
         private readonly ItemStack[] _slots;
 
-        public PlayerInventory(int slotCount, int maxStack)
+        public PlayerInventory(int slotCount, int maxStack, bool purse = false)
         {
             if (slotCount <= 0) throw new ArgumentOutOfRangeException(nameof(slotCount));
             if (maxStack <= 0) throw new ArgumentOutOfRangeException(nameof(maxStack));
-            _slots = new ItemStack[slotCount];
+            _slots = new ItemStack[slotCount + (purse ? 1 : 0)];
+            PurseIndex = purse ? slotCount : -1;
             MaxStack = maxStack;
         }
 
+        /// <summary>Every slot, the purse included.</summary>
         public int SlotCount => _slots.Length;
+        /// <summary>The slot that only takes gold, -1 without one. Gold past a full purse goes to the other slots.</summary>
+        public int PurseIndex { get; }
         public int MaxStack { get; }
         public int SelectedIndex { get; private set; }
         public ItemStack Selected => _slots[SelectedIndex];
@@ -72,9 +76,11 @@ namespace BustWars.Core.Inventory
         {
             int fit = 0;
             bool stackable = ItemIds.IsStackable(itemId);
-            foreach (ItemStack s in _slots)
+            for (int i = 0; i < _slots.Length; i++)
             {
                 if (fit >= count) break;
+                if (!Takes(i, itemId)) continue;
+                ItemStack s = _slots[i];
                 if (s.IsEmpty) fit += stackable ? MaxStack : 1;
                 else if (stackable && s.ItemId == itemId) fit += MaxStack - s.Count;
             }
@@ -89,6 +95,12 @@ namespace BustWars.Core.Inventory
         {
             if (string.IsNullOrEmpty(itemId) || count <= 0) return 0;
             int remaining = count;
+            if (itemId == ItemIds.Gold && PurseIndex >= 0)
+            {
+                int moved = System.Math.Min(remaining, MaxStack - _slots[PurseIndex].Count);
+                _slots[PurseIndex] = new ItemStack(itemId, _slots[PurseIndex].Count + moved);
+                remaining -= moved;
+            }
 
             if (ItemIds.IsStackable(itemId))
             {
@@ -103,7 +115,7 @@ namespace BustWars.Core.Inventory
 
             for (int i = 0; i < _slots.Length && remaining > 0; i++)
             {
-                if (!_slots[i].IsEmpty) continue;
+                if (!_slots[i].IsEmpty || !Takes(i, itemId)) continue;
                 int moved = ItemIds.IsStackable(itemId) ? System.Math.Min(remaining, MaxStack) : 1;
                 _slots[i] = new ItemStack(itemId, moved);
                 remaining -= moved;
@@ -112,14 +124,19 @@ namespace BustWars.Core.Inventory
             return count - remaining;
         }
 
+        private bool Takes(int slot, string itemId) => slot != PurseIndex || itemId == ItemIds.Gold;
+
         /// <summary>Removes items across stacks (e.g. paying gold). All or nothing.</summary>
         public bool TryRemove(string itemId, int count)
         {
             if (count <= 0) return true;
             if (CountOf(itemId) < count) return false;
             int remaining = count;
-            for (int i = _slots.Length - 1; i >= 0 && remaining > 0; i--)
+            int last = PurseIndex >= 0 ? PurseIndex - 1 : _slots.Length - 1;
+            for (int n = last + 1; n >= 0 && remaining > 0; n--)
             {
+                int i = n > 0 ? n - 1 : PurseIndex; // the purse last: spending frees the other slots first
+                if (i < 0) continue;
                 if (_slots[i].ItemId != itemId) continue;
                 int taken = System.Math.Min(remaining, _slots[i].Count);
                 _slots[i] = new ItemStack(itemId, _slots[i].Count - taken);
@@ -168,7 +185,7 @@ namespace BustWars.Core.Inventory
 
         public PlayerInventory Clone()
         {
-            var copy = new PlayerInventory(_slots.Length, MaxStack);
+            var copy = new PlayerInventory(PurseIndex >= 0 ? PurseIndex : _slots.Length, MaxStack, PurseIndex >= 0);
             Array.Copy(_slots, copy._slots, _slots.Length);
             copy.SelectedIndex = SelectedIndex;
             return copy;

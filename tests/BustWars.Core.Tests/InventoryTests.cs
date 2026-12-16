@@ -136,4 +136,38 @@ public class InventoryTests
         inv.SetSlot(-1, ItemIds.Crate, 1);
         Assert.Equal(inv.MaxStack, inv.CountOf(ItemIds.Crate));
     }
+
+    [Fact]
+    public void The_purse_takes_gold_and_nothing_else()
+    {
+        var inv = new PlayerInventory(5, 99, purse: true);
+        Assert.Equal(6, inv.SlotCount);
+        inv.Add(ItemIds.Gold, 12);
+        Assert.Equal(12, inv[5].Count);
+        Assert.True(inv[0].IsEmpty);
+        Assert.Equal(5, inv.Add(ItemIds.Mallet, 6)); // the purse stays closed to weapons
+        Assert.Equal(0, inv.SpaceFor(ItemIds.Plank, 1));
+        Assert.Equal(87, inv.SpaceFor(ItemIds.Gold, 200));
+    }
+
+    [Fact]
+    public void Gold_past_a_full_purse_uses_the_other_slots_and_is_spent_first()
+    {
+        var inv = new PlayerInventory(5, 99, purse: true);
+        inv.Add(ItemIds.Gold, 120);
+        Assert.Equal(21, inv[0].Count);
+        Assert.True(inv.TryRemove(ItemIds.Gold, 30));
+        Assert.True(inv[0].IsEmpty);
+        Assert.Equal(90, inv[5].Count);
+    }
+
+    [Fact]
+    public void A_copy_keeps_the_purse()
+    {
+        var inv = new PlayerInventory(1, 99, purse: true);
+        inv.Add(ItemIds.Gold, 10);
+        Assert.Equal(1, inv.Clone().PurseIndex);
+        Assert.True(ShopRules.TryBuy(inv, ItemIds.Bat, 1, 10));
+        Assert.False(ShopRules.CanBuy(inv, ItemIds.Bat, 1, 0));
+    }
 }

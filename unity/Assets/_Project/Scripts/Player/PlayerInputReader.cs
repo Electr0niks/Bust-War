@@ -62,7 +62,7 @@ namespace BustWars.Game.Player
             }
         }
 
-        /// <summary>Slot key pressed this frame (0..4), or -1.</summary>
+        /// <summary>Slot key pressed this frame (0..5), or -1.</summary>
         public int SlotPressed
         {
             get

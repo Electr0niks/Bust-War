@@ -12,7 +12,7 @@ namespace BustWars.Game.Inventory
 {
     /// <summary>
     /// M1 step 5: the player's hotbar. Rules live in Core.Inventory.PlayerInventory; this script reads the
-    /// keys (E pick up, 1-5 and wheel select, G drop one) and spawns or removes the world objects.
+    /// keys (E pick up, 1-6 and wheel select, G drop one) and spawns or removes the world objects.
     /// M2: "Authority..." methods run the rules (offline or on the host); online, the local player's keys
     /// become requests to the host (PlayerActions), which sends the resulting inventory back.
     /// </summary>
@@ -49,7 +49,7 @@ namespace BustWars.Game.Inventory
                 return;
             }
             _items = balance.items;
-            Inventory = new PlayerInventory(balance.player.inventorySlots, balance.player.maxStack);
+            Inventory = new PlayerInventory(balance.player.inventorySlots, balance.player.maxStack, balance.player.goldSlot);
             _body = GetComponent<CharacterController>();
             _actions = GetComponent<PlayerActions>();
             _vitals = GetComponent<PlayerVitals>();

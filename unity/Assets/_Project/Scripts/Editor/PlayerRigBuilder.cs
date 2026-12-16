@@ -191,7 +191,7 @@ namespace BustWars.Editor
             hud.AddComponent<HotbarView>();
             hud.AddComponent<CrosshairView>();
             hud.AddComponent<HealthView>();
-            hud.AddComponent<GoldView>();
+            hud.AddComponent<ShopHintView>();
             hud.AddComponent<BuildHintView>();
             hud.AddComponent<ShopView>();
             hud.AddComponent<MessageView>();

@@ -67,6 +67,7 @@ namespace BustWars.Game.Combat
         [Tooltip("Bow: how the whole arm moves at full draw.")]
         [SerializeField] private Vector3 drawMove = new Vector3(-0.18f, 0.1f, 0.06f);
 
+        private readonly RaycastHit[] _walls = new RaycastHit[8];
         private HandPose _pose;
         private string _item = "\0";
         private float _equip;
@@ -177,14 +178,23 @@ namespace BustWars.Game.Combat
             _sprint = Mathf.Lerp(_sprint, sprint && !held.Swinging && held.Raised01 <= 0f ? 1f : 0f, ease);
             _fall = Mathf.Lerp(_fall, Mathf.Clamp(-v.y * fallMovePerSpeed, -0.05f, 0.07f), ease);
 
-            Transform eye = view.transform;
-            bool near = Physics.Raycast(eye.position, eye.forward, out RaycastHit wall, wallFromM, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            _wall = Mathf.Lerp(_wall, near && !held.Swinging ? 1f - wall.distance / wallFromM : 0f, ease);
+            _wall = Mathf.Lerp(_wall, held.Swinging ? 0f : 1f - WallDistance() / wallFromM, ease);
 
             float step = stepMoveM * feel.BobWeight * comfort;
             return new Vector3(_lag.x * comfort + Mathf.Cos(feel.Phase) * step,
                 _lag.y * comfort - Mathf.Abs(Mathf.Sin(feel.Phase)) * step + _fall * comfort - _sprint * sprintDropM - _wall * wallBackM * 0.25f,
                 -_wall * wallBackM);
+        }
+
+        // The eyes are at the edge of the player's own capsule: it is not a wall.
+        private float WallDistance()
+        {
+            Transform eye = view.transform;
+            int n = Physics.RaycastNonAlloc(eye.position, eye.forward, _walls, wallFromM, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float closest = wallFromM;
+            for (int i = 0; i < n; i++)
+                if (_walls[i].collider != motor.Controller) closest = Mathf.Min(closest, _walls[i].distance);
+            return closest;
         }
 
         private void Arm(Transform arm, int side, Vector3 hand, Vector3 from, Vector3 up)

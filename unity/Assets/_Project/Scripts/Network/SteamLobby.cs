@@ -1,9 +1,25 @@
 using System;
+using System.Collections.Generic;
 using Steamworks;
 using UnityEngine;
 
 namespace BustWars.Game.Network
 {
+    /// <summary>A friend connected to Steam, for the invitation list.</summary>
+    public readonly struct SteamFriend
+    {
+        public SteamFriend(ulong id, string name, bool inThisGame)
+        {
+            Id = id;
+            Name = name;
+            InThisGame = inThisGame;
+        }
+
+        public ulong Id { get; }
+        public string Name { get; }
+        public bool InThisGame { get; }
+    }
+
     /// <summary>
     /// M2 step 4: private Steam lobby (GDD: invite friends, no public matchmaking). The host creates a
     /// friends-only lobby (network.maxPlayers, 3v3 at most) and stores its SteamID in it; friends join from the invite or the Steam friends list
@@ -16,7 +32,9 @@ namespace BustWars.Game.Network
         private CallResult<LobbyCreated_t> _created;
         private Callback<GameLobbyJoinRequested_t> _joinRequested;
         private Callback<LobbyEnter_t> _entered;
+        private Callback<LobbyInvite_t> _invited;
         private CSteamID _lobby = CSteamID.Nil;
+        private CSteamID _invitedTo = CSteamID.Nil;
         private bool _hosting;
 
         /// <summary>Host: the lobby exists, friends can be invited.</summary>
@@ -25,6 +43,8 @@ namespace BustWars.Game.Network
         public event Action<string> JoinHost;
         /// <summary>Something failed, with the text key of the reason.</summary>
         public event Action<string> Failed;
+        /// <summary>A friend invites this player, with the friend's name.</summary>
+        public event Action<string> Invited;
 
         public bool HasLobby => _lobby != CSteamID.Nil;
 
@@ -56,12 +76,42 @@ namespace BustWars.Game.Network
             _created = CallResult<LobbyCreated_t>.Create(OnLobbyCreated);
             _joinRequested = Callback<GameLobbyJoinRequested_t>.Create(OnJoinRequested);
             _entered = Callback<LobbyEnter_t>.Create(OnLobbyEntered);
+            _invited = Callback<LobbyInvite_t>.Create(OnInvited);
         }
 
-        /// <summary>Host: opens the Steam overlay to invite friends to the lobby.</summary>
-        public void InviteFriends()
+        /// <summary>Friends connected right now: those already in this game first, then by name.</summary>
+        public static List<SteamFriend> OnlineFriends()
         {
-            if (HasLobby) SteamFriends.ActivateGameOverlayInviteDialog(_lobby);
+            var friends = new List<SteamFriend>();
+            if (!SteamSession.Ready) return friends;
+            int n = SteamFriends.GetFriendCount(EFriendFlags.k_EFriendFlagImmediate);
+            for (int i = 0; i < n; i++)
+            {
+                CSteamID id = SteamFriends.GetFriendByIndex(i, EFriendFlags.k_EFriendFlagImmediate);
+                if (SteamFriends.GetFriendPersonaState(id) == EPersonaState.k_EPersonaStateOffline) continue;
+                bool here = SteamFriends.GetFriendGamePlayed(id, out FriendGameInfo_t game) && game.m_gameID.AppID() == SteamUtils.GetAppID();
+                friends.Add(new SteamFriend(id.m_SteamID, SteamFriends.GetFriendPersonaName(id), here));
+            }
+            friends.Sort((a, b) => a.InThisGame != b.InThisGame ? (a.InThisGame ? -1 : 1)
+                : string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
+            return friends;
+        }
+
+        /// <summary>Host: invites this friend to the lobby. They get it in their game and in their Steam chat.</summary>
+        public bool Invite(ulong friendId) => HasLobby && SteamSession.Ready && SteamMatchmaking.InviteUserToLobby(_lobby, new CSteamID(friendId));
+
+        /// <summary>Joins the lobby of the last invitation received.</summary>
+        public void AcceptInvite()
+        {
+            if (_invitedTo != CSteamID.Nil && SteamSession.Ready) SteamMatchmaking.JoinLobby(_invitedTo);
+            _invitedTo = CSteamID.Nil;
+        }
+
+        private void OnInvited(LobbyInvite_t invite)
+        {
+            if (HasLobby || new CGameID(invite.m_ulGameID).AppID() != SteamUtils.GetAppID()) return;
+            _invitedTo = new CSteamID(invite.m_ulSteamIDLobby);
+            Invited?.Invoke(SteamFriends.GetFriendPersonaName(new CSteamID(invite.m_ulSteamIDUser)));
         }
 
         public void Leave()

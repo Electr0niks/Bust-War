@@ -38,6 +38,30 @@
       "text": "Format"
     },
     {
+      "key": "invite.nobody",
+      "text": "None of your friends are on Steam right now."
+    },
+    {
+      "key": "invite.more",
+      "text": "More friends"
+    },
+    {
+      "key": "invite.close",
+      "text": "Close"
+    },
+    {
+      "key": "invite.sent",
+      "text": "{0}: invitation sent"
+    },
+    {
+      "key": "invite.inGame",
+      "text": "{0} (has the game open)"
+    },
+    {
+      "key": "invite.received",
+      "text": "{0} invites you to their game"
+    },
+    {
       "key": "lobby.inviteFriends",
       "text": "Invite friends"
     },
@@ -704,10 +728,6 @@
     {
       "key": "net.steamUnavailable",
       "text": "Steam is not running: local network only"
-    },
-    {
-      "key": "net.steamLobbyReady",
-      "text": "Steam lobby ready: invite your friends"
     },
     {
       "key": "net.lobbyFailed",

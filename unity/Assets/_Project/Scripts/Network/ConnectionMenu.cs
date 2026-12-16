@@ -27,7 +27,6 @@ namespace BustWars.Game.Network
         private InputField _address;
         private Text _status;
         private Text _steamLabel;
-        private GameObject _inviteButton;
         private Selectable[] _panelControls = new Selectable[0];
         private bool _connecting;
 
@@ -153,7 +152,7 @@ namespace BustWars.Game.Network
                 Match.MatchDirector.TrainingRequested = false; // the next session is a normal one unless asked again
                 SetStatus("net.disconnected");
                 lobby.Leave();
-                _inviteButton.SetActive(false);
+                _steamLabel.text = Localizer.Get(SteamSession.Ready ? "net.steamReady" : "net.steamUnavailable");
             }
             if (!connected)
             {
@@ -162,11 +161,7 @@ namespace BustWars.Game.Network
             }
         }
 
-        private void OnLobbyReady()
-        {
-            _inviteButton.SetActive(true);
-            _steamLabel.text = Localizer.Get("net.steamLobbyReady");
-        }
+        private void OnLobbyReady() => _steamLabel.text = string.Empty; // the invite button takes its place
 
         private void SetStatus(string key) => _status.text = Localizer.Get(key);
 
@@ -216,16 +211,12 @@ namespace BustWars.Game.Network
             _status.horizontalOverflow = HorizontalWrapMode.Wrap;
             _status.text = string.Empty;
 
-            // Steam state, top right, and the invite button once the lobby exists (Escape frees the mouse to click).
+            // Steam state, top right, then the invite button once the lobby exists.
             var topRight = new Vector2(1f, 1f);
             _steamLabel = UiFactory.Text(canvas.transform, "SteamState", topRight, new Vector2(-220f, -30f), new Vector2(420f, 26f), 20,
                 TextAnchor.MiddleRight);
             _steamLabel.text = Localizer.Get(SteamSession.Ready ? "net.steamReady" : "net.steamUnavailable");
-            Button invite = UiFactory.Button(canvas.transform, "Invite", topRight, new Vector2(-150f, -80f), new Vector2(250f, 50f),
-                Localizer.Get("lobby.inviteFriends"));
-            invite.onClick.AddListener(lobby.InviteFriends);
-            _inviteButton = invite.gameObject;
-            _inviteButton.SetActive(false);
+            gameObject.AddComponent<SteamInviteView>().Build(lobby);
         }
     }
 }

@@ -28,9 +28,11 @@ namespace BustWars.Game.UI
         private void Start()
         {
             Canvas canvas = UiFactory.CreateCanvas(transform, "ClockCanvas", 15);
-            _clock = UiFactory.Text(canvas.transform, "Clock", new Vector2(0.5f, 1f), new Vector2(0f, -112f), new Vector2(400f, 30f), 24);
-            _countdown = UiFactory.Text(canvas.transform, "Countdown", new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(300f, 200f), 150);
-            _banner = UiFactory.Text(canvas.transform, "PhaseBanner", new Vector2(0.5f, 0.5f), new Vector2(0f, 180f), new Vector2(1000f, 90f), 64);
+            _clock = UiFactory.Pill(canvas.transform, "Clock", new Vector2(0.5f, 1f), new Vector2(0f, -122f), 40f, 26);
+            _countdown = UiFactory.Text(canvas.transform, "Countdown", new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(300f, 260f), 220);
+            UiFactory.AddOutline(_countdown, 6f);
+            _banner = UiFactory.Text(canvas.transform, "PhaseBanner", new Vector2(0.5f, 0.5f), new Vector2(0f, 180f), new Vector2(1400f, 130f), 100);
+            UiFactory.AddOutline(_banner, 5f);
             _banner.color = new Color(1f, 0.9f, 0.5f);
             _clock.text = _countdown.text = _banner.text = string.Empty;
         }

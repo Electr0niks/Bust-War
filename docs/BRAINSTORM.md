@@ -4,6 +4,19 @@ Règle : une idée rejetée ne doit pas être reproposée. Une idée validée do
 
 ## Idées à valider
 
+### Décor vivant (demandé par l'utilisateur le 16/12/2026)
+
+Purement visuel et sonore : jamais confondable avec un joueur ou un projectile, sans effet sur le jeu, coupé ou adouci par
+« Réduire les flashs et clignotements » pour ce qui clignote.
+
+- **Ciel** : vols d'oiseaux en V, nuages qui dérivent, montgolfière à l'effigie de Bustus au loin, feuilles et pétales au vent.
+- **Îles** : oiseaux posés sur les colonnes qui s'envolent quand on approche, papillons sur les fleurs, eau des fontaines
+  animée, petits cailloux qui tombent sous les bords.
+- **Coucher de soleil** : lucioles, torches qui s'allument, oiseaux qui rentrent.
+- **Orage** : éclairs dessinés au loin avec tonnerre en retard, pluie, bannières et herbe secouées par le vent.
+- **Joueurs et Bustus** : poussière sous les pas et à l'atterrissage, Bustus qui cligne des yeux, bâille et suit un oiseau
+  du regard.
+
 ### Catalogue d'idées (GDD section 16, après le lancement, après tests)
 
 **Offensifs**

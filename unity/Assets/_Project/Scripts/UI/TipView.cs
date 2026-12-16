@@ -24,8 +24,8 @@ namespace BustWars.Game.UI
             _group = canvas.gameObject.AddComponent<CanvasGroup>();
             _group.blocksRaycasts = false;
             _group.alpha = 0f;
-            Image back = UiFactory.Image(canvas.transform, "TipBack", new Vector2(0.5f, 0f), new Vector2(0f, 195f), new Vector2(1240f, 46f),
-                new Color(0f, 0f, 0f, 0.45f));
+            Image back = UiFactory.Panel(canvas.transform, "TipBack", new Vector2(0.5f, 0f), new Vector2(0f, 200f), new Vector2(1240f, 46f),
+                UiStyle.Hud);
             _text = UiFactory.Text(back.transform, "Tip", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 46f), 22);
             _text.horizontalOverflow = HorizontalWrapMode.Wrap;
             _text.resizeTextForBestFit = true; // long French tips shrink a little instead of overflowing

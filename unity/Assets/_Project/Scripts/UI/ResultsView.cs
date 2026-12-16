@@ -19,11 +19,13 @@ namespace BustWars.Game.UI
     {
         [SerializeField] private float firstTitleDelaySec = 1f;
         [SerializeField] private float titleEverySec = 0.8f;
-        [SerializeField] private Color blue = new Color(0.35f, 0.6f, 1f);
-        [SerializeField] private Color orange = new Color(1f, 0.55f, 0.2f);
+        [SerializeField] private Color blue = UiStyle.Blue;
+        [SerializeField] private Color orange = UiStyle.Orange;
 
         [Tooltip("Black bars over the game HUD while the fall is replayed.")]
         [SerializeField] private float barHeight = 140f;
+
+        private const float SignSize = 38f;
 
         private GameObject _panel;
         private GameObject _replayBars;
@@ -35,6 +37,8 @@ namespace BustWars.Game.UI
         private Button _lobby;
         private Text _waiting;
         private Image _sign;
+        private Image _medal; // the winning Bustus
+        private Image _face;
         private MatchDirector _director;
         private FallReplay _replay;
         private List<(EndTitle title, string player)> _titles = new List<(EndTitle, string)>();
@@ -43,26 +47,31 @@ namespace BustWars.Game.UI
 
         private void Start()
         {
-            Canvas canvas = UiFactory.CreateCanvas(transform, "ResultsCanvas", 40);
+            Canvas canvas = UiFactory.CreateCanvas(transform, "ResultsCanvas", 40, clickable: true);
             _panel = new GameObject("Results", typeof(RectTransform));
             _panel.transform.SetParent(canvas.transform, false);
             var centre = new Vector2(0.5f, 0.5f);
-            UiFactory.Image(_panel.transform, "Dim", centre, Vector2.zero, new Vector2(4000f, 3000f), new Color(0f, 0f, 0f, 0.65f));
-            _headline = UiFactory.Text(_panel.transform, "Headline", centre, new Vector2(0f, 230f), new Vector2(1000f, 120f), 96);
-            _winner = UiFactory.Text(_panel.transform, "Winner", centre, new Vector2(0f, 150f), new Vector2(1000f, 40f), 30);
-            _sign = UiFactory.TeamSign(_panel.transform, Team.Blue, centre, new Vector2(0f, 330f), 64f, blue);
+            UiFactory.Image(_panel.transform, "Dim", centre, Vector2.zero, new Vector2(4000f, 3000f), UiStyle.Dim);
+            _headline = UiFactory.Text(_panel.transform, "Headline", centre, new Vector2(0f, 225f), new Vector2(1400f, 170f), 140);
+            UiFactory.AddOutline(_headline, 6f);
+            _winner = UiFactory.Text(_panel.transform, "Winner", centre, new Vector2(0f, 135f), new Vector2(1000f, 44f), 34);
+            UiFactory.AddOutline(_winner, 2f);
+            _medal = UiFactory.Image(_panel.transform, "Medal", centre, new Vector2(0f, 395f), Vector2.one * 170f, blue, UiFactory.Disc);
+            _face = UiFactory.Picture(_medal.transform, "Face", centre, Vector2.zero, 200f, null);
+            UiFactory.Image(_medal.transform, "Badge", centre, new Vector2(68f, -58f), Vector2.one * 60f, UiStyle.Ink, UiFactory.Disc);
+            _sign = UiFactory.TeamSign(_medal.transform, Team.Blue, centre, new Vector2(68f, -58f), SignSize, blue);
             for (int i = 0; i < 6; i++)
             {
-                Text line = UiFactory.Text(_panel.transform, "Title_" + i, centre, new Vector2(0f, 70f - i * 46f), new Vector2(1000f, 40f), 30);
+                Text line = UiFactory.Pill(_panel.transform, "Title_" + i, centre, new Vector2(0f, 72f - i * 52f), 46f, 28);
                 _lines.Add(line);
             }
-            _rematch = UiFactory.Button(_panel.transform, "Rematch", centre, new Vector2(-370f, -250f), new Vector2(340f, 56f), Localizer.Get("results.rematch"));
+            _rematch = UiFactory.Button(_panel.transform, "Rematch", centre, new Vector2(-410f, -290f), new Vector2(360f, 70f), Localizer.Get("results.rematch"));
             _rematch.onClick.AddListener(() => OnChoice(0));
-            _shuffle = UiFactory.Button(_panel.transform, "RematchShuffle", centre, new Vector2(0f, -250f), new Vector2(380f, 56f), Localizer.Get("results.rematchShuffle"));
+            _shuffle = UiFactory.Button(_panel.transform, "RematchShuffle", centre, new Vector2(0f, -290f), new Vector2(430f, 70f), Localizer.Get("results.rematchShuffle"), UiStyle.Slate);
             _shuffle.onClick.AddListener(() => OnChoice(1));
-            _lobby = UiFactory.Button(_panel.transform, "BackToLobby", centre, new Vector2(370f, -250f), new Vector2(340f, 56f), Localizer.Get("results.backToLobby"));
+            _lobby = UiFactory.Button(_panel.transform, "BackToLobby", centre, new Vector2(410f, -290f), new Vector2(360f, 70f), Localizer.Get("results.backToLobby"), UiStyle.Slate);
             _lobby.onClick.AddListener(() => OnChoice(2));
-            _waiting = UiFactory.Text(_panel.transform, "Waiting", centre, new Vector2(0f, -250f), new Vector2(800f, 40f), 24);
+            _waiting = UiFactory.Text(_panel.transform, "Waiting", centre, new Vector2(0f, -290f), new Vector2(800f, 40f), 26);
             _waiting.text = Localizer.Get("results.waitHost");
             _panel.SetActive(false);
 
@@ -76,7 +85,7 @@ namespace BustWars.Game.UI
             UiFactory.Image(_replayBars.transform, "Bottom", new Vector2(0.5f, 0f), new Vector2(0f, barHeight * 0.5f), new Vector2(4000f, barHeight), Color.black);
             Text label = UiFactory.Text(_replayBars.transform, "Label", new Vector2(0.5f, 0f), new Vector2(0f, barHeight * 0.5f), new Vector2(600f, 40f), 30);
             label.text = Localizer.Get("results.replay");
-            label.color = new Color(1f, 0.85f, 0.3f);
+            label.color = UiStyle.Gold;
             _replayBars.SetActive(false);
         }
 
@@ -142,7 +151,10 @@ namespace BustWars.Game.UI
             bool won = me == null || me.Team == winner;
             _headline.text = Localizer.Get(won ? "results.victory" : "results.defeat");
             _headline.color = _sign.color = winner == Team.Blue ? blue : orange;
-            UiFactory.SetTeamSign(_sign, winner, 64f);
+            UiFactory.SetTeamSign(_sign, winner, SignSize);
+            _medal.color = Color.Lerp(_headline.color, UiStyle.Ink, 0.35f);
+            _face.sprite = UiTheme.FaceOf(winner, Core.Bust.BustMood.Haughty);
+            _face.enabled = _face.sprite != null;
             _winner.text = Localizer.Table != null
                 ? Localizer.Table.Format("results.teamWins", Localizer.Get("team." + winner))
                 : Localizer.Get("results.teamWins");

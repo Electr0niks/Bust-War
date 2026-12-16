@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a106a72f43d03314fa3645132d348650, type: 3}
+  m_Name: UiTheme
+  m_EditorClassIdentifier: BustWars.Game::BustWars.Game.UI.UiTheme
+  font: {fileID: 12800000, guid: 30e9b22a75ee83a4c87afed385e141bd, type: 3}
+  icons:
+  - id: gold
+    sprite: {fileID: 21300000, guid: a502446654e1691438201d78210b1544, type: 3}
+  - id: arrow
+    sprite: {fileID: 21300000, guid: 2ba1591edc82d0c409dd004d0b96b6c4, type: 3}
+  - id: brick
+    sprite: {fileID: 21300000, guid: 209def37c87e29e499dda856a05a887c, type: 3}
+  - id: crate
+    sprite: {fileID: 21300000, guid: df9c77f11086deb4aa27b31032ae5aa5, type: 3}
+  - id: plank
+    sprite: {fileID: 21300000, guid: af1179848e8054b4382181449455afa8, type: 3}
+  - id: fan
+    sprite: {fileID: 21300000, guid: 32ca7206c860fd64eb8b5a7d6bb74a2a, type: 3}
+  - id: stoneWall
+    sprite: {fileID: 21300000, guid: 3032a415184542445b53ffa0ece5658f, type: 3}
+  - id: teamDoor
+    sprite: {fileID: 21300000, guid: 3ae668bc6cc850e4cb72e7955cf7af41, type: 3}
+  - id: slipperyFloor
+    sprite: {fileID: 21300000, guid: 63b494d4b09817f42a63c1cbe8a7c2cc, type: 3}
+  - id: trampoline
+    sprite: {fileID: 21300000, guid: 1163f5e360518fd44a02cb932751e2cf, type: 3}
+  - id: glassBell
+    sprite: {fileID: 21300000, guid: ee558f03ebdb4e14091571e55603bb74, type: 3}
+  - id: safetyNet
+    sprite: {fileID: 21300000, guid: ccee4704b28de3948b6109bb8be294cb, type: 3}
+  - id: platform
+    sprite: {fileID: 21300000, guid: 99d3ee30be577e7469213916b263f3bd, type: 3}
+  - id: ramp
+    sprite: {fileID: 21300000, guid: 34b829bed070fab499ff797ff05eeade, type: 3}
+  - id: bat
+    sprite: {fileID: 21300000, guid: f785e5a1bb5edff429f062fcb02e2af8, type: 3}
+  - id: mallet
+    sprite: {fileID: 21300000, guid: ae554fddf1becf340b8bee038688dd79, type: 3}
+  - id: pickaxe
+    sprite: {fileID: 21300000, guid: 3483a18185b85af49a6030ec0569eb04, type: 3}
+  - id: bow
+    sprite: {fileID: 21300000, guid: e33cf6c79450a7848af3e0aca2c02b15, type: 3}
+  - id: bomb
+    sprite: {fileID: 21300000, guid: 1c22211bb714c8e458d4700f3f389c95, type: 3}
+  - id: bowlingBall
+    sprite: {fileID: 21300000, guid: 79ab11527c26fdc43bf56aed0a05da7e, type: 3}
+  - id: magnet
+    sprite: {fileID: 21300000, guid: 4274bb64f310a4c439326dfa4d563375, type: 3}
+  - id: swapBall
+    sprite: {fileID: 21300000, guid: be1951fd072425b43aff9bdca06ee519, type: 3}
+  - id: baseGenUpgrade
+    sprite: {fileID: 21300000, guid: 7571c055fc1367f419d0ae9257a032fe, type: 3}
+  - id: reinforcedPedestal
+    sprite: {fileID: 21300000, guid: b1b471650edef3a45acae7c5dcb5e828, type: 3}
+  - id: heart
+    sprite: {fileID: 21300000, guid: 7c088f583219d834bae207774461abdc, type: 3}
+  blueFaces:
+  - {fileID: 21300000, guid: 24e1bf64bf159f24ba2a6696c95e06a7, type: 3}
+  - {fileID: 21300000, guid: f25b330650cc9d540bd2487da8e7467b, type: 3}
+  - {fileID: 21300000, guid: 2313af8043f01a04cbcf952e6a6601c8, type: 3}
+  - {fileID: 21300000, guid: fb5fefb18c7e7f24e9a4ca555fef0d8d, type: 3}
+  - {fileID: 21300000, guid: 8a5e22b29473f2847bce1d0f8c9ae772, type: 3}
+  orangeFaces:
+  - {fileID: 21300000, guid: 6257c132dec637940b86422347416ded, type: 3}
+  - {fileID: 21300000, guid: 8b9539c78057d5d40abcd599e7932823, type: 3}
+  - {fileID: 21300000, guid: a1ebb9e3324048b4cb5998c32e8d5989, type: 3}
+  - {fileID: 21300000, guid: ba5b5527642a2bf4dadf92a1d96a5af6, type: 3}
+  - {fileID: 21300000, guid: b54bdc0df1eb61b46b57a72769d6ba9f, type: 3}

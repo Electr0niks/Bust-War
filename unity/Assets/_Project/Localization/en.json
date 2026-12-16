@@ -787,7 +787,7 @@
     },
     {
       "key": "shop.desc.planks4",
-      "text": "Low barrier (1 m), placed or thrown."
+      "text": "Low barrier (1 m), placed or thrown."
     },
     {
       "key": "shop.desc.arrows5",
@@ -823,7 +823,7 @@
     },
     {
       "key": "shop.desc.stoneWall",
-      "text": "Tall wall (2.5 m) nobody can jump. Withstands 60."
+      "text": "Tall wall (2.5 m) nobody can jump. Withstands 60."
     },
     {
       "key": "shop.desc.teamDoor",
@@ -839,7 +839,7 @@
     },
     {
       "key": "shop.desc.fan",
-      "text": "Blows players and objects in front of it (6 m). Withstands 15."
+      "text": "Blows players and objects in front of it (6 m). Withstands 15."
     },
     {
       "key": "shop.desc.glassBell",

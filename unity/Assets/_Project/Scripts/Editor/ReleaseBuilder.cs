@@ -27,6 +27,7 @@ namespace BustWars.Editor
         {
             ("Assets/ThirdParty/FishySteamworks/LICENSE.txt", "FishySteamworks.txt"),
             ("Assets/_Project/Audio/LICENSE_Kenney.txt", "Kenney.txt"),
+            ("Assets/_Project/Art/Fonts/LICENSE_LilitaOne.txt", "LilitaOne.txt"),
             ("Packages/com.rlabrecque.steamworks.net/LICENSE.md", "Steamworks.NET.txt")
         };
 

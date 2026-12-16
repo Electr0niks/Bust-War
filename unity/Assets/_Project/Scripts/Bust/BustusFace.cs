@@ -83,14 +83,36 @@ namespace BustWars.Game.Bust
             _bust = GetComponent<BustController>();
             _balance = BalanceLoader.Current;
             if (_balance == null || head == null) { enabled = false; return; }
+            RememberRest();
+            _shown = ForMood(BustMood.Haughty);
+        }
+
+        private void RememberRest()
+        {
             _headRest = head.localRotation;
             _headPos = head.localPosition;
             _chinPos = chin.localPosition;
             for (int i = 0; i < 2; i++) _browPos[i] = brows[i].localPosition;
             _sweatPos = new Vector3[sweat.Length];
             for (int i = 0; i < sweat.Length; i++) _sweatPos[i] = sweat[i].localPosition;
-            _shown = ForMood(BustMood.Haughty);
         }
+
+#if UNITY_EDITOR
+        /// <summary>Holds one expression, for the portraits of the interface (taken outside Play mode).</summary>
+        public void PoseForPicture(BustMood mood)
+        {
+            RememberRest();
+            Expression e = ForMood(mood);
+            e.Shake = 0f;
+            Show(e);
+            bool sweats = mood == BustMood.Panicked || mood == BustMood.Terrified;
+            foreach (Transform drop in sweat)
+            {
+                drop.gameObject.SetActive(sweats);
+                drop.localScale = Vector3.one * 2f; // still visible in a small portrait
+            }
+        }
+#endif
 
         private void OnEnable()
         {

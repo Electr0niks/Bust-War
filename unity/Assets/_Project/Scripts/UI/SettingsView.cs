@@ -23,7 +23,7 @@ namespace BustWars.Game.UI
 
         private GameObject _root;
         private readonly GameObject[] _pages = new GameObject[Tabs];
-        private readonly Image[] _tabImages = new Image[Tabs];
+        private readonly Button[] _tabs = new Button[Tabs];
         private readonly List<Action> _refreshers = new List<Action>();
         private readonly List<Text> _keyLabels = new List<Text>();
         private InputActionRebindingExtensions.RebindingOperation _rebind;
@@ -106,7 +106,7 @@ namespace BustWars.Game.UI
             for (int i = 0; i < Tabs; i++)
             {
                 _pages[i].SetActive(i == tab);
-                _tabImages[i].color = i == tab ? new Color(1f, 0.85f, 0.3f, 0.95f) : new Color(1f, 1f, 1f, 0.55f);
+                UiFactory.Paint(_tabs[i], i == tab ? UiStyle.Gold : UiStyle.Muted);
             }
         }
 
@@ -124,28 +124,25 @@ namespace BustWars.Game.UI
 
         private void Build()
         {
-            Canvas canvas = UiFactory.CreateCanvas(transform, "SettingsCanvas", 60);
-            canvas.gameObject.AddComponent<GraphicRaycaster>();
+            Canvas canvas = UiFactory.CreateCanvas(transform, "SettingsCanvas", 60, clickable: true);
             _root = canvas.gameObject;
             var center = new Vector2(0.5f, 0.5f);
 
-            Image backdrop = UiFactory.Image(canvas.transform, "Backdrop", center, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.55f));
-            backdrop.rectTransform.anchorMin = Vector2.zero;
-            backdrop.rectTransform.anchorMax = Vector2.one;
-            backdrop.raycastTarget = true; // blocks clicks on the menus behind
-            Image panel = UiFactory.Image(canvas.transform, "Panel", center, Vector2.zero, new Vector2(1000f, 760f), new Color(0.08f, 0.09f, 0.12f, 1f));
+            UiFactory.Veil(canvas.transform, UiStyle.Dim); // blocks clicks on the menus behind
+            Image panel = UiFactory.Window(canvas.transform, "Panel", center, Vector2.zero, new Vector2(1080f, 800f));
+            panel.color = new Color(UiStyle.Panel.r, UiStyle.Panel.g, UiStyle.Panel.b); // another menu may be right behind
 
-            Text title = UiFactory.Text(panel.transform, "Title", center, new Vector2(0f, 335f), new Vector2(900f, 50f), 34);
+            Text title = UiFactory.Text(panel.transform, "Title", center, new Vector2(0f, 350f), new Vector2(900f, 60f), 46);
             title.text = Localizer.Get("menu.settings");
 
             string[] tabKeys = { "settings.tabGeneral", "settings.tabPicture", "settings.tabSound", "settings.keys" };
             for (int i = 0; i < Tabs; i++)
             {
                 int tab = i;
-                Button b = UiFactory.Button(panel.transform, "Tab" + i, center, new Vector2(-345f + i * 230f, 265f), new Vector2(215f, 46f),
+                Button b = UiFactory.Button(panel.transform, "Tab" + i, center, new Vector2(-360f + i * 240f, 278f), new Vector2(226f, 56f),
                     Localizer.Get(tabKeys[i]));
                 b.onClick.AddListener(() => { ShowTab(tab); SfxPlayer.Play2D(Sfx.ShopOpen, 0.3f); });
-                _tabImages[i] = b.GetComponent<Image>();
+                _tabs[i] = b;
                 _pages[i] = UiFactory.Rect(panel.transform, "Page" + i, center, new Vector2(0f, -20f), new Vector2(1000f, 520f)).gameObject;
             }
 
@@ -154,7 +151,7 @@ namespace BustWars.Game.UI
             BuildSound(_pages[2].transform);
             BuildKeys(_pages[3].transform);
 
-            Button back = UiFactory.Button(panel.transform, "Back", center, new Vector2(0f, -330f), new Vector2(260f, 50f),
+            Button back = UiFactory.Button(panel.transform, "Back", center, new Vector2(0f, -342f), new Vector2(300f, 64f),
                 Localizer.Get("settings.back"));
             back.onClick.AddListener(Close);
         }
@@ -221,14 +218,14 @@ namespace BustWars.Game.UI
                 PlayerControls.Rebindable k = keys[i];
                 Text label = UiFactory.Text(page, "KeyLabel" + i, center, new Vector2(x - 85f, y), new Vector2(280f, 40f), 20, TextAnchor.MiddleLeft);
                 label.text = k.LabelArg > 0 ? string.Format(Localizer.Get(k.LabelKey), k.LabelArg) : Localizer.Get(k.LabelKey);
-                Button b = UiFactory.Button(page, "Key" + i, center, new Vector2(x + 140f, y), new Vector2(150f, 40f), string.Empty);
+                Button b = UiFactory.Button(page, "Key" + i, center, new Vector2(x + 140f, y), new Vector2(160f, 42f), string.Empty, UiStyle.Slate);
                 b.onClick.AddListener(() => StartRebind(index));
                 _keyLabels.Add(b.GetComponentInChildren<Text>());
             }
             Text hint = UiFactory.Text(page, "KeysHint", center, new Vector2(0f, -205f), new Vector2(900f, 26f), 20);
             hint.text = Localizer.Get("keys.hint");
             hint.color = new Color(1f, 1f, 1f, 0.65f);
-            Button reset = UiFactory.Button(page, "ResetKeys", center, new Vector2(0f, -250f), new Vector2(320f, 44f), Localizer.Get("keys.reset"));
+            Button reset = UiFactory.Button(page, "ResetKeys", center, new Vector2(0f, -250f), new Vector2(340f, 48f), Localizer.Get("keys.reset"), UiStyle.Muted);
             reset.onClick.AddListener(() =>
             {
                 if (_rebind != null) return;
@@ -265,8 +262,8 @@ namespace BustWars.Game.UI
         private void ChoiceRow(Transform page, int row, string labelKey, Func<string> show, Action next)
         {
             Label(page, row, labelKey);
-            Button b = UiFactory.Button(page, "Choice" + row, new Vector2(0.5f, 0.5f), new Vector2(180f, RowY(row)), new Vector2(400f, 46f),
-                string.Empty);
+            Button b = UiFactory.Button(page, "Choice" + row, new Vector2(0.5f, 0.5f), new Vector2(180f, RowY(row)), new Vector2(420f, 54f),
+                string.Empty, UiStyle.Slate);
             Text text = b.GetComponentInChildren<Text>();
             b.onClick.AddListener(() =>
             {

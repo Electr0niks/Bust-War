@@ -787,7 +787,7 @@
     },
     {
       "key": "shop.desc.planks4",
-      "text": "Barrière basse (1 m), se pose ou se lance."
+      "text": "Barrière basse (1 m), se pose ou se lance."
     },
     {
       "key": "shop.desc.arrows5",
@@ -823,7 +823,7 @@
     },
     {
       "key": "shop.desc.stoneWall",
-      "text": "Mur haut (2,5 m) qu'on ne saute pas. Résiste à 60."
+      "text": "Mur haut (2,5 m) qu'on ne saute pas. Résiste à 60."
     },
     {
       "key": "shop.desc.teamDoor",
@@ -839,7 +839,7 @@
     },
     {
       "key": "shop.desc.fan",
-      "text": "Souffle devant lui sur joueurs et objets (6 m). Résiste à 15."
+      "text": "Souffle devant lui sur joueurs et objets (6 m). Résiste à 15."
     },
     {
       "key": "shop.desc.glassBell",

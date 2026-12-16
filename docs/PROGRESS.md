@@ -197,6 +197,19 @@ M6, étape 6 faite : **performance** (budgets de `docs/QUALITY.md`, section 3).
   identiques à l'œil. **Non vérifié** : PC modeste, partie longue de 30 min, tests `Core` (la cale lit maintenant une liste ;
   ils tournent sur GitHub au prochain envoi).
 
+M6, ajout demandé par l'utilisateur : **nouvelle interface** (captures dans `docs/art/interface.png`).
+- Style regroupé dans `UI/UiStyle` (couleurs, formes arrondies) et `UI/UiFactory` ; police Lilita One (licence OFL, copiée avec
+  le build de sortie) ; boutons qui grossissent au survol, s'enfoncent et cliquent ; panneaux qui s'ouvrent en douceur.
+- Images des objets et visages de Bustus photographiés dans Unity : menu **Bust Wars > Make Interface Pictures**, scène de
+  l'arène ouverte (`Editor/ItemModels`, `Editor/UiPictureBuilder`), à relancer si un objet ou son visage change.
+- Jauges : portrait de chaque Bustus, dont l'expression suit l'inclinaison. Boutique en cartes sur deux colonnes.
+- **Deux bugs bloquants corrigés** : le lobby, la boutique et l'écran de fin ne recevaient aucun clic de souris (pas de
+  `GraphicRaycaster` ; les tests automatiques passaient par script) ; la boutique ne montrait que 4 des 10 défenses.
+- Vérifié par clics simulés à travers la vraie détection de souris : menu, réglages, boutique, lobby, lancement, fin, retour
+  au lobby ; client à 100 ms avec le build de sortie, 0 erreur ; 6 joueurs : 239 images/s dans le pire cas.
+- **Non vérifié** : à la main avec une vraie souris, en anglais, en 1440p ; son du survol et du clic ; titres de fin de partie affichés.
+- Suite demandée par l'utilisateur : rendre le décor vivant (idées dans `docs/BRAINSTORM.md`).
+
 M6, ajout demandé par l'utilisateur : **qualité d'image** (objectif : se rapprocher de Moon Sweepers ; avant et après dans
 `docs/art/look_before_after.png`).
 - Le shader `BustWars/Stylized` remplace `BustWars/Toon` : lumière progressive, ombres douces, reflets et grain propres à
@@ -696,3 +709,4 @@ Aucun connu.
 - M6 étape 5 : accessibilité. M6 étape 6 : performance.
 - M6 étape 7 : revue de code du M6 (10 corrections), menu et icône, build de sortie, textes de la page Steam. M6 à valider.
 - Rendu refait dans l'esprit de Moon Sweepers (lumière douce, matières, herbe, vent) ; interface à suivre.
+- Nouvelle interface (police, icônes, boutique en cartes, visages sur les jauges) ; clics du lobby et de la boutique réparés.

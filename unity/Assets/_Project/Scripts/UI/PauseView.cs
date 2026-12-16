@@ -78,26 +78,22 @@ namespace BustWars.Game.UI
 
         private void Build()
         {
-            Canvas canvas = UiFactory.CreateCanvas(transform, "PauseCanvas", 50);
-            canvas.gameObject.AddComponent<GraphicRaycaster>();
+            Canvas canvas = UiFactory.CreateCanvas(transform, "PauseCanvas", 50, clickable: true);
             _root = canvas.gameObject;
             var center = new Vector2(0.5f, 0.5f);
-            Image backdrop = UiFactory.Image(canvas.transform, "Backdrop", center, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.45f));
-            backdrop.rectTransform.anchorMin = Vector2.zero;
-            backdrop.rectTransform.anchorMax = Vector2.one;
-            backdrop.raycastTarget = true;
-            Image panel = UiFactory.Image(canvas.transform, "Panel", center, Vector2.zero, new Vector2(460f, 340f), new Color(0f, 0f, 0f, 0.75f));
+            UiFactory.Veil(canvas.transform, UiStyle.Dim);
+            Image panel = UiFactory.Window(canvas.transform, "Panel", center, Vector2.zero, new Vector2(480f, 400f));
 
-            Text title = UiFactory.Text(panel.transform, "Title", center, new Vector2(0f, 120f), new Vector2(420f, 50f), 34);
+            Text title = UiFactory.Text(panel.transform, "Title", center, new Vector2(0f, 142f), new Vector2(420f, 60f), 46);
             title.text = Localizer.Get("pause.title");
-            Button resume = UiFactory.Button(panel.transform, "Resume", center, new Vector2(0f, 45f), new Vector2(320f, 50f),
+            Button resume = UiFactory.Button(panel.transform, "Resume", center, new Vector2(0f, 55f), new Vector2(360f, 64f),
                 Localizer.Get("pause.resume"));
             resume.onClick.AddListener(() => SetOpen(false));
-            Button settings = UiFactory.Button(panel.transform, "Settings", center, new Vector2(0f, -20f), new Vector2(320f, 50f),
-                Localizer.Get("menu.settings"));
+            Button settings = UiFactory.Button(panel.transform, "Settings", center, new Vector2(0f, -27f), new Vector2(360f, 64f),
+                Localizer.Get("menu.settings"), UiStyle.Slate);
             settings.onClick.AddListener(() => { if (SettingsView.Instance != null) SettingsView.Instance.Open(); });
-            Button leave = UiFactory.Button(panel.transform, "Leave", center, new Vector2(0f, -85f), new Vector2(320f, 50f),
-                Localizer.Get("pause.leaveMatch"));
+            Button leave = UiFactory.Button(panel.transform, "Leave", center, new Vector2(0f, -109f), new Vector2(360f, 64f),
+                Localizer.Get("pause.leaveMatch"), UiStyle.Red);
             leave.onClick.AddListener(Leave);
         }
     }

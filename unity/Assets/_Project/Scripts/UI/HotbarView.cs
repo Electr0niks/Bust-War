@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace BustWars.Game.UI
 {
     /// <summary>
-    /// Bottom-center hotbar (docs/UI.md): numbered slots with the item color and count, the active slot
+    /// Bottom-center hotbar (docs/UI.md): numbered slots with the item's picture and count, the active slot
     /// bigger and highlighted, a pulse when a slot receives an item, the selected item's name above.
     /// </summary>
     public sealed class HotbarView : MonoBehaviour
@@ -17,6 +17,7 @@ namespace BustWars.Game.UI
         [SerializeField] private float spacing = 10f;
 
         private Image[] _frames;
+        private Image[] _selection;
         private Image[] _icons;
         private Text[] _counts;
         private Text _name;
@@ -30,6 +31,7 @@ namespace BustWars.Game.UI
             Canvas canvas = UiFactory.CreateCanvas(transform, "HotbarCanvas", 10);
             int n = BalanceLoader.Current != null ? BalanceLoader.Current.player.inventorySlots : 5;
             _frames = new Image[n];
+            _selection = new Image[n];
             _icons = new Image[n];
             _counts = new Text[n];
             _pulse = new float[n];
@@ -40,18 +42,24 @@ namespace BustWars.Game.UI
             for (int i = 0; i < n; i++)
             {
                 float x = -width * 0.5f + slotSize * 0.5f + i * (slotSize + spacing);
-                _frames[i] = UiFactory.Image(canvas.transform, $"Slot{i + 1}", bottom, new Vector2(x, 60f),
-                    new Vector2(slotSize, slotSize), new Color(0f, 0f, 0f, 0.45f));
+                _frames[i] = UiFactory.Panel(canvas.transform, $"Slot{i + 1}", bottom, new Vector2(x, 60f),
+                    new Vector2(slotSize, slotSize), UiStyle.Hud);
+                _selection[i] = UiFactory.Panel(_frames[i].transform, "Selected", new Vector2(0.5f, 0.5f), Vector2.zero,
+                    Vector2.one * (slotSize + 6f), UiStyle.Gold);
+                _selection[i].sprite = UiStyle.Frame;
                 _icons[i] = UiFactory.Image(_frames[i].transform, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero,
-                    new Vector2(slotSize * 0.55f, slotSize * 0.55f), Color.white);
-                Text number = UiFactory.Text(_frames[i].transform, "Number", new Vector2(0f, 1f), new Vector2(12f, -12f),
-                    new Vector2(22f, 24f), 20);
+                    new Vector2(slotSize * 0.86f, slotSize * 0.86f), Color.white);
+                Text number = UiFactory.Text(_frames[i].transform, "Number", new Vector2(0f, 1f), new Vector2(13f, -13f),
+                    new Vector2(22f, 24f), 18);
+                number.color = UiStyle.Soft;
                 number.text = (i + 1).ToString();
-                _counts[i] = UiFactory.Text(_frames[i].transform, "Count", new Vector2(1f, 0f), new Vector2(-16f, 14f),
-                    new Vector2(30f, 24f), 22, TextAnchor.MiddleRight);
+                _counts[i] = UiFactory.Text(_frames[i].transform, "Count", new Vector2(1f, 0f), new Vector2(-23f, 15f),
+                    new Vector2(30f, 24f), 24, TextAnchor.MiddleRight);
+                UiFactory.AddOutline(_counts[i], 1.5f);
             }
             _name = UiFactory.Text(canvas.transform, "SelectedName", bottom, new Vector2(0f, 60f + slotSize * 0.5f + 34f),
-                new Vector2(400f, 30f), 22);
+                new Vector2(400f, 30f), 24);
+            UiFactory.AddOutline(_name, 1.5f);
 
             LocalPlayer.Changed += Bind;
             Bind();
@@ -98,7 +106,11 @@ namespace BustWars.Game.UI
                 ItemCatalog.Entry entry = default;
                 bool has = !s.IsEmpty && holder.Catalog.TryGet(s.ItemId, out entry);
                 _icons[i].enabled = has;
-                if (has) _icons[i].color = entry.iconColor;
+                if (has)
+                {
+                    _icons[i].sprite = UiTheme.IconOf(s.ItemId);
+                    _icons[i].color = _icons[i].sprite != null ? Color.white : entry.iconColor;
+                }
                 _counts[i].text = s.Count > 1 ? s.Count.ToString() : string.Empty;
             }
             ItemStack sel = inv.Selected;
@@ -114,7 +126,7 @@ namespace BustWars.Game.UI
                 _pulse[i] = Mathf.Max(0f, _pulse[i] - Time.unscaledDeltaTime * 4f);
                 float scale = (i == selected ? 1.18f : 1f) + 0.15f * _pulse[i];
                 _frames[i].rectTransform.localScale = new Vector3(scale, scale, 1f);
-                _frames[i].color = i == selected ? new Color(1f, 0.85f, 0.3f, 0.75f) : new Color(0f, 0f, 0f, 0.45f);
+                if (_selection[i].enabled != (i == selected)) _selection[i].enabled = i == selected;
             }
         }
     }

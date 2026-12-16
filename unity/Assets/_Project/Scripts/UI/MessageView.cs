@@ -21,7 +21,7 @@ namespace BustWars.Game.UI
         private void Start()
         {
             Canvas canvas = UiFactory.CreateCanvas(transform, "MessageCanvas", 20);
-            _toast = UiFactory.Text(canvas.transform, "Toast", new Vector2(0.5f, 0f), new Vector2(0f, 190f), new Vector2(600f, 32f), 24);
+            _toast = UiFactory.Pill(canvas.transform, "Toast", new Vector2(0.5f, 0f), new Vector2(0f, 200f), 46f, 26);
             _toast.text = string.Empty;
 
             LocalPlayer.Changed += BindPlayer;

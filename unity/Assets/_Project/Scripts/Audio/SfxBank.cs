@@ -34,6 +34,8 @@ namespace BustWars.Game.Audio
         Purchase,     // till of the shop
         ShopOpen,     // counter opens
         ShopClose,    // counter closes
+        UiHover,      // the mouse enters a button
+        UiClick,      // a button is pressed
         Boom,         // bomb explosion
         Fuse,         // lit bomb tick
         Swap,         // swap ball: two players trade places
@@ -155,6 +157,8 @@ namespace BustWars.Game.Audio
                 case Sfx.BowShot: return Tone("BowShot", 0.2f, 140f, 110f, 0.1f, 0.7f);
                 case Sfx.Coin: return Arpeggio("Coin", new[] { 1319f, 1760f }, 0.05f);
                 case Sfx.Purchase: return Arpeggio("Purchase", new[] { 880f, 1109f, 1319f, 1760f }, 0.06f);
+                case Sfx.UiHover: return Tone("UiHover", 0.035f, 950f, 1050f, 0f, 0.25f);
+                case Sfx.UiClick: return Tone("UiClick", 0.06f, 520f, 380f, 0.12f, 0.45f);
                 case Sfx.ShopOpen: return Tone("ShopOpen", 0.12f, 500f, 800f, 0.05f, 0.4f);
                 case Sfx.ShopClose: return Tone("ShopClose", 0.12f, 800f, 500f, 0.05f, 0.4f);
                 case Sfx.Boom: return Noise("Boom", 0.9f, 0.9f, 1f, attack: 0.01f);

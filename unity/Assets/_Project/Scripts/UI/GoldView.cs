@@ -31,14 +31,12 @@ namespace BustWars.Game.UI
         {
             Canvas canvas = UiFactory.CreateCanvas(transform, "GoldCanvas", 11);
             var bottom = new Vector2(0.5f, 0f);
-            _coin = UiFactory.Image(canvas.transform, "Coin", bottom, new Vector2(270f, 60f), new Vector2(30f, 30f),
-                new Color(1f, 0.82f, 0.2f));
-            _coin.sprite = UiFactory.RoundSprite(64, 0f);
-            _amount = UiFactory.Text(canvas.transform, "Amount", bottom, new Vector2(330f, 60f), new Vector2(80f, 34f), 26,
-                TextAnchor.MiddleLeft);
-            _amount.color = new Color(1f, 0.88f, 0.4f);
-            _hint = UiFactory.Text(canvas.transform, "ShopHint", new Vector2(0.5f, 0.5f), new Vector2(0f, -70f),
-                new Vector2(500f, 30f), 20);
+            Image back = UiFactory.Panel(canvas.transform, "Gold", bottom, new Vector2(310f, 60f), new Vector2(140f, 50f), UiStyle.Hud);
+            var left = new Vector2(0f, 0.5f);
+            _coin = UiFactory.Picture(back.transform, "Coin", left, new Vector2(28f, 0f), 52f, UiTheme.IconOf(ItemIds.Gold));
+            _amount = UiFactory.Text(back.transform, "Amount", left, new Vector2(98f, 0f), new Vector2(80f, 40f), 30, TextAnchor.MiddleLeft);
+            _amount.color = UiStyle.Gold;
+            _hint = UiFactory.Pill(canvas.transform, "ShopHint", new Vector2(0.5f, 0.5f), new Vector2(0f, -76f), 38f, 22);
             LocalPlayer.Changed += Bind;
             Bind();
         }

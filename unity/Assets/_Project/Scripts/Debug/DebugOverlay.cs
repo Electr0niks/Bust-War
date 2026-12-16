@@ -44,6 +44,7 @@ namespace BustWars.Game.DebugTools
                 new Vector2(360f, 140f), new Color(0f, 0f, 0f, 0.45f)).gameObject;
             _text = UiFactory.Text(_panel.transform, "Text", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(340f, 130f), 16,
                 TextAnchor.UpperLeft);
+            _text.horizontalOverflow = HorizontalWrapMode.Wrap;
             _panel.SetActive(Developer); // a player may still ask for it with F1
             if (bust != null)
             {

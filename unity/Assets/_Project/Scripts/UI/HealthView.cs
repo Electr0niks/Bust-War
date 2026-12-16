@@ -13,7 +13,7 @@ namespace BustWars.Game.UI
     /// </summary>
     public sealed class HealthView : MonoBehaviour
     {
-        [SerializeField] private Vector2 barSize = new Vector2(260f, 26f);
+        [SerializeField] private Vector2 barSize = new Vector2(280f, 34f);
         [SerializeField] private float lostDrainPerSec = 40f;
         [SerializeField] private float flashSec = 0.35f;
 
@@ -41,14 +41,15 @@ namespace BustWars.Game.UI
         {
             Canvas canvas = UiFactory.CreateCanvas(transform, "HealthCanvas", 15);
             var bottomLeft = new Vector2(0f, 0f);
-            Image back = UiFactory.Image(canvas.transform, "HealthBar", bottomLeft, new Vector2(40f + barSize.x * 0.5f, 60f),
-                barSize + new Vector2(6f, 6f), new Color(0f, 0f, 0f, 0.55f));
+            Image back = UiFactory.Panel(canvas.transform, "HealthBar", bottomLeft, new Vector2(64f + barSize.x * 0.5f, 60f),
+                barSize + new Vector2(10f, 10f), UiStyle.Hud);
             _lost = BarPart(back.transform, "Lost", new Color(1f, 1f, 1f, 0.8f)).rectTransform;
             _fillImage = BarPart(back.transform, "Fill", FullColor);
             _fill = _fillImage.rectTransform;
-            _hpText = UiFactory.Text(back.transform, "Hp", new Vector2(0.5f, 0.5f), Vector2.zero, barSize, 20);
-            _invulnText = UiFactory.Text(canvas.transform, "Invulnerable", bottomLeft, new Vector2(40f + barSize.x * 0.5f, 92f),
-                new Vector2(barSize.x, 26f), 20);
+            _hpText = UiFactory.Text(back.transform, "Hp", new Vector2(0.5f, 0.5f), Vector2.zero, barSize, 24);
+            UiFactory.AddOutline(_hpText, 1.5f);
+            UiFactory.Picture(back.transform, "Heart", new Vector2(0f, 0.5f), new Vector2(-4f, 0f), 70f, UiTheme.IconOf("heart"));
+            _invulnText = UiFactory.Pill(canvas.transform, "Invulnerable", bottomLeft, new Vector2(64f + barSize.x * 0.5f, 112f), 34f, 20);
             _invulnText.color = new Color(0.75f, 0.9f, 1f);
             _invulnText.text = Localizer.Get("hud.invulnerable");
             _invulnText.enabled = false;
@@ -59,10 +60,11 @@ namespace BustWars.Game.UI
 
             _deathShade = FullScreen(canvas.transform, "KnockedOut", new Color(0.05f, 0.03f, 0.08f, 0.7f));
             _deathTitle = UiFactory.Text(_deathShade.transform, "Title", new Vector2(0.5f, 0.5f), new Vector2(0f, 40f),
-                new Vector2(900f, 90f), 64);
-            _deathTitle.color = new Color(1f, 0.85f, 0.75f);
+                new Vector2(900f, 110f), 88);
+            _deathTitle.color = UiStyle.Red;
+            UiFactory.AddOutline(_deathTitle, 4f);
             _countdown = UiFactory.Text(_deathShade.transform, "Countdown", new Vector2(0.5f, 0.5f), new Vector2(0f, -40f),
-                new Vector2(600f, 50f), 32);
+                new Vector2(600f, 50f), 36);
             _deathShade.gameObject.SetActive(false);
 
             LocalPlayer.Changed += Bind;
@@ -140,12 +142,12 @@ namespace BustWars.Game.UI
 
         private Image BarPart(Transform parent, string name, Color color)
         {
-            Image img = UiFactory.Image(parent, name, new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero, color);
+            Image img = UiFactory.Panel(parent, name, new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero, color);
             RectTransform r = img.rectTransform;
             r.anchorMin = new Vector2(0f, 0f);
             r.anchorMax = new Vector2(1f, 1f);
-            r.offsetMin = new Vector2(3f, 3f);
-            r.offsetMax = new Vector2(-3f, -3f);
+            r.offsetMin = new Vector2(5f, 5f);
+            r.offsetMax = new Vector2(-5f, -5f);
             r.pivot = new Vector2(0f, 0.5f);
             return img;
         }

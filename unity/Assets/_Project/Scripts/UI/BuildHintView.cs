@@ -25,8 +25,7 @@ namespace BustWars.Game.UI
         private void Start()
         {
             Canvas canvas = UiFactory.CreateCanvas(transform, "BuildHintCanvas", 6);
-            _text = UiFactory.Text(canvas.transform, "BuildHint", new Vector2(0.5f, 0.5f), new Vector2(0f, -45f),
-                new Vector2(600f, 30f), 20);
+            _text = UiFactory.Pill(canvas.transform, "BuildHint", new Vector2(0.5f, 0.5f), new Vector2(0f, -50f), 36f, 20);
             LocalPlayer.Changed += Bind;
             Bind();
         }

@@ -19,11 +19,12 @@ namespace BustWars.Game.UI
         [Tooltip("Seconds between two refreshes of the player list.")]
         [SerializeField] private float refreshEverySec = 0.1f;
 
-        [SerializeField] private Color blue = new Color(0.35f, 0.6f, 1f);
-        [SerializeField] private Color orange = new Color(1f, 0.55f, 0.2f);
-        [SerializeField] private Color readyColor = new Color(0.45f, 0.9f, 0.45f);
+        [SerializeField] private Color blue = UiStyle.Blue;
+        [SerializeField] private Color orange = UiStyle.Orange;
+        [SerializeField] private Color readyColor = UiStyle.Green;
 
         private GameObject _panel;
+        private Transform _window;
         private readonly List<Text> _blueRows = new List<Text>();
         private readonly List<Text> _orangeRows = new List<Text>();
         private readonly List<Button> _formats = new List<Button>();
@@ -40,50 +41,52 @@ namespace BustWars.Game.UI
         private void Start()
         {
             _rows = Config.BalanceLoader.Current != null ? Config.BalanceLoader.Current.match.maxTeamSize : 3;
-            Canvas canvas = UiFactory.CreateCanvas(transform, "LobbyCanvas", 35);
+            Canvas canvas = UiFactory.CreateCanvas(transform, "LobbyCanvas", 35, clickable: true);
             _panel = new GameObject("Lobby", typeof(RectTransform));
             _panel.transform.SetParent(canvas.transform, false);
             var centre = new Vector2(0.5f, 0.5f);
-            UiFactory.Image(_panel.transform, "Dim", centre, Vector2.zero, new Vector2(4000f, 3000f), new Color(0f, 0f, 0f, 0.55f));
-            Text title = UiFactory.Text(_panel.transform, "Title", centre, new Vector2(0f, 250f), new Vector2(800f, 80f), 64);
+            UiFactory.Image(_panel.transform, "Dim", centre, Vector2.zero, new Vector2(4000f, 3000f), UiStyle.Dim);
+            _window = UiFactory.Window(_panel.transform, "Window", centre, new Vector2(0f, 32f), new Vector2(1100f, 660f)).transform;
+            Text title = UiFactory.Text(_window, "Title", centre, new Vector2(0f, 278f), new Vector2(800f, 80f), 56);
             title.text = Localizer.Get("lobby.title");
 
             Column("lobby.teamBlue", -260f, blue, _blueRows);
             Column("lobby.teamOrange", 260f, orange, _orangeRows);
 
-            _formatLabel = UiFactory.Text(_panel.transform, "Format", centre, new Vector2(0f, -40f), new Vector2(600f, 36f), 24);
+            _formatLabel = UiFactory.Text(_window, "Format", centre, new Vector2(0f, -44f), new Vector2(600f, 36f), 24);
+            _formatLabel.color = UiStyle.Soft;
             for (int size = 1; size <= 3; size++)
             {
                 int s = size;
                 string label = Localizer.Table != null ? Localizer.Table.Format("lobby.formatOption", s) : Localizer.Get("lobby.formatOption");
-                Button b = UiFactory.Button(_panel.transform, "Format_" + s, centre, new Vector2((s - 2) * 130f, -85f), new Vector2(110f, 44f), label);
+                Button b = UiFactory.Button(_window, "Format_" + s, centre, new Vector2((s - 2) * 140f, -95f), new Vector2(124f, 54f), label);
                 b.onClick.AddListener(() => OnFormat(s));
                 _formats.Add(b);
             }
 
-            _switch = UiFactory.Button(_panel.transform, "Switch", centre, new Vector2(-180f, -160f), new Vector2(320f, 52f), Localizer.Get("lobby.switchTeam"));
+            _switch = UiFactory.Button(_window, "Switch", centre, new Vector2(-200f, -188f), new Vector2(370f, 68f), Localizer.Get("lobby.switchTeam"), UiStyle.Slate);
             _switch.onClick.AddListener(OnSwitch);
-            _ready = UiFactory.Button(_panel.transform, "Ready", centre, new Vector2(180f, -160f), new Vector2(320f, 52f), Localizer.Get("lobby.ready"));
+            _ready = UiFactory.Button(_window, "Ready", centre, new Vector2(200f, -188f), new Vector2(370f, 68f), Localizer.Get("lobby.ready"), UiStyle.Green);
             _readyLabel = _ready.GetComponentInChildren<Text>();
             _ready.onClick.AddListener(OnReady);
-            _launch = UiFactory.Button(_panel.transform, "Launch", centre, new Vector2(180f, -160f), new Vector2(320f, 52f), Localizer.Get("lobby.start"));
+            _launch = UiFactory.Button(_window, "Launch", centre, new Vector2(200f, -188f), new Vector2(370f, 68f), Localizer.Get("lobby.start"));
             _launch.onClick.AddListener(OnLaunch);
-            _status = UiFactory.Text(_panel.transform, "Status", centre, new Vector2(0f, -225f), new Vector2(900f, 36f), 22);
+            _status = UiFactory.Text(_window, "Status", centre, new Vector2(0f, -268f), new Vector2(1000f, 36f), 24);
             _panel.SetActive(false);
         }
 
         private void Column(string titleKey, float x, Color color, List<Text> rows)
         {
             var centre = new Vector2(0.5f, 0.5f);
-            Text head = UiFactory.Text(_panel.transform, titleKey, centre, new Vector2(x, 170f), new Vector2(460f, 44f), 34);
+            Text head = UiFactory.Text(_window, titleKey, centre, new Vector2(x, 200f), new Vector2(460f, 50f), 38);
             head.text = Localizer.Get(titleKey);
             head.color = color;
             Team team = rows == _blueRows ? Team.Blue : Team.Orange;
-            UiFactory.TeamSign(_panel.transform, team, centre, new Vector2(x - 195f, 170f), 34f, color);
+            UiFactory.TeamSign(_window, team, centre, new Vector2(x - 205f, 200f), 34f, color);
             for (int i = 0; i < _rows; i++)
             {
-                UiFactory.Image(_panel.transform, titleKey + "_Slot" + i, centre, new Vector2(x, 115f - i * 48f), new Vector2(440f, 42f), new Color(color.r, color.g, color.b, 0.18f));
-                rows.Add(UiFactory.Text(_panel.transform, titleKey + "_Row" + i, centre, new Vector2(x, 115f - i * 48f), new Vector2(420f, 42f), 24));
+                UiFactory.Panel(_window, titleKey + "_Slot" + i, centre, new Vector2(x, 140f - i * 60f), new Vector2(480f, 52f), Color.Lerp(UiStyle.Panel, color, 0.22f));
+                rows.Add(UiFactory.Text(_window, titleKey + "_Row" + i, centre, new Vector2(x, 140f - i * 60f), new Vector2(440f, 52f), 28));
             }
         }
 
@@ -139,7 +142,7 @@ namespace BustWars.Game.UI
             for (int i = 0; i < _formats.Count; i++)
             {
                 _formats[i].interactable = host;
-                _formats[i].targetGraphic.color = i + 1 == size ? new Color(1f, 0.85f, 0.3f, 0.95f) : new Color(0.6f, 0.6f, 0.6f, 0.7f);
+                UiFactory.Paint(_formats[i], i + 1 == size ? UiStyle.Gold : UiStyle.Muted);
             }
             _switch.interactable = me != null;
             _ready.gameObject.SetActive(!host);

@@ -22,6 +22,12 @@ Maquette générée par `python3 tools/hud_svg.py`.
 | Bas, droite | Or | Toujours visible même si l'or est dans la barre, pour lire son compte vite |
 | Plein écran | Réapparition | Fondu, compte à rebours « Retour dans 5 », vue de sa base |
 
+## Style
+
+Panneaux bleu nuit arrondis, boutons épais, or pour l'action principale, bleu-gris pour le reste, rouge pour quitter une
+partie. Police Lilita One. Tout passe par `UiStyle` et `UiFactory` : aucune couleur ni forme propre à un écran. Un écran avec
+des boutons se crée avec `CreateCanvas(..., clickable: true)`, sinon la souris ne les atteint pas.
+
 ## Boutique
 
 S'ouvre en interagissant (E) avec le comptoir de sa base ; on reste vulnérable pendant l'achat.

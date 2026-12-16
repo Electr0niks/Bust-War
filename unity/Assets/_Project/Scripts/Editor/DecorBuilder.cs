@@ -26,7 +26,7 @@ namespace BustWars.Editor
             public Material[] Paving;
         }
 
-        private static Material _grass, _dirt, _rock, _rockDark, _wood, _woodLight, _leaf, _leafLight, _gold, _water, _clay, _white, _dark, _cloud, _violet, _old, _oldShade, _blade, _bladeLight;
+        private static Material _grass, _dirt, _rock, _rockDark, _wood, _woodLight, _leaf, _leafLight, _gold, _clay, _white, _dark, _violet, _old, _oldShade, _blade, _bladeLight;
         private static Material _clothWhite;
         private static Material[] _petals;
 
@@ -56,10 +56,11 @@ namespace BustWars.Editor
             DressCenter(arena.Find("Center"));
             CreateHorizon(arena);
             CreateCliffCrumble(arena);
+            LifeBuilder.Build(arena);
         }
 
         // Unlike GetMaterial alone, a color changed here reaches a material that already exists.
-        private static Material Mat(string name, int rgb)
+        internal static Material Mat(string name, int rgb)
         {
             Material mat = GetMaterial(name, Hex(rgb));
             mat.color = Hex(rgb);
@@ -94,13 +95,10 @@ namespace BustWars.Editor
             _leaf = Windy("Decor_Cypress", Hex(0x35703c), 0.14f);
             _leafLight = Windy("Decor_Bush", Hex(0x5b9a45), 0.05f);
             _gold = GetMaterial("Greybox_Gold", new Color(0.98f, 0.8f, 0.08f));
-            _water = Mat("Decor_Water", 0x5ec4ee);
             _clay = Mat("Decor_Clay", 0xc2703d);
             _white = GetMaterial("Eye_White", Color.white);
             _clothWhite = Windy("Decor_ClothWhite", Color.white, 0.16f);
             _dark = GetMaterial("Bustus_Mouth", new Color(0.2f, 0.16f, 0.18f));
-            _cloud = Mat("Decor_Cloud", 0xf8fafc);
-            _cloud.SetColor("_EmissionColor", new Color(0.07f, 0.08f, 0.1f)); // light goes through a cloud
             _violet = Mat("Decor_Violet", 0x8b5cf6);
             _old = Mat("Decor_OldStone", 0xcfc8b8);
             _oldShade = Mat("Decor_OldStoneShade", 0xb9b1a0);
@@ -131,7 +129,6 @@ namespace BustWars.Editor
             // Gold generator: a fountain where a little Bustus spits the coins (they land just around the basin, never in it).
             var fountain = new Vector3(side * 44f, 0f, 0f);
             props.Frustum(look.Stone, fountain + Vector3.up * 0.07f, 1.24f, 1.16f, 0.14f, 12)
-                .Frustum(_water, fountain + Vector3.up * 0.125f, 1.02f, 1.02f, 0.05f, 12)
                 .Box(look.Stone, fountain + Vector3.up * 0.5f, new Vector3(1.02f, 1f, 1.02f), default, 0.1f)
                 .Box(look.Color, fountain + Vector3.up * 0.86f, new Vector3(1.06f, 0.1f, 1.06f), default, 0.02f);
             StatueHead(props, look.Stone, look.Shade, look.Color, look.Color, fountain + Vector3.up * 1.52f, Quaternion.Euler(0f, inward, 0f), 0.55f, look.Team == Team.Orange);
@@ -433,7 +430,7 @@ namespace BustWars.Editor
 
         // ---- Around the map ----
 
-        // Islets and clouds, far from any flight or bridge: only there for depth.
+        // Islets, far from any flight or bridge: only there for depth. The clouds are in LifeBuilder: they drift.
         private static void CreateHorizon(Transform arena)
         {
             var rng = new System.Random(3);
@@ -445,19 +442,6 @@ namespace BustWars.Editor
                 Rock(m, at + Vector3.down * 1.4f, i.w * 0.9f, i.w * 0.9f, i.w * 2.2f, 2, rng);
                 Cypress(m, at + new Vector3(i.w * 0.35f, 0.3f, 0f), i.w, rng);
                 Bush(m, at + new Vector3(-i.w * 0.4f, 0.3f, i.w * 0.2f), i.w * 0.2f, rng);
-            }
-            for (int c = 0; c < 22; c++)
-            {
-                float a = c / 22f * Mathf.PI * 2f + (float)rng.NextDouble() * 0.2f;
-                float far = 105f + (float)rng.NextDouble() * 60f;
-                var at = new Vector3(Mathf.Cos(a) * far, -30f + (float)rng.NextDouble() * 62f, Mathf.Sin(a) * far);
-                float s = 4f + (float)rng.NextDouble() * 4f;
-                Quaternion along = Quaternion.Euler(0f, -a * Mathf.Rad2Deg + 90f, 0f);
-                for (int b = 0; b < 4; b++)
-                {
-                    float r = s * (b == 1 || b == 2 ? 1f : 0.65f);
-                    m.Ball(_cloud, at + along * new Vector3((b - 1.5f) * s * 1.15f, (b % 2) * s * 0.15f, 0f), new Vector3(r, r * 0.7f, r), 7, 4);
-                }
             }
             Renderer r0 = m.Build(arena, "Horizon", "Decor_Horizon");
             r0.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

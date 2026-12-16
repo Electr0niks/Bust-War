@@ -38,6 +38,8 @@ namespace BustWars.Game.Audio
                         S(0.45f, 440f, 320f, 'i', 'a'));
                 case Sfx.BustScream: return Say(0.05f, S(0.3f, 300f, 520f, 'a', 'a'), S(1.7f, 520f, 170f, 'a', 'o'));
                 case Sfx.BustSigh: return Say(0f, S(0.25f, 150f, 190f, 'a', 'a', 0.6f, 0.5f), S(0.7f, 185f, 95f, 'a', 'u', 0.7f, 0.5f));
+                case Sfx.BustYawn:
+                    return Say(0.01f, S(0.5f, 130f, 200f, 'm', 'a', 0.6f, 0.45f), S(0.9f, 205f, 150f, 'a', 'a', 0.8f, 0.3f), S(0.7f, 150f, 85f, 'o', 'm', 0.5f, 0.45f));
                 case Sfx.BustLaugh:
                     return Say(0.02f, S(0.13f, 260f, 240f, 'e', 'e', 0.9f, 0.2f), S(0.13f, 285f, 250f, 'e', 'e', 0.9f, 0.2f),
                         S(0.13f, 255f, 225f, 'e', 'e', 0.8f, 0.2f), S(0.13f, 240f, 210f, 'e', 'a', 0.7f, 0.2f), S(0.3f, 215f, 140f, 'e', 'u', 0.6f, 0.3f));

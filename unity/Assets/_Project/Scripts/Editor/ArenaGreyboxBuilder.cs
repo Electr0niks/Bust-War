@@ -171,8 +171,9 @@ namespace BustWars.Editor
             director.AddComponent<BustWars.Game.Match.MatchDirector>();
             director.AddComponent<FishNet.Object.NetworkObject>();
             director.AddComponent<BustWars.Game.Network.NetworkMatch>();
-            director.AddComponent<BustWars.Game.Match.PhaseAmbience>();
             director.AddComponent<BustWars.Game.Match.FallReplay>();
+            // On its own: the network switches the director off when the session stops, and the menu's sky must clear.
+            new GameObject("PhaseAmbience").AddComponent<BustWars.Game.Match.PhaseAmbience>();
 
             foreach (Team team in new[] { Team.Blue, Team.Orange })
             {

@@ -1,5 +1,6 @@
 using BustWars.Core.Match;
 using BustWars.Game.Settings;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace BustWars.Game.Match
@@ -9,8 +10,20 @@ namespace BustWars.Game.Match
     /// orange sunset in the tension, a dark storm with lightning in the sudden death. M6: the gradient sky and the
     /// fog follow too.
     /// </summary>
+    [NoAutoStaticsCleanup] // Current is reset by ResetStatics below.
     public sealed class PhaseAmbience : MonoBehaviour
     {
+        public static PhaseAmbience Current { get; private set; }
+
+        /// <summary>What the sky shows now: 0 clear .. 1 sunset .. 2 storm.</summary>
+        public static float MoodNow => Current != null ? Current._blend : 0f;
+
+        /// <summary>Lightning strikes (raised too for players who turned the flash off).</summary>
+        public event System.Action Struck;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Current = null;
+
         [SerializeField] private Light sun;
         [SerializeField] private float blendSec = 6f;
         [SerializeField] private Color tensionSun = new Color(1f, 0.62f, 0.35f);
@@ -36,6 +49,7 @@ namespace BustWars.Game.Match
 
         private void Awake()
         {
+            Current = this;
             if (sun == null) sun = RenderSettings.sun;
             if (sun == null)
                 foreach (Light l in FindObjectsByType<Light>())
@@ -67,6 +81,7 @@ namespace BustWars.Game.Match
             {
                 _nextFlash = Time.time + Random.Range(lightningEverySec.x, lightningEverySec.y);
                 _flash = SettingsStore.Current.reduceFlashes ? 0f : 1f;
+                Struck?.Invoke();
             }
             _flash = Mathf.Max(0f, _flash - Time.deltaTime * 5f);
 
@@ -91,6 +106,7 @@ namespace BustWars.Game.Match
 
         private void OnDestroy()
         {
+            if (Current == this) Current = null;
             if (sun == null) return;
             sun.color = _startColor;
             sun.intensity = _startIntensity;

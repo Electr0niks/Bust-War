@@ -2,6 +2,7 @@ using BustWars.Core.Building;
 using BustWars.Core.Bust;
 using BustWars.Core.Config;
 using BustWars.Core.Match;
+using BustWars.Game.Ambient;
 using BustWars.Game.Audio;
 using BustWars.Game.Building;
 using BustWars.Game.Config;
@@ -40,7 +41,16 @@ namespace BustWars.Game.Bust
         [SerializeField] private float maxEyeYawDeg = 38f;
         [SerializeField] private float maxEyePitchDeg = 25f;
 
-        private enum Reaction { None, Grimace, Incredulous, Relief }
+        [Header("When nobody comes")]
+        [SerializeField] private Vector2 blinkEverySec = new Vector2(1.8f, 5.5f);
+        [SerializeField] private float blinkSec = 0.16f;
+        [SerializeField] private Vector2 yawnEverySec = new Vector2(30f, 75f);
+        [SerializeField] private float yawnSec = 2.1f;
+        [SerializeField] private float aloneDistanceM = 16f;
+        [SerializeField] private float birdDistanceM = 75f;
+        [SerializeField] private float birdEyePitchDeg = 38f;
+
+        private enum Reaction { None, Grimace, Incredulous, Relief, Yawn }
 
         // One expression. Brow tilt: negative frowns, positive looks scared. Lid: 0 open, 1 closed.
         private struct Expression
@@ -71,6 +81,8 @@ namespace BustWars.Game.Bust
         private float _nextComplaint, _nextNotice, _lastHitAt = -10f, _nextLook;
         private bool _underBell;
         private PlayerMotor _watched;
+        private Transform _bird; // in the sky, when there is nothing better to look at
+        private float _nextBlink, _nextYawn;
         private Quaternion _headRest;
         private Vector3 _headPos, _chinPos;
         private readonly Vector3[] _browPos = new Vector3[2];
@@ -85,6 +97,8 @@ namespace BustWars.Game.Bust
             if (_balance == null || head == null) { enabled = false; return; }
             RememberRest();
             _shown = ForMood(BustMood.Haughty);
+            _nextBlink = Time.time + Random.Range(0f, blinkEverySec.y);
+            _nextYawn = Time.time + Random.Range(yawnEverySec.x * 0.5f, yawnEverySec.y);
         }
 
         private void RememberRest()
@@ -190,11 +204,23 @@ namespace BustWars.Game.Bust
 
             if (_reaction != Reaction.None && Time.time >= _reactionUntil) _reaction = Reaction.None;
             _shown = Expression.Blend(_shown, Current(), 1f - Mathf.Exp(-Time.deltaTime * blendSpeed));
-            Show(_shown);
+            Expression face = _shown;
+            face.Lid = Mathf.Max(face.Lid, Blink());
+            Show(face);
             AimEyes();
             ShowSweat();
             bool cracked = MatchDirector.PhaseNow == MatchPhase.SuddenDeath;
             if (cracks != null && cracks.activeSelf != cracked) cracks.SetActive(cracked);
+        }
+
+        // How closed the lids are by a blink now, 0 to 1.
+        private float Blink()
+        {
+            if (_mood == BustMood.Fallen) return 0f;
+            float k = (Time.time - _nextBlink) / blinkSec;
+            if (k < 0f) return 0f;
+            if (k >= 1f) _nextBlink = Time.time + Random.Range(blinkEverySec.x, blinkEverySec.y) * (_mood == BustMood.Haughty ? 1f : 0.5f);
+            return Mathf.Clamp01(Mathf.Sin(Mathf.Clamp01(k) * Mathf.PI) * 1.6f);
         }
 
         private void ChangeMood(BustMood mood)
@@ -251,6 +277,18 @@ namespace BustWars.Game.Bust
                 SfxPlayer.PlayAt(Sfx.BustHmpf, head.position, 0.8f);
             }
 
+            bool alone = best > aloneDistanceM * aloneDistanceM;
+            _bird = alone ? Bird.NearestFlying(head.position, birdDistanceM) : null;
+            if (Time.time >= _nextYawn)
+            {
+                _nextYawn = Time.time + Random.Range(yawnEverySec.x, yawnEverySec.y);
+                if (alone && _mood == BustMood.Haughty && _reaction == Reaction.None && !_won && Time.time > _lastHitAt + 10f)
+                {
+                    React(Reaction.Yawn, yawnSec);
+                    SfxPlayer.PlayAt(Sfx.BustYawn, head.position, 0.6f);
+                }
+            }
+
             _underBell = false;
             var all = Structure.Active;
             for (int i = 0; i < all.Count; i++)
@@ -279,6 +317,7 @@ namespace BustWars.Game.Bust
                 case Reaction.Grimace: return new Expression(-30f, -0.06f, 0.8f, 0.85f, 0.15f, 0f, 1.6f);
                 case Reaction.Incredulous:
                     return _laughed ? new Expression(22f, 0.12f, 0.35f, 0.85f, 0.26f, 0f, 1f) : new Expression(0f, 0.24f, 0f, 0.28f, 0.2f, 0f, 0f);
+                case Reaction.Yawn: return new Expression(10f, 0.2f, 0.9f, 0.42f, 0.52f, 0f, 0f);
                 case Reaction.Relief: return new Expression(12f, 0.06f, 0.95f, 0.5f, 0.13f, 0f, 0f);
             }
             return ForMood(_mood);
@@ -310,12 +349,13 @@ namespace BustWars.Game.Bust
         {
             Quaternion aim = Quaternion.identity;
             if (_mood == BustMood.Fallen || _reaction == Reaction.Grimace) aim = Quaternion.Euler(-10f, 0f, 0f);
-            else if (_watched != null)
+            else if (_bird != null || _watched != null)
             {
-                Vector3 to = head.InverseTransformPoint(_watched.transform.position + Vector3.up * 1.4f);
+                Vector3 to = head.InverseTransformPoint(_bird != null ? _bird.position : _watched.transform.position + Vector3.up * 1.4f);
+                float maxPitch = _bird != null ? birdEyePitchDeg : maxEyePitchDeg;
                 float yaw = Mathf.Clamp(Mathf.Atan2(to.x, Mathf.Max(0.1f, to.z)) * Mathf.Rad2Deg, -maxEyeYawDeg, maxEyeYawDeg);
                 float flat = new Vector2(to.x, to.z).magnitude;
-                float pitch = Mathf.Clamp(-Mathf.Atan2(to.y, flat) * Mathf.Rad2Deg, -maxEyePitchDeg, maxEyePitchDeg);
+                float pitch = Mathf.Clamp(-Mathf.Atan2(to.y, flat) * Mathf.Rad2Deg, -maxPitch, maxPitch);
                 aim = Quaternion.Euler(pitch, yaw, 0f);
             }
             for (int i = 0; i < eyes.Length; i++)

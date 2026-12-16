@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.21 du 15/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.23 du 16/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -283,6 +283,13 @@ Règles :
 | Mort subite (25 min) | Orage : ciel sombre, éclairs, petits morceaux de falaise qui se détachent sous les îles (cosmétique) |
 
   La lisibilité passe avant l'ambiance : même pendant l'orage, couleurs d'équipe, buste et joueurs restent bien éclairés.
+- **Décor vivant** (v1.23, visuel et sonore seulement, calculé sur chaque PC, jamais confondable avec un joueur ou un projectile) :
+  - ciel : vols d'oiseaux en V, nuages qui dérivent, montgolfière à l'effigie de Bustus au loin, feuilles et pétales au vent ;
+  - îles : oiseaux posés qui s'envolent quand on approche, papillons, eau des fontaines, petits cailloux qui tombent des bords ;
+  - coucher de soleil : lucioles, torches qui s'allument ;
+  - orage : éclairs au loin avec tonnerre en retard, pluie arrêtée par les toits, vent fort ; les oiseaux ont quitté l'île ;
+  - joueurs et Bustus : poussière sous les pas ; Bustus cligne des yeux, bâille et suit un oiseau du regard quand il est seul.
+  « Réduire les flashs et clignotements » supprime le flash de l'éclair et adoucit son dessin.
 - Équipes : **bleu contre orange**. Tout ce qui appartient à une équipe (personnages, défenses, projectiles) porte sa couleur.
 - Personnages : **petits légionnaires** un peu ridicules (maquette : `docs/art/players_lineup.png`). Gros yeux exorbités, casque en métal avec un grand **plumet aux couleurs de l'équipe** (lisible de loin), tunique, cape et jupe d'équipe, ceinture de cuir, sandales. Même silhouette et même taille pour les deux équipes ; seules les couleurs changent. Le visage reste neutre (crème), l'équipe se lit au plumet, au torse et à la cape.
 - Buste : voir section 11.1.
@@ -493,6 +500,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.23 (16/12/2026)** : décor vivant (section 11), liste entière validée par l'utilisateur.
 - **v1.22 (16/12/2026)** : rendu rapproché de Moon Sweepers à la demande de l'utilisateur (section 11) : lumière douce et matières au lieu du cel-shading à contours noirs ; herbe, fleurs et vent. À confirmer par l'utilisateur sur captures.
 - **v1.21 (15/12/2026)** : règles des défenses validées au M4 (section 9) : sens de poussée des défenses à effet, valeurs du sol glissant, du trampoline et du ventilateur, cloche et filet accrochés au buste de son équipe à moins de 8 m, filet détruit par une bombe sans effet dans la même explosion.
 - **v1.20 (15/12/2026)** : critères de rendu (section 11) : low poly chanfreiné propre, lumière directionnelle franche et ambiance froide dans les ombres, brouillard sous les îles, bloom léger sur les émissifs, AO subtile ; la lisibilité passe avant la géométrie.

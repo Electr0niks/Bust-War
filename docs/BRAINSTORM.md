@@ -4,19 +4,6 @@ Règle : une idée rejetée ne doit pas être reproposée. Une idée validée do
 
 ## Idées à valider
 
-### Décor vivant (demandé par l'utilisateur le 16/12/2026)
-
-Purement visuel et sonore : jamais confondable avec un joueur ou un projectile, sans effet sur le jeu, coupé ou adouci par
-« Réduire les flashs et clignotements » pour ce qui clignote.
-
-- **Ciel** : vols d'oiseaux en V, nuages qui dérivent, montgolfière à l'effigie de Bustus au loin, feuilles et pétales au vent.
-- **Îles** : oiseaux posés sur les colonnes qui s'envolent quand on approche, papillons sur les fleurs, eau des fontaines
-  animée, petits cailloux qui tombent sous les bords.
-- **Coucher de soleil** : lucioles, torches qui s'allument, oiseaux qui rentrent.
-- **Orage** : éclairs dessinés au loin avec tonnerre en retard, pluie, bannières et herbe secouées par le vent.
-- **Joueurs et Bustus** : poussière sous les pas et à l'atterrissage, Bustus qui cligne des yeux, bâille et suit un oiseau
-  du regard.
-
 ### Catalogue d'idées (GDD section 16, après le lancement, après tests)
 
 **Offensifs**
@@ -92,7 +79,7 @@ Retenus pour le lancement : voir « Idées validées » (GDD v1.3).
 
 - La base a peur avec son Bustus : statues qui transpirent, fontaine qui tousse, bannières qui tremblent selon l'inclinaison.
 - Têtes de statues décapitables par l'adversaire (cosmétique, à clipper).
-- Vie du décor : pigeons sur les statues, cascade de la fontaine par-dessus le bord, racines sous les îles.
+- Vie du décor : cascade de la fontaine par-dessus le bord, racines sous les îles (les oiseaux posés sont faits).
 - Constructions dans le thème : mur en blocs de marbre, dalle de forum, cloche de verre en vitrine de musée.
 
 ### Déplacements
@@ -105,6 +92,19 @@ Retenus pour le lancement : voir « Idées validées » (GDD v1.3).
 - Pose en ligne : maintenir le clic et glisser pour poser une rangée de planches ou de plateformes. L'utilisateur n'est pas sûr : à essayer lors des tests de jeu (M3), si poser pièce par pièce s'avère pénible.
 
 ## Idées validées
+
+### Décor vivant (toute la liste validée par l'utilisateur le 16/12/2026, GDD v1.23)
+
+Purement visuel et sonore : jamais confondable avec un joueur ou un projectile, sans effet sur le jeu, coupé ou adouci par
+« Réduire les flashs et clignotements » pour ce qui clignote.
+
+- **Ciel** : vols d'oiseaux en V, nuages qui dérivent, montgolfière à l'effigie de Bustus au loin, feuilles et pétales au vent.
+- **Îles** : oiseaux posés sur les colonnes qui s'envolent quand on approche, papillons sur les fleurs, eau des fontaines
+  animée, petits cailloux qui tombent sous les bords.
+- **Coucher de soleil** : lucioles, torches qui s'allument, oiseaux qui rentrent.
+- **Orage** : éclairs dessinés au loin avec tonnerre en retard, pluie, bannières et herbe secouées par le vent.
+- **Joueurs et Bustus** : poussière sous les pas et à l'atterrissage, Bustus qui cligne des yeux, bâille et suit un oiseau
+  du regard.
 
 Toutes reportées dans le GDD v1.1 (14/12/2026).
 

@@ -14,7 +14,7 @@ Règles générales :
 
 | Événement | Visuel | Son | Jalon |
 | --- | --- | --- | --- |
-| Pas (marche, sprint) | — | Pas légers, plus rapides au sprint, selon la surface (pierre, bois) | M1 |
+| Pas (marche, sprint) | Petite poussière | Pas légers, plus rapides au sprint, selon la surface (pierre, bois) | M1 |
 | Saut / atterrissage | Petite poussière à l'atterrissage | « Hop » léger / bruit mat selon la hauteur | M1 |
 | Tremplin | Traînée de vent derrière le joueur, champ de vision qui s'élargit | « Boing » puis souffle de vent | M1 |
 | Ramasser | L'objet vole vers la caméra et rétrécit, l'emplacement de la barre « pulse » | Petit « pop » | M1 |
@@ -52,6 +52,20 @@ Règles générales :
 | Adversaire sur son socle | Alerte en haut de l'écran pour l'équipe concernée | Petite alarme | M3 |
 | Filet de sécurité | Le filet se tend et renvoie le buste | « Boing » grave, rire nerveux de Bustus | M4 |
 | Chute | Ralenti de 3 s, gros morceaux, poussière | Long cri, fracas, jingle de victoire / défaite | M1 (sans ralenti), M5 (ralenti) |
+
+## Décor vivant (sans effet sur le jeu)
+
+| Événement | Visuel | Son | Jalon |
+| --- | --- | --- | --- |
+| Vol d'oiseaux qui passe | Deux vols de 7 en V | Cris lointains | M6 |
+| Oiseau posé | Picore et tourne la tête ; s'envole quand on approche | Pépiement ; battement d'ailes | M6 |
+| Fontaine | Deux jets, anneaux sur l'eau | Filet d'eau, de près seulement | M6 |
+| Torches | S'allument une à une au coucher, halo | Petit souffle de feu | M6 |
+| Éclair | Dessiné au loin avec ses branches | Tonnerre 0,4 à 1,8 s plus tard | M6 |
+| Pluie | Gouttes et éclaboussures, sec sous les toits | Pluie en boucle | M6 |
+| Bustus s'ennuie | Cligne, bâille, suit un oiseau des yeux | Bâillement | M6 |
+
+Tous ces sons sont faits par le code (`SfxBank`, `BustusVoice`, `ProceduralSfx.WaterLoop`).
 
 ## Économie et boutique
 

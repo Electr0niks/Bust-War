@@ -3,7 +3,7 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.22), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.23), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
   `docs/TECH.md` (réseau, Steam, assets), `docs/QUALITY.md` (charte qualité), `docs/AUDIO_VFX.md` (sons et effets
   de chaque action), `docs/UI.md` + `docs/hud_mockup.svg` (interface).
@@ -476,6 +476,16 @@ Revue de code du M3 (8 points, tous dans les objets rares) corrigée :
 - les effets des objets rares passent par le piédestal (qui ne disparaît jamais) au lieu de l'objet qui disparaît
   dans la même image. **Non vérifié à l'œil côté client** (aucune erreur dans son journal).
 
+**Décor vivant** (16/12/2026, liste entière validée par l'utilisateur, GDD v1.23, images dans `docs/art/life.png`) :
+- Un petit script par élément dans `Scripts/Ambient/`, posés par `Editor/LifeBuilder` ; matière lumineuse `Shaders/Glow`.
+  Rien n'a de collision et rien ne passe par le réseau.
+- Défaut trouvé et corrigé (plus ancien) : quitter une partie pendant l'orage laissait le menu dans l'orage ; le ciel
+  était sur l'objet réseau, que la déconnexion désactive. Il a maintenant son propre objet.
+- Vérifié : captures de jour, au coucher et pendant l'orage ; envol, poussière, pluie et vent mesurés ; flash coupé par
+  l'option ; partie jusqu'à l'orage avec un client à 100 ms, aucun message d'erreur ; builds sans erreur ni avertissement.
+  6 joueurs : 430 images/s carte vide (485 avant), 221 pendant l'orage avec 300 pièces (239 avant dans le pire cas).
+- **Non vérifié** : les sons à l'oreille, le rendu en mouvement, un PC modeste.
+
 ## Prochaine tâche
 
 **Validation du M6 par l'utilisateur** : toutes les étapes sont faites. Il reste à jouer à la main : les nouveaux sons et les voix
@@ -710,3 +720,4 @@ Aucun connu.
 - M6 étape 7 : revue de code du M6 (10 corrections), menu et icône, build de sortie, textes de la page Steam. M6 à valider.
 - Rendu refait dans l'esprit de Moon Sweepers (lumière douce, matières, herbe, vent) ; interface à suivre.
 - Nouvelle interface (police, icônes, boutique en cartes, visages sur les jauges) ; clics du lobby et de la boutique réparés.
+- Décor vivant (oiseaux, montgolfière, torches, orage, Bustus qui bâille) ; le menu ne reste plus dans l'orage.

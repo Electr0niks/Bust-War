@@ -14,6 +14,7 @@ Shader "BustWars/Stylized"
         _GrainAmount("Grain: color", Range(0, 1)) = 0.08
         _GrainBump("Grain: relief (m)", Range(0, 0.05)) = 0.002
         _Sway("Wind (m, weight in the mesh's uv.y)", Float) = 0
+        _Ripple("Water: height of the rings (m)", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
     }
 
@@ -35,7 +36,10 @@ Shader "BustWars/Stylized"
             half _GrainAmount;
             half _GrainBump;
             half _Sway;
+            half _Ripple;
         CBUFFER_END
+
+        float _WindStorm; // 0 fair weather .. 1 storm, set by the game
 
         // Position in the world, moved by the wind. uv: x = phase, y = how freely this point moves (0 at the root).
         float3 WindPosition(float3 positionOS, float2 uv)
@@ -46,6 +50,8 @@ Shader "BustWars/Stylized"
                 float t = _Time.y * 1.6 + uv.x * 6.28 + dot(p.xz, float2(0.35, 0.27));
                 float gust = 0.65 + 0.35 * sin(_Time.y * 0.45 + dot(p.xz, float2(0.05, 0.08)));
                 float2 wave = float2(sin(t) + 0.35 * sin(t * 2.7), 0.6 * cos(t * 0.83) + 0.25 * sin(t * 3.1));
+                // The storm bends everything one way and shakes it.
+                wave += _WindStorm * (float2(1.5, 0.6) * gust + float2(sin(t * 4.3), cos(t * 3.7)) * 0.7);
                 p.xz += wave * (_Sway * gust * uv.y * uv.y);
             }
             return p;
@@ -158,6 +164,15 @@ Shader "BustWars/Stylized"
                         if (_GrainBump > 0) n = Bump(n, i.positionWS, fine * _GrainBump * nearby);
                     }
                     albedo *= 1.0 + ((broad - 0.5) * 1.2 + (fine - 0.5)) * _GrainAmount;
+                }
+
+                if (_Ripple > 0)
+                {
+                    // Rings from the middle of the basin, broken by the falling water.
+                    float2 w = i.grain.xz;
+                    float h = sin(length(w) * 24.0 - _Time.y * 5.0) + 0.7 * sin(w.x * 17.0 + _Time.y * 3.1) * sin(w.y * 15.0 - _Time.y * 2.6);
+                    n = Bump(n, i.positionWS, h * _Ripple);
+                    albedo = lerp(albedo, half3(1, 1, 1), smoothstep(0.75, 1.5, h) * 0.6);
                 }
 
                 BRDFData brdf;

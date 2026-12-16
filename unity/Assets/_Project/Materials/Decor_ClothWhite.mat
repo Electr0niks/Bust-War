@@ -34,6 +34,7 @@ Material:
     - _GrainBump: 0
     - _GrainScale: 6
     - _Metallic: 0
+    - _Ripple: 0
     - _Smoothness: 0.15
     - _Sway: 0.16
     m_Colors:

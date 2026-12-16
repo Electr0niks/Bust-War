@@ -64,7 +64,13 @@ namespace BustWars.Game.Audio
         BustScream,   // Bustus: he falls
         BustSigh,     // Bustus: a teammate straightened him
         BustLaugh,    // Bustus: nervous laugh after the safety net
-        BustSnicker,  // Bustus: the winner's sneer
+        BustYawn,     // Bustus: nobody attacks him, how dull
+        BustSnicker,  // Bustus: the winner's sneer (keep last: AudioLevels)
+        Thunder,      // after a bolt of lightning
+        BirdChirp,    // a bird on its column
+        BirdCry,      // a flock passes high above
+        WingFlap,     // a bird flies away
+        TorchLight,   // a torch catches fire
     }
 
     /// <summary>
@@ -172,6 +178,11 @@ namespace BustWars.Game.Audio
                 case Sfx.Horn: return Tone("Horn", 0.9f, 220f, 330f, 0.05f, 0.7f, square: true);
                 case Sfx.Alarm: return Wobble("Alarm", 1.4f, 900f, 650f, 0.6f);
                 case Sfx.ArrowThunk: return Tone("ArrowThunk", 0.1f, 300f, 160f, 0.6f, 0.6f);
+                case Sfx.Thunder: return Thunder();
+                case Sfx.BirdChirp: return Calls("BirdChirp", 3, 0.11f, 0.05f, 2900f, 4300f, 0.35f);
+                case Sfx.BirdCry: return Calls("BirdCry", 3, 0.26f, 0.12f, 1650f, 1050f, 0.5f);
+                case Sfx.WingFlap: return Wings();
+                case Sfx.TorchLight: return Noise("TorchLight", 0.45f, 0.75f, 0.9f, attack: 0.3f);
                 default: return Tone(s.ToString(), 0.1f, 440f, 440f, 0f, 0.3f);
             }
         }
@@ -212,6 +223,61 @@ namespace BustWars.Game.Audio
                 d[i] = low * env * volume * 2f;
             }
             return Make(name, d);
+        }
+
+        // A crack, then a long rumble rolling away in waves.
+        private static AudioClip Thunder()
+        {
+            int n = Rate * 4;
+            var d = new float[n];
+            var rng = new System.Random(41);
+            float low = 0f, lower = 0f, peak = 1e-4f;
+            for (int i = 0; i < n; i++)
+            {
+                float sec = (float)i / Rate;
+                float hiss = (float)(rng.NextDouble() * 2.0 - 1.0);
+                low += (hiss - low) * 0.05f;
+                lower += (low - lower) * 0.03f;
+                float roll = (0.55f + 0.45f * Mathf.Sin(sec * 7.3f) * Mathf.Sin(sec * 2.9f + 1f)) * Mathf.Exp(-sec * 0.9f) * Mathf.Min(1f, sec * 12f) * Mathf.Clamp01((4f - sec) * 2f);
+                d[i] = lower * roll * 6f + low * Mathf.Exp(-sec * 9f) * Mathf.Min(1f, sec * 200f) * 1.2f;
+                peak = Mathf.Max(peak, Mathf.Abs(d[i]));
+            }
+            for (int i = 0; i < n; i++) d[i] *= 0.95f / peak;
+            return Make("Thunder", d);
+        }
+
+        // Short whistles one after the other, each a little lower: birds.
+        private static AudioClip Calls(string name, int count, float callSec, float gapSec, float fromHz, float toHz, float volume)
+        {
+            int call = Mathf.CeilToInt(callSec * Rate), every = call + Mathf.CeilToInt(gapSec * Rate);
+            var d = new float[every * count];
+            double phase = 0;
+            for (int c = 0; c < count; c++)
+                for (int i = 0; i < call; i++)
+                {
+                    float t = (float)i / call;
+                    float hz = Mathf.Lerp(fromHz, toHz, t) * (1f - 0.07f * c) * (1f + 0.03f * Mathf.Sin(t * 50f));
+                    phase += 2.0 * System.Math.PI * hz / Rate;
+                    d[c * every + i] = (float)(System.Math.Sin(phase) + 0.25 * System.Math.Sin(phase * 2.0)) * Mathf.Sin(t * Mathf.PI) * volume * (1f - 0.2f * c);
+                }
+            return Make(name, d);
+        }
+
+        // Soft quick beats, fading as the bird leaves.
+        private static AudioClip Wings()
+        {
+            int n = Mathf.CeilToInt(0.9f * Rate);
+            var d = new float[n];
+            var rng = new System.Random(5);
+            float low = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float sec = (float)i / Rate;
+                low += ((float)(rng.NextDouble() * 2.0 - 1.0) - low) * 0.12f;
+                float beat = Mathf.Max(0f, Mathf.Sin(sec * Mathf.PI * 2f * 10f));
+                d[i] = low * beat * beat * (1f - sec / 0.9f) * 2.2f;
+            }
+            return Make("WingFlap", d);
         }
 
         // Cartoon voice: vibrato on a falling pitch.

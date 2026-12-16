@@ -35,6 +35,7 @@ Material:
     - _GrainScale: 4
     - _Metallic: 0
     - _RimPower: 5
+    - _Ripple: 0
     - _ShadowLevel: 0.55
     - _ShadowSoftness: 0.03
     - _ShadowStep: 0.05

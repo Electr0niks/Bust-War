@@ -317,6 +317,7 @@ namespace BustWars.Editor
 
             player.AddComponent<BustPusher>();
 
+            GreyboxKit.SetRef(graphics.gameObject.AddComponent<BustWars.Game.Ambient.StepDust>(), "motor", motor);
             var legionLook = graphics.gameObject.AddComponent<LegionnaireLook>();
             GreyboxKit.SetRef(legionLook, "motor", motor);
             GreyboxKit.SetRef(legionLook, "held", heldView);

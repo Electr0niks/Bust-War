@@ -121,6 +121,8 @@ namespace BustWars.Editor
             so.FindProperty("_predictionType").enumValueIndex = 0; // Other: CharacterController, not a rigidbody
             so.FindProperty("_graphicalObject").objectReferenceValue = built.transform.Find("Graphics");
             so.FindProperty("_ownerSmoothedProperties").intValue = 1; // TransformPropertiesFlag.Position
+            so.FindProperty("_adaptiveInterpolation").enumValueIndex = 0; // off: it drew the others a whole round trip late
+            so.FindProperty("_spectatorInterpolation").intValue = LoadBalance().network.playerDrawTicks;
             so.FindProperty("_enableTeleport").boolValue = true;
             so.FindProperty("_teleportThreshold").floatValue = LoadBalance().network.playerSnapM;
             so.ApplyModifiedPropertiesWithoutUndo();

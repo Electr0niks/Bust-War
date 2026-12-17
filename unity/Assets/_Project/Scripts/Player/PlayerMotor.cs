@@ -74,6 +74,12 @@ namespace BustWars.Game.Player
             return d;
         }
 
+        private float _correctedUntil;
+
+        /// <summary>The host just moved this player elsewhere (a knockback...): the camera glides there.</summary>
+        public void NoteCorrection() => _correctedUntil = Time.time + 0.1f;
+        public bool JustCorrected => Time.time < _correctedUntil;
+
         private void Awake()
         {
             AllList.Add(this); // not OnEnable: the motor of someone else's player stays disabled

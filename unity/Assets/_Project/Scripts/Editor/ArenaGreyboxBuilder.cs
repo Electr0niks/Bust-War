@@ -75,7 +75,7 @@ namespace BustWars.Editor
             PropBuilder.CreateDummy(props, new Vector3(-5f, CenterTopY, -7f), mats.Block, GetMaterial("Legion_DummyDark", new Color(0.55f, 0.5f, 0.44f)));
             PropBuilder.CreatePile(props, "Pile_BlueBase", catalog, new Vector3(-48f, 0f, -4f), 12, 6, 6);
             PropBuilder.CreatePile(props, "Pile_Center", catalog, new Vector3(-2f, CenterTopY, 7.5f), 12, 3, 3);
-            PropBuilder.CreatePile(props, "Pile_OrangeFront", catalog, new Vector3(40f, 0f, -12f), 12, 0, 6);
+            PropBuilder.CreatePile(props, "Pile_OrangeBase", catalog, new Vector3(48f, 0f, -4f), 12, 6, 6, mirrored: true);
             CreateEconomy(arena, catalog, blueBust, target, mats);
             CreateMatch(arena);
             PlayerRigBuilder.CreateHud(target);

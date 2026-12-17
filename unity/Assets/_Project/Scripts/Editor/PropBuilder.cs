@@ -91,16 +91,18 @@ namespace BustWars.Editor
         }
 
         /// <summary>A neat pile: crates in a 2-high block, planks and bricks in rows next to it.</summary>
-        public static void CreatePile(Transform parent, string name, ItemCatalog catalog, Vector3 corner, int crates, int planks, int bricks)
+        public static void CreatePile(Transform parent, string name, ItemCatalog catalog, Vector3 corner, int crates, int planks, int bricks,
+            bool mirrored = false)
         {
+            float side = mirrored ? -1f : 1f; // the other base gets the same pile, seen in a mirror
             var root = new GameObject(name).transform;
             root.SetParent(parent, false);
             for (int i = 0; i < crates; i++)
-                Place(root, catalog, ItemIds.Crate, corner + new Vector3((i / 2 % 3) * 0.9f, 0.41f + (i % 2) * 0.82f, (i / 6) * 0.9f));
+                Place(root, catalog, ItemIds.Crate, corner + new Vector3(side * (i / 2 % 3) * 0.9f, 0.41f + (i % 2) * 0.82f, (i / 6) * 0.9f));
             for (int i = 0; i < planks; i++)
-                Place(root, catalog, ItemIds.Plank, corner + new Vector3(3f + (i % 3) * 0.5f, 0.06f + (i / 3) * 0.11f, 1f));
+                Place(root, catalog, ItemIds.Plank, corner + new Vector3(side * (3f + (i % 3) * 0.5f), 0.06f + (i / 3) * 0.11f, 1f));
             for (int i = 0; i < bricks; i++)
-                Place(root, catalog, ItemIds.Brick, corner + new Vector3(5f + (i % 3) * 0.45f, 0.11f + (i / 3) * 0.21f, 0f));
+                Place(root, catalog, ItemIds.Brick, corner + new Vector3(side * (5f + (i % 3) * 0.45f), 0.11f + (i / 3) * 0.21f, 0f));
         }
 
         private static void Place(Transform parent, ItemCatalog catalog, string itemId, Vector3 position)

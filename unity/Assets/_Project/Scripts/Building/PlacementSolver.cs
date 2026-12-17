@@ -63,6 +63,7 @@ namespace BustWars.Game.Building
             PieceSize size = Pieces.Size(cfg, kind);
             if ((kind == StructureKind.Platform || kind == StructureKind.Ramp)
                 && TryCarryOn(cfg, kind, eye, lookYaw, yaw, aimed, hit, self, out placement)) return true;
+            if (IsWall(kind) && TryStack(cfg, kind, eye, look, self, out placement)) return true;
             if (!aimed) return false;
 
             if (Pieces.IsUpright(kind) && hit.normal.y < FloorNormalY && TryCarryOnRow(cfg, kind, yaw, hit, out placement)) return true;
@@ -87,6 +88,56 @@ namespace BustWars.Game.Building
             if (Pieces.IsUpright(kind)) at = InRow(cfg, kind, at, yaw);
             placement = new Placement(kind, at, yaw);
             return true;
+        }
+
+        private static bool IsWall(StructureKind kind) => kind == StructureKind.StoneWall || kind == StructureKind.TeamDoor;
+
+        // A wall goes on top of another when aiming at the upper part of that wall, or at the empty place above it:
+        // its top cannot be seen from below, and the third one is far above the eyes.
+        private static bool TryStack(BalanceConfig cfg, StructureKind kind, Vector3 eye, Vector3 look, Collider self, out Placement placement)
+        {
+            placement = default;
+            BuildingConfig b = cfg.building;
+            float height = Pieces.Size(cfg, kind).HeightM;
+            float nearest = float.MaxValue;
+            Structure under = null;
+            if (Nearest(eye, look, b.stackReachM, self, out RaycastHit hit))
+            {
+                nearest = hit.distance;
+                var touched = hit.collider.GetComponentInParent<Structure>();
+                if (touched != null && IsWall(touched.Kind) && hit.normal.y < FloorNormalY
+                    && hit.point.y > touched.transform.position.y + height * b.stackAimFraction) under = touched;
+            }
+            if (under == null)
+            {
+                var pieces = Structure.Active;
+                for (int i = 0; i < pieces.Count; i++)
+                {
+                    Structure s = pieces[i];
+                    float top = s.transform.position.y + height;
+                    if (!IsWall(s.Kind) || top < eye.y - 0.2f || WallOn(s, height) != null) continue; // low enough: its top is in sight
+                    PieceSize size = Pieces.Size(cfg, s.Kind);
+                    Quaternion back = Quaternion.Inverse(s.transform.rotation);
+                    var place = new Bounds(new Vector3(0f, height * 1.5f, 0f), new Vector3(size.WidthM, height, size.DepthM));
+                    var ray = new Ray(back * (eye - s.transform.position), back * look);
+                    if (!place.IntersectRay(ray, out float at) || at >= nearest) continue;
+                    nearest = at;
+                    under = s;
+                }
+            }
+            if (under == null || nearest > b.stackReachM) return false;
+            for (Structure above = WallOn(under, height); above != null; above = WallOn(under, height)) under = above;
+            placement = new Placement(kind, under.transform.position + Vector3.up * height, under.transform.eulerAngles.y);
+            return true;
+        }
+
+        private static Structure WallOn(Structure under, float height)
+        {
+            Vector3 at = under.transform.position + Vector3.up * height;
+            var pieces = Structure.Active;
+            for (int i = 0; i < pieces.Count; i++)
+                if (IsWall(pieces[i].Kind) && (pieces[i].transform.position - at).sqrMagnitude < 0.3f * 0.3f) return pieces[i];
+            return null;
         }
 
         // Against a piece: its own base, or a roof when a floor is aimed at the upper half of a wall.

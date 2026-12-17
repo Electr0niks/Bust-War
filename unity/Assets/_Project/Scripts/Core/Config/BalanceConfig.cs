@@ -35,6 +35,9 @@ namespace BustWars.Core.Config
         public int tickRate;            // network ticks per second; movement is simulated on ticks online
         public int playerBufferTicks;   // player moves kept in reserve before playing them: hides an uneven connection
         public int itemBufferTicks;     // same for objects moved by the host
+        public int playerDrawTicks;     // smoothing of the other players' bodies: low, they are seen where they are
+        public float rewindSec;         // a hit counts on a body as the attacker saw it, at most this long ago
+        public float rewindToleranceM;  // and at most this far from where it really was
         public float playerSnapM;       // a longer move in one tick is a respawn: shown at once, not as a slide
         public float maxActionReachM;   // a throw or punch must start this close to the player's feet on the host
         public float cooldownToleranceSec; // network jitter allowed on the hand cooldown checked by the host
@@ -270,6 +273,8 @@ namespace BustWars.Core.Config
         public float plankHeightM;
         public float stoneWallHeightM;
         public float reachM;            // how far ahead a piece can be placed
+        public float stackReachM;      // a wall on top of a wall can be placed from this far
+        public float stackAimFraction; // aimed above this part of a wall, the next one goes on top of it
         public float gridM;             // placement grid on the ground
         public float rotateStepDeg;     // automatic orientation and R step
         public float pieceWidthM;       // plank, wall, platform and ramp share this width
@@ -358,6 +363,8 @@ namespace BustWars.Core.Config
         public float sprintFovKickDeg;     // extra field of view while sprinting
         public float landingDipMaxM;       // camera dip on hard landings
         public float stepSmoothing;        // how fast the camera glides over steps (1/s)
+        public float correctionSmoothing;  // how fast the camera glides over a correction from the host (1/s)
+        public float correctionMaxM;       // a longer one is a teleport: the camera is there at once
         public float launchFovKickDeg;     // extra field of view during a launch pad flight
     }
 

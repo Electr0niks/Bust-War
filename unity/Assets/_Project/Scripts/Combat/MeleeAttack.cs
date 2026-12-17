@@ -86,6 +86,11 @@ namespace BustWars.Game.Combat
         {
             _windupLeft = -1f;
             if (held != null) held.PlaySwing();
+            if (!Net.HasAuthority)
+            {
+                StrikeFromAfar();
+                return;
+            }
             if (Net.IsOnline)
             {
                 _actions.RequestMelee(_windupSlot, view.position, view.forward, motor.Velocity);
@@ -95,41 +100,109 @@ namespace BustWars.Game.Combat
             PlayFeedback(itemId, hit, point, true);
         }
 
+        // Not the host: what this player sees is what counts. The hit is shown at once, and the host only checks that
+        // the body was there a moment ago.
+        private void StrikeFromAfar()
+        {
+            string item = WeaponIn(_windupSlot);
+            MeleeWeaponConfig weapon = WeaponRules.Melee(_balance, item);
+            Vector3 eye = view.position, dir = view.forward;
+            bool hit = Nearest(eye, dir, weapon.rangeM, false, out RaycastHit world);
+            float worldAt = hit ? world.distance : float.MaxValue;
+            Vector3 point = hit ? world.point : eye + dir * weapon.rangeM;
+
+            PlayerVitals target = null;
+            float height = 0f;
+            foreach (PlayerMotor other in PlayerMotor.All)
+            {
+                if (other == motor || !other.TryGetComponent(out PlayerVitals vitals) || vitals.IsDead) continue;
+                Vector3 feet = other.TryGetComponent(out PlayerLook look) ? look.Drawn.position : other.transform.position;
+                if (!BodySweep.Touches(eye, dir, weapon.rangeM, _balance.combat.handRadiusM, feet, other.Controller.height, other.Controller.radius,
+                        out float at, out float h) || at >= worldAt) continue;
+                worldAt = at;
+                target = vitals;
+                height = h;
+                point = eye + dir * at;
+            }
+            _actions.RequestMelee(_windupSlot, eye, dir, motor.Velocity, target, height);
+            PlayFeedback(item, hit || target != null, point, true);
+            if (target != null && target.Team != _vitals.Team && !target.IsInvulnerable) target.PlayHurtAhead(weapon.damage, point);
+        }
+
+        private string WeaponIn(int slot)
+        {
+            var inv = holder.Inventory;
+            string id = slot >= 0 && slot < inv.SlotCount ? inv[slot].ItemId : null;
+            return WeaponRules.IsMelee(id) ? id : null; // anything else in hand punches
+        }
+
+        // The closest thing a swing meets, with or without the other players' bodies.
+        private bool Nearest(Vector3 eye, Vector3 dir, float rangeM, bool players, out RaycastHit hit)
+        {
+            hit = default;
+            int n = Physics.SphereCastNonAlloc(eye, _balance.combat.handRadiusM, dir, _hits, rangeM, ~0, QueryTriggerInteraction.Ignore);
+            int best = -1;
+            for (int i = 0; i < n; i++)
+            {
+                if (_hits[i].collider == _body || _hits[i].distance <= 0f || (!players && _hits[i].collider is CharacterController)) continue;
+                if (best < 0 || _hits[i].distance < _hits[best].distance) best = i;
+            }
+            if (best >= 0) hit = _hits[best];
+            return best >= 0;
+        }
+
+        /// <summary>
+        /// Host, for a player on another machine: the hit it saw on that target, if the body really was within the
+        /// swing a moment ago; with no target (or a refused one), only the scenery can be hit.
+        /// </summary>
+        public bool AuthorityMeleeSeen(int slot, Vector3 eye, Vector3 dir, Vector3 attackerVelocity, PlayerVitals target, float heightOnBody,
+            out Vector3 point, out string itemId)
+        {
+            NetworkConfig net = _balance.network;
+            MeleeWeaponConfig weapon = WeaponRules.Melee(_balance, WeaponIn(slot));
+            bool seen = target != null && target != _vitals && !Dead && target.TryGetComponent(out PredictedMotor past)
+                && past.WasTouchedBy(eye, dir.normalized, weapon.rangeM, _balance.combat.handRadiusM + net.rewindToleranceM, net.rewindSec);
+            if (!seen) return AuthorityMelee(slot, eye, dir, attackerVelocity, out point, out itemId, false);
+
+            itemId = WeaponIn(slot);
+            _vitals.AuthorityNotifyAction();
+            float height = target.GetComponent<CharacterController>().height;
+            point = target.transform.position + Vector3.up * Mathf.Clamp(heightOnBody, 0f, height);
+            HitPlayer(target, weapon, point, dir.normalized, attackerVelocity);
+            return true;
+        }
+
+        private void HitPlayer(PlayerVitals target, MeleeWeaponConfig weapon, Vector3 point, Vector3 dir, Vector3 v)
+        {
+            HitOutcome outcome = HitResolver.Melee(_balance, weapon, ZoneOf(target, point), new Vector2(v.x, v.z).magnitude, v.y);
+            target.AuthorityHit(outcome.Damage, Vector3.ProjectOnPlane(dir, Vector3.up).normalized, outcome.KnockbackM, _vitals, point);
+        }
+
         /// <summary>
         /// Rules of a melee hit (offline or on the host), with the weapon in the given slot: the closest thing
         /// in reach takes the weapon's damage and knockback (HitResolver: head zone, momentum).
         /// Returns whether something was hit, where, and with what.
         /// </summary>
-        public bool AuthorityMelee(int slot, Vector3 eye, Vector3 dir, Vector3 attackerVelocity, out Vector3 point, out string itemId)
+        public bool AuthorityMelee(int slot, Vector3 eye, Vector3 dir, Vector3 attackerVelocity, out Vector3 point, out string itemId,
+            bool players = true)
         {
-            var inv = holder.Inventory;
-            itemId = slot >= 0 && slot < inv.SlotCount ? inv[slot].ItemId : null;
-            if (!WeaponRules.IsMelee(itemId)) itemId = null; // anything else in hand punches
+            itemId = WeaponIn(slot);
             MeleeWeaponConfig weapon = WeaponRules.Melee(_balance, itemId);
             point = eye + dir * weapon.rangeM;
             if (Dead) return false;
             if (_vitals != null) _vitals.AuthorityNotifyAction(); // hitting ends the spawn invulnerability
 
             dir = dir.normalized;
-            int n = Physics.SphereCastNonAlloc(eye, _balance.combat.handRadiusM, dir, _hits, weapon.rangeM, ~0, QueryTriggerInteraction.Ignore);
-            int best = -1;
-            for (int i = 0; i < n; i++)
-            {
-                if (_hits[i].collider == _body || _hits[i].distance <= 0f) continue;
-                if (best < 0 || _hits[i].distance < _hits[best].distance) best = i;
-            }
-            if (best < 0) return false;
+            if (!Nearest(eye, dir, weapon.rangeM, players, out RaycastHit hit)) return false;
 
-            RaycastHit hit = _hits[best];
             point = hit.point;
             Vector3 v = attackerVelocity;
             var target = hit.collider.GetComponentInParent<PlayerVitals>();
-            HitZone zone = target != null ? ZoneOf(target, hit.point) : HitZone.Body;
-            HitOutcome outcome = HitResolver.Melee(_balance, weapon, zone, new Vector2(v.x, v.z).magnitude, v.y);
+            HitOutcome outcome = HitResolver.Melee(_balance, weapon, HitZone.Body, new Vector2(v.x, v.z).magnitude, v.y);
             Vector3 push = Vector3.ProjectOnPlane(dir, Vector3.up).normalized;
 
             if (target != null)
-                target.AuthorityHit(outcome.Damage, push, outcome.KnockbackM, _vitals, hit.point);
+                HitPlayer(target, weapon, hit.point, dir, v);
             else if (hit.collider.GetComponentInParent<TrainingDummy>() is TrainingDummy dummy)
                 dummy.Push(push, outcome.KnockbackM);
             else if (hit.collider.GetComponentInParent<BustController>() is BustController bust)

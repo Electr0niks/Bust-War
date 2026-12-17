@@ -49,8 +49,12 @@ namespace BustWars.Game.Network
         // One-shot keys pressed during the frames between two ticks.
         private bool _pendingJump;
         private bool _pendingCrouchPress;
-        // Spectators keep predicting with the last keys they received (one tick ahead at most).
-        private ReplicateData _lastTicked;
+
+        // Host: where the body was on the last ticks, to judge a hit on what the attacker saw.
+        private struct Past { public float Time; public Vector3 Feet; public float Height; }
+        private readonly Past[] _past = new Past[64];
+        private int _pastNext;
+        private Vector3 _beforeReconcile;
 
         private void Awake()
         {
@@ -61,6 +65,7 @@ namespace BustWars.Game.Network
         }
 
         private float _autoWalkUntil;
+        private float _autoPaceSec; // test only: steps from side to side, changing that often
 
         public override void OnStartNetwork()
         {
@@ -69,9 +74,13 @@ namespace BustWars.Game.Network
 #if UNITY_EDITOR || DEBUG
             string[] args = System.Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == "-bwautopace") float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out _autoPaceSec);
                 if (args[i] == "-bwautowalk" && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float,
                         System.Globalization.CultureInfo.InvariantCulture, out float sec))
                     _autoWalkUntil = Time.time + 1f + sec; // after a short settle
+            }
 #endif
         }
 
@@ -90,7 +99,44 @@ namespace BustWars.Game.Network
 
         protected override void TimeManager_OnTick() => Replicate(BuildData());
 
-        protected override void TimeManager_OnPostTick() => CreateReconcile();
+        protected override void TimeManager_OnPostTick()
+        {
+            CreateReconcile();
+            if (!IsServerStarted) return;
+            _past[_pastNext] = new Past { Time = Time.time, Feet = transform.position, Height = _motor.Controller.height };
+            _pastNext = (_pastNext + 1) % _past.Length;
+        }
+
+        /// <summary>Host: was this body within a swing at any moment of the last rewindSec?</summary>
+        public bool WasTouchedBy(Vector3 eye, Vector3 dir, float rangeM, float thicknessM, float rewindSec)
+        {
+            foreach (Past p in _past)
+                if (p.Height > 0f && Time.time - p.Time <= rewindSec
+                    && Combat.BodySweep.Touches(eye, dir, rangeM, thicknessM, p.Feet, p.Height, _motor.Controller.radius, out _, out _)) return true;
+            return false;
+        }
+
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            if (!IsOwner || IsServerStarted) return;
+            PredictionManager.OnPreReconcile += BeforeReconcile;
+            PredictionManager.OnPostReconcile += AfterReconcile;
+        }
+
+        public override void OnStopClient()
+        {
+            base.OnStopClient();
+            PredictionManager.OnPreReconcile -= BeforeReconcile;
+            PredictionManager.OnPostReconcile -= AfterReconcile;
+        }
+
+        private void BeforeReconcile(uint clientTick, uint serverTick) => _beforeReconcile = transform.position;
+
+        private void AfterReconcile(uint clientTick, uint serverTick)
+        {
+            if ((transform.position - _beforeReconcile).sqrMagnitude > 0.02f * 0.02f) _motor.NoteCorrection();
+        }
 
         private ReplicateData BuildData()
         {
@@ -99,6 +145,7 @@ namespace BustWars.Game.Network
 #if UNITY_EDITOR || DEBUG
             // Test only: "-bwautowalk 3" walks forward for 3 s after spawning (automated network tests).
             if (_autoWalkUntil > 0f && Time.time < _autoWalkUntil) cmd.Move = Vector2.up;
+            if (_autoPaceSec > 0f) cmd.Move = Mathf.Repeat(Time.time, 2f * _autoPaceSec) < _autoPaceSec ? Vector2.left : Vector2.right;
 #endif
             var data = new ReplicateData
             {
@@ -122,20 +169,9 @@ namespace BustWars.Game.Network
         [Replicate]
         private void Replicate(ReplicateData data, ReplicateState state = ReplicateState.Invalid, Channel channel = Channel.Unreliable)
         {
-            if (!IsServerStarted && !IsOwner)
-            {
-                if (state.ContainsTicked()) _lastTicked = data;
-                else if (state.IsFuture())
-                {
-                    if (data.GetTick() - _lastTicked.GetTick() > 1) data = default;
-                    else
-                    {
-                        data = _lastTicked;
-                        data.Jump = false; // never guess a jump
-                        data.CrouchPressed = false;
-                    }
-                }
-            }
+            // Someone else's player only moves on keys really received. FishNet also asks for a guess of the ticks to
+            // come (a whole round trip): a knocked body was shown at the end of its flight, a walker in jerks.
+            if (!IsServerStarted && !IsOwner && !state.ContainsCreated()) return;
 
             // The body faces the yaw sent with the keys, on every machine and in every replay.
             if (state.ContainsCreated())

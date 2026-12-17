@@ -3,7 +3,7 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.26), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.27), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
   `docs/TECH.md` (réseau, Steam, assets), `docs/QUALITY.md` (charte qualité), `docs/AUDIO_VFX.md` (sons et effets
   de chaque action), `docs/UI.md` + `docs/hud_mockup.svg` (interface).
@@ -760,3 +760,12 @@ Aucun connu.
   n'agit que sur l'envoi), environ 110 ms et 2 % de pertes : objets, sauts 1865 → 2, reculs 4922 → 2.
 - Demandes de l'utilisateur (GDD v1.26) : pioche à 9, or dans les bases pendant la préparation, ramassage en marchant. Vérifié par
   script avec un client à 150 ms. À réessayer à deux PC ; l'or en préparation change le début de partie, à surveiller.
+- Troisième essai à deux PC (GDD v1.27) : combat qui « lague » chez celui qui rejoint. Cause principale : pour les autres joueurs,
+  FishNet rejoue aussi des pas à venir, sans touches reçues (un aller-retour entier) : un joueur frappé était montré directement à la fin de son vol.
+  Ces pas sont ignorés (`PredictedMotor.Replicate`). De plus : le coup est jugé sur ce que voit l'attaquant, l'hôte vérifie que le
+  corps y était dans les 0,6 s (`MeleeAttack.AuthorityMeleeSeen`, `BodySweep`) ; impact montré tout de suite ; la caméra d'un
+  joueur frappé glisse au lieu de sauter (`CameraFeel`, `correctionSmoothing`) ; lissage adaptatif des autres joueurs coupé.
+  Mesuré par le relais (environ 140 ms, 2 % de pertes) : projections vues par l'attaquant 0 sur 26 avant la correction des rejeux, 35 sur 36 après ;
+  plus grand saut de caméra à la réception d'un coup 4,09 m → 0,38 m. Les flèches et objets lancés ne sont pas compensés.
+- Base orange sans planches (reste du décor de test) : même tas que la base bleue, en miroir. Murs : 4 étages posés depuis le sol
+  sans bouger (par script). À réessayer à deux PC : combat, et début de partie avec plus d'or.

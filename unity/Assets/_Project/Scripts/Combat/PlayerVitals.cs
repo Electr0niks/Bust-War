@@ -218,6 +218,21 @@ namespace BustWars.Game.Combat
 
         // ---- Feedback (every machine) ----
 
+        private float _shownAheadUntil;
+
+        /// <summary>The local player just hit this one, not confirmed by the host yet: shown without waiting.</summary>
+        public void PlayHurtAhead(float amount, Vector3 point)
+        {
+            ShowHit(amount, point);
+            _shownAheadUntil = Time.time + 1f;
+        }
+
+        private static void ShowHit(float amount, Vector3 point)
+        {
+            SfxPlayer.PlayAt(Sfx.HitPlayer, point);
+            ImpactFx.Blow(point, new Color(1f, 0.42f, 0.3f), 1f + Mathf.Clamp01(amount / 40f));
+        }
+
         public void PlayHurt(float amount, Vector3 point)
         {
             bool local = LocalPlayer.Root == gameObject;
@@ -226,11 +241,8 @@ namespace BustWars.Game.Combat
                 SfxPlayer.Play2D(Sfx.Hurt, 0.9f);
                 GameFeel.Light();
             }
-            else
-            {
-                SfxPlayer.PlayAt(Sfx.HitPlayer, point);
-                ImpactFx.Blow(point, new Color(1f, 0.42f, 0.3f), 1f + Mathf.Clamp01(amount / 40f));
-            }
+            else if (Time.time < _shownAheadUntil) _shownAheadUntil = 0f; // already seen and heard
+            else ShowHit(amount, point);
             Hurt?.Invoke(amount, point);
         }
 

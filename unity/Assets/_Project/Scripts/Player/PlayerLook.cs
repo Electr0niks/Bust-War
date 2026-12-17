@@ -27,6 +27,9 @@ namespace BustWars.Game.Player
         /// replays older moves.</summary>
         public float Yaw => _started ? _yaw : transform.eulerAngles.y;
 
+        /// <summary>The player as drawn on this machine (a little behind the rules for someone else's player).</summary>
+        public Transform Drawn => graphics != null ? graphics : transform;
+
         private void Start()
         {
             _started = true;

@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.26 du 17/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.27 du 17/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -49,7 +49,7 @@ Bust Wars est un party game multijoueur compétitif en **première personne**, e
 
 ## 3. Déroulement d'une partie
 
-1. **Préparation (2 min)** : chaque équipe pose ses premières défenses avec un stock de départ (4 planches et 10 or par joueur). Une barrière au centre empêche de traverser.
+1. **Préparation (2 min)** : chaque équipe pose ses premières défenses avec un stock de départ (4 planches et 20 or par joueur). Une barrière au centre empêche de traverser.
 2. **Milieu de partie** : les générateurs produisent de l'or, les objets rares apparaissent au centre, les bases se renforcent. On attaque, on défend, on reconstruit.
 3. **Montée en tension (à 15 min)** : générateurs ×1,5, objets rares plus fréquents.
 4. **Mort subite (à 25 min)** : les socles s'effritent, c'est-à-dire que le socle renforcé perd son effet, que les bustes ne se redressent plus seuls, et que l'inclinaison infligée compte double, jusqu'à ce qu'un buste tombe.
@@ -186,7 +186,7 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 ## 8. Économie
 
 - **Générateur de base** : 1 pièce d'or physique toutes les 3 s en 2v2, à ramasser dans sa base. Le rythme suit la taille de l'équipe pour que chaque joueur gagne autant quel que soit le format : 1 pièce toutes les 6 s en 1v1, toutes les 2 s en 3v3 (intervalle = 6 s ÷ nombre de joueurs de l'équipe). Les pièces appartiennent à celui qui les ramasse (premier arrivé, premier servi), y compris un adversaire.
-- **Pendant la préparation**, les générateurs de base produisent déjà (même rythme, `prepGenFactor`) : environ 20 or par joueur en 2 minutes ; le générateur central attend la fin de la préparation.
+- **Pendant la préparation**, les générateurs de base produisent déjà (deux fois plus vite, `prepGenFactor`) : environ 40 or par joueur en 2 minutes ; le générateur central attend la fin de la préparation.
 - **Générateur de base amélioré** (achat d'équipe) : rythme ×1,5 (1 pièce toutes les 2 s en 2v2).
 - **Générateur central** : 1,5 fois plus rapide qu'un générateur de base de 2v2 (30 or/min), accessible aux deux équipes, au même rythme dans tous les formats.
 - L'or est **personnel**, empilé dans un emplacement de la barre. On peut le lâcher (G) pour le donner à un coéquipier.
@@ -243,7 +243,7 @@ Règles :
 - Trois garde-fous seulement : pas de construction à moins de 3 m d'un point de réapparition ou d'une boutique ; hauteur maximale de 12 m au-dessus des îles ; 150 pièces posées au maximum par équipe (performances réseau).
 - Pose : sélectionner la pièce dans la barre (pas de mode construction séparé), aperçu transparent, clic gauche pour poser ; la pose est instantanée. Pour que construire ne soit jamais pénible :
   - **orientation automatique** : la pièce se tourne d'elle-même face au joueur, une rampe se tourne vers le haut de la surface visée ; R ne sert qu'à corriger ;
-  - **accroche intelligente** : l'aperçu s'aligne sur la grille et sur les bords et à la hauteur des pièces voisines, **sans trou** : deux pièces peuvent se rentrer un peu l'une dans l'autre là où elles se touchent (coin, mur au bord d'un sol), deux pièces de même type peuvent se recouvrir en partie pour boucher un passage d'un mètre, et le décor ne gêne que s'il atteint le cœur de la pièce. Un mur visé sur un mur le prolonge du côté visé. Une plateforme ou une rampe visée vers le vide prolonge le sol sous les pieds, une plateforme visée en haut d'un mur se pose dessus. Les joueurs, les bustes et les générateurs d'or bloquent toujours la pose. Une planche posée contre le socle d'un buste se place d'elle-même en cale ;
+  - **accroche intelligente** : l'aperçu s'aligne sur la grille et sur les bords et à la hauteur des pièces voisines, **sans trou** : deux pièces peuvent se rentrer un peu l'une dans l'autre là où elles se touchent (coin, mur au bord d'un sol), deux pièces de même type peuvent se recouvrir en partie pour boucher un passage d'un mètre, et le décor ne gêne que s'il atteint le cœur de la pièce. Un mur visé sur le bas d'un mur le prolonge du côté visé ; visé sur le haut d'un mur, ou dans le vide juste au-dessus, il se pose **par-dessus** (`stackAimFraction`), de plus loin que les autres pièces (`stackReachM`) : on monte jusqu'à la hauteur maximale sans quitter le sol. Une plateforme ou une rampe visée vers le vide prolonge le sol sous les pieds, une plateforme visée en haut d'un mur se pose dessus. Les joueurs, les bustes et les générateurs d'or bloquent toujours la pose. Une planche posée contre le socle d'un buste se place d'elle-même en cale ;
   - **aperçu clair** : vert si la pose est possible, rouge sinon, avec la raison sous le viseur (`docs/UI.md`) ;
   - **pas d'aller-retour** : les pièces s'empilent dans l'inventaire (jusqu'à 99) ; on achète une fois à la boutique de sa base, puis on construit n'importe où.
 - Une pièce posée est définitive : pas d'annulation ni de remboursement (pour la reprendre, il faut la casser).
@@ -441,12 +441,12 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
 {
   "player": { "maxHp": 100, "regenDelaySec": 5, "regenPerSec": 5, "respawnSec": 5, "respawnInvulnSec": 2, "ragdollSec": 1.5, "friendlyDamage": false,
               "inventorySlots": 5, "maxStack": 99, "goldSlot": true },
-  "match": { "prepSec": 120, "tensionAtSec": 900, "suddenDeathAtSec": 1500, "startPlanksPerPlayer": 4, "startGoldPerPlayer": 10, "voidCreditSec": 6,
+  "match": { "prepSec": 120, "tensionAtSec": 900, "suddenDeathAtSec": 1500, "startPlanksPerPlayer": 4, "startGoldPerPlayer": 20, "voidCreditSec": 6,
              "defaultTeamSize": 2, "maxTeamSize": 3, "trainingBustResetSec": 3, "endTitlesCount": 4, "tipEverySec": 8 },
   "bust": { "fallAngleDeg": 35, "recoverDelaySec": 20, "recoverDegPerSec": 1, "pushBackDegPerSec": 3,
             "malletTopDeg": 7, "malletBaseDeg": 4, "bombDeg": 12, "bombRangeM": 2, "lightHitDeg": 2, "handHitDeg": 0,
             "reinforcedFactor": 0.7, "wedgeFactor": 0.5, "suddenDeathFactor": 2, "safetyNetResetDeg": 20 },
-  "economy": { "baseGenIntervalPerPlayerSec": 6, "baseGenUpgradeFactor": 1.5, "centerGenSpeedFactor": 1.5, "tensionGenFactor": 1.5, "prepGenFactor": 1,
+  "economy": { "baseGenIntervalPerPlayerSec": 6, "baseGenUpgradeFactor": 1.5, "centerGenSpeedFactor": 1.5, "tensionGenFactor": 1.5, "prepGenFactor": 2,
                "rareSpawnSec": 90, "rareSpawnTensionSec": 60 },
   "weapons": {
     "hand":   { "damage": 5,  "knockbackM": 2,  "cooldownSec": 0.4, "structureDamage": 1, "price": 0 },
@@ -467,7 +467,7 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
   "shop": { "planks4": 4, "arrows5": 5, "fan": 15, "stoneWall": 12, "teamDoor": 10, "slipperyFloor": 8, "trampoline": 15,
             "glassBell": 20, "safetyNet": 25, "platform": 3, "ramp": 4, "baseGenUpgrade": 30, "reinforcedPedestal": 20 },
   "building": { "maxPiecesPerTeam": 150, "maxHeightM": 12, "noBuildRadiusM": 3, "plankHeightM": 1, "stoneWallHeightM": 2.5,
-    "reachM": 6, "gridM": 1, "rotateStepDeg": 90, "pieceWidthM": 2, "plankThicknessM": 0.2, "stoneWallThicknessM": 0.5,
+    "reachM": 6, "stackReachM": 9, "stackAimFraction": 0.6, "gridM": 1, "rotateStepDeg": 90, "pieceWidthM": 2, "plankThicknessM": 0.2, "stoneWallThicknessM": 0.5,
     "platformThicknessM": 0.2, "rampRunM": 2, "rampRiseM": 1,
     "doorThicknessM": 0.3, "slipperyThicknessM": 0.1, "trampolineHeightM": 0.4, "fanWidthM": 1, "fanHeightM": 1.2, "fanDepthM": 0.6,
     "pedestalRadiusM": 1.5, "pedestalHeightM": 1, "wedgeSnapRangeM": 1.2, "glassBellWidthM": 4.4, "glassBellHeightM": 5,
@@ -498,12 +498,13 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 - Idées proposées, pas encore validées : progression par expérience débloquant les skins (retirée du jalon M5 en v1.1).
 - Points d'équilibrage corrigés en v1.6, à confirmer en test (`tools/balance_check.py`) :
-  - socle renforcé à 20 or : une équipe peut l'acheter dès la préparation (2 × 10 or en 2v2), et il faut alors 8 coups de maillet au lieu de 5 ;
+  - socle renforcé à 20 or : un joueur seul peut l'acheter dès la préparation depuis la v1.27 (20 or de départ), et il faut alors 8 coups de maillet au lieu de 5 ;
   - générateur central à 30 or/min, moins que les 40 or/min des quatre joueurs de 2v2 sur leurs bases : le centre reste intéressant sans décider seul de la partie ;
   - objets rares toutes les 90 s (60 s en montée en tension) : environ 19 avant la mort subite au lieu de 41.
 
 ## 18. Historique des versions
 
+- **v1.27 (17/12/2026)** : 20 or de départ au lieu de 10 et or deux fois plus rapide en préparation, murs qui s'empilent depuis le sol (section 9), les deux bases reçoivent les mêmes objets en miroir (12 caisses, 6 planches, 6 briques) ; demandés par l'utilisateur après un essai à deux.
 - **v1.26 (17/12/2026)** : pioche moins rapide contre les constructions (9 au lieu de 15), or produit dans les bases dès la préparation (section 8), ramassage en marchant : E prend l'objet visé, sinon le plus proche de la visée ou des pieds, et E maintenu ramasse au passage ; demandés par l'utilisateur après un essai à deux.
 - **v1.25 (16/12/2026)** : emplacement réservé à l'or et quantités affichées (section 4), pose des pièces sans trous (section 9), pièces posées plus détaillées, demandés par l'utilisateur.
 - **v1.24 (16/12/2026)** : mains visibles en première personne et coups plus marqués (section 11), demandés par l'utilisateur.

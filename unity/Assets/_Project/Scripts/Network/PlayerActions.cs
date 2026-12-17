@@ -123,7 +123,9 @@ namespace BustWars.Game.Network
 
         public void RequestWindup(float windupSec) => WindupRpc(windupSec);
 
-        public void RequestMelee(int slot, Vector3 eye, Vector3 dir, Vector3 velocity) => MeleeRpc(slot, eye, dir, velocity);
+        /// <summary>A hit, with the player this machine saw it land on (none: scenery, or nothing).</summary>
+        public void RequestMelee(int slot, Vector3 eye, Vector3 dir, Vector3 velocity, PlayerVitals target = null, float heightOnBody = 0f) =>
+            MeleeRpc(slot, eye, dir, velocity, target != null ? target.GetComponent<NetworkObject>() : null, heightOnBody);
 
         public void RequestShoot(int slot, Vector3 eye, Vector3 dir, float charge) => ShootRpc(slot, eye, dir, charge);
 
@@ -182,14 +184,19 @@ namespace BustWars.Game.Network
         private void WindupRpc(float windupSec) => WindupObserversRpc(Mathf.Clamp(windupSec, 0f, 1f));
 
         [ServerRpc]
-        private void MeleeRpc(int slot, Vector3 eye, Vector3 dir, Vector3 velocity)
+        private void MeleeRpc(int slot, Vector3 eye, Vector3 dir, Vector3 velocity, NetworkObject target, float heightOnBody)
         {
             if (!InReach(eye, Net_.maxActionReachM) || slot < 0 || slot >= _holder.Inventory.SlotCount) return;
             // The host checks the weapon's cooldown too (with a little network jitter allowed).
             float now = Time.time;
             if (now < _meleeReadyAt - Net_.cooldownToleranceSec) return;
-            _meleeReadyAt = now + Core.Combat.WeaponRules.Melee(_balance, _holder.Inventory[slot].ItemId).cooldownSec;
-            bool hit = _melee.AuthorityMelee(slot, eye, dir, velocity, out Vector3 point, out string itemId);
+            _meleeReadyAt = Mathf.Max(_meleeReadyAt, now - Net_.cooldownToleranceSec) + Core.Combat.WeaponRules.Melee(_balance, _holder.Inventory[slot].ItemId).cooldownSec;
+            Vector3 point;
+            string itemId;
+            bool hit = IsOwner
+                ? _melee.AuthorityMelee(slot, eye, dir, velocity, out point, out itemId)
+                : _melee.AuthorityMeleeSeen(slot, eye, dir, velocity, target != null ? target.GetComponent<PlayerVitals>() : null, heightOnBody,
+                    out point, out itemId);
             MeleeFeedbackRpc(itemId ?? string.Empty, hit, point);
             MeleeSwingRpc();
         }
@@ -262,8 +269,11 @@ namespace BustWars.Game.Network
         }
 
         [ObserversRpc]
-        private void MeleeFeedbackRpc(string itemId, bool hit, Vector3 point) =>
+        private void MeleeFeedbackRpc(string itemId, bool hit, Vector3 point)
+        {
+            if (IsOwner && !IsServerInitialized) return; // already shown when it struck
             _melee.PlayFeedback(string.IsNullOrEmpty(itemId) ? null : itemId, hit, point, IsOwner);
+        }
 
         // The owner already raised its weapon and shot locally (instant feedback); the others see it here.
         [ObserversRpc]

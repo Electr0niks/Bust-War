@@ -36,6 +36,8 @@ namespace BustWars.Game.Player
         private float _dip;
         private float _stepOffset;
         private float _roll;
+        private Vector3 _slip; // left to glide after a correction from the host, in the world
+        private Vector3 _lastBase;
         private float _fov;
 
         /// <summary>Raised on each footstep with the horizontal speed (for footstep sounds).</summary>
@@ -100,7 +102,17 @@ namespace BustWars.Game.Player
             _stepOffset *= Mathf.Exp(-dt * _feel.stepSmoothing);
             _dip *= Mathf.Exp(-dt * 10f);
 
-            transform.localPosition = new Vector3(
+            // A knockback decided by the host moves the player at once: the view follows smoothly instead of jumping.
+            Vector3 at = transform.parent.position;
+            if (motor.JustCorrected)
+            {
+                Vector3 jump = at - _lastBase - v * dt;
+                _slip = jump.magnitude < _feel.correctionMaxM ? Vector3.ClampMagnitude(_slip - jump, _feel.correctionMaxM) : Vector3.zero;
+            }
+            _lastBase = at;
+            _slip *= Mathf.Exp(-dt * _feel.correctionSmoothing);
+
+            transform.localPosition = transform.parent.InverseTransformVector(_slip) + new Vector3(
                 Mathf.Cos(_phase) * bob * 0.5f,
                 _eye - _stepOffset - _dip - Mathf.Abs(Mathf.Sin(_phase)) * bob + bob * 0.5f,
                 0f);

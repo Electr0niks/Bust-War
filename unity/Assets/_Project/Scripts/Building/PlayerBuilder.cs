@@ -200,7 +200,7 @@ namespace BustWars.Game.Building
             }
             else
             {
-                float reach = _balance.building.reachM + 2f; // the eyes, the piece's size and latency
+                float reach = Mathf.Max(_balance.building.reachM, _balance.building.stackReachM) + 2f; // the eyes, the piece's size and latency
                 if ((position - transform.position).sqrMagnitude > reach * reach) return false;
                 p = new Placement(kind, position, Mathf.Repeat(yawDeg, 360f));
                 result = PlacementSolver.Check(_balance, p, MyTeam, ProtectedPoints());

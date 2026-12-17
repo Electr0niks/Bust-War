@@ -38,6 +38,7 @@ namespace BustWars.Game.Inventory
         public event Action<string> Denied;
 
         private PlayerVitals _vitals;
+        private float _nextPickupAt;
 
         private void Awake()
         {
@@ -66,7 +67,7 @@ namespace BustWars.Game.Inventory
                 Changed?.Invoke();
             }
             if (_vitals != null && _vitals.IsDead) return; // knocked out: hands empty until back
-            if (input.InteractPressed) TryPickUp();
+            if (input.InteractPressed || (input.InteractHeld && Time.time >= _nextPickupAt)) TryPickUp();
             if (input.DropPressed) DropOne();
         }
 
@@ -77,19 +78,50 @@ namespace BustWars.Game.Inventory
             Changed?.Invoke();
         }
 
-        /// <summary>The world item under the crosshair within pickup range, if any.</summary>
-        public WorldItem ItemUnderCrosshair()
+        /// <summary>
+        /// The world item E would pick up: the one under the crosshair, else the one closest to the line of sight,
+        /// else one lying at the feet, so objects can be taken without stopping.
+        /// </summary>
+        public WorldItem ItemInReach()
         {
-            if (!Physics.Raycast(view.position, view.forward, out RaycastHit hit, _items.pickupRangeM, pickupMask,
+            if (Physics.Raycast(view.position, view.forward, out RaycastHit hit, _items.pickupRangeM, pickupMask,
                     QueryTriggerInteraction.Ignore))
-                return null;
-            return hit.collider.GetComponentInParent<WorldItem>();
+            {
+                var aimed = hit.collider.GetComponentInParent<WorldItem>();
+                if (aimed != null) return aimed;
+            }
+
+            WorldItem best = null;
+            float bestScore = float.MaxValue;
+            var items = WorldItem.Active;
+            for (int i = 0; i < items.Count; i++)
+            {
+                WorldItem item = items[i];
+                if (item == null || !item.enabled || item.Locked || item.ItemId == ItemIds.Gold) continue; // gold comes by itself
+                Vector3 at = item.transform.position;
+                float nearFeet = (at - transform.position).magnitude;
+                if (nearFeet > _items.pickupRangeM + _items.pickupAimRadiusM) continue;
+                float along = Vector3.Dot(at - view.position, view.forward);
+                float offAim = along > 0f ? Vector3.Distance(at, view.position + view.forward * along) : float.MaxValue;
+                float score = offAim <= _items.pickupAimRadiusM ? offAim
+                    : nearFeet <= _items.pickupNearM ? _items.pickupAimRadiusM + nearFeet : float.MaxValue; // aim first
+                if (score >= bestScore || !InSight(item, at)) continue;
+                best = item;
+                bestScore = score;
+            }
+            return best;
         }
+
+        // No picking up through a wall.
+        private bool InSight(WorldItem item, Vector3 at) =>
+            !Physics.Linecast(view.position, at, out RaycastHit hit, pickupMask, QueryTriggerInteraction.Ignore)
+            || hit.collider.GetComponentInParent<WorldItem>() != null || hit.collider.transform.IsChildOf(transform);
 
         // Local player's key: offline the rules run here, online the host is asked.
         private void TryPickUp()
         {
-            WorldItem item = ItemUnderCrosshair();
+            _nextPickupAt = Time.time + _items.pickupRepeatSec;
+            WorldItem item = ItemInReach();
             if (item == null) return;
             if (Net.IsOnline) { _actions.RequestPickUp(item, Inventory.SelectedIndex); return; }
             AuthorityPickUp(item, Inventory.SelectedIndex);

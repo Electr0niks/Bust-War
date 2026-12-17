@@ -36,7 +36,7 @@ public class TipsTests
     public void Tip_numbers_follow_the_balance_file()
     {
         Tip pickaxe = Tips.All(_cfg).Single(t => t.Key == "tip.pickaxe");
-        Assert.Equal(3, pickaxe.Args[0]); // 15 / 0.8 s against 10 / 1.5 s: about 3 times faster (GDD section 9)
+        Assert.Equal(2, pickaxe.Args[0]); // 9 / 0.8 s against 10 / 1.5 s: almost 2 times faster (GDD section 9)
         Tip mallet = Tips.All(_cfg).Single(t => t.Key == "tip.malletTop");
         Assert.Equal((int)_cfg.bust.malletTopDeg, mallet.Args[0]);
     }

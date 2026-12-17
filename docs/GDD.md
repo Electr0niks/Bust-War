@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.25 du 16/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.26 du 17/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -166,7 +166,7 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 | Bombe à retardement | Distance / posée | 50 en zone (rayon 4 m) | Très forte | Explose après 3 s | Rare, centre uniquement |
 
 - Les **armes** (batte, maillet, pioche, arc, bombe) occupent chacune un emplacement et ne s'empilent pas.
-- **Pioche** : l'outil de démolition. Faible contre les joueurs, aucun effet sur le buste, mais elle casse les constructions environ 3 fois plus vite que le maillet (section 9).
+- **Pioche** : l'outil de démolition. Faible contre les joueurs, aucun effet sur le buste, mais elle casse les constructions presque 2 fois plus vite que le maillet (section 9).
 - Briques et caisses sont des **objets** : elles s'empilent.
 - **Flèches** : elles s'empilent dans leur propre emplacement (1 or la flèche, vendues par 5). L'arc tire les flèches de cette pile ; sans flèches, il ne tire pas.
 
@@ -186,6 +186,7 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 ## 8. Économie
 
 - **Générateur de base** : 1 pièce d'or physique toutes les 3 s en 2v2, à ramasser dans sa base. Le rythme suit la taille de l'équipe pour que chaque joueur gagne autant quel que soit le format : 1 pièce toutes les 6 s en 1v1, toutes les 2 s en 3v3 (intervalle = 6 s ÷ nombre de joueurs de l'équipe). Les pièces appartiennent à celui qui les ramasse (premier arrivé, premier servi), y compris un adversaire.
+- **Pendant la préparation**, les générateurs de base produisent déjà (même rythme, `prepGenFactor`) : environ 20 or par joueur en 2 minutes ; le générateur central attend la fin de la préparation.
 - **Générateur de base amélioré** (achat d'équipe) : rythme ×1,5 (1 pièce toutes les 2 s en 2v2).
 - **Générateur central** : 1,5 fois plus rapide qu'un générateur de base de 2v2 (30 or/min), accessible aux deux équipes, au même rythme dans tous les formats.
 - L'or est **personnel**, empilé dans un emplacement de la barre. On peut le lâcher (G) pour le donner à un coéquipier.
@@ -227,7 +228,7 @@ Chaque défense a sa contre-mesure : il n'existe pas de base parfaite. Aucun sty
 | Brique ou caisse lancée | 2 | |
 | Batte | 3 | |
 | Maillet | 10 | Porte en 3 coups, mur en pierre en 6 coups |
-| Pioche | 15 | Mur en pierre en 4 coups, 3 fois plus vite que le maillet |
+| Pioche | 9 | Mur en pierre en 7 coups, planche en 2 coups ; presque 2 fois plus vite que le maillet |
 | Bombe | 60 dans un rayon de 4 m | Casse un mur en pierre ou une cloche d'un coup |
 
 Quand la cloche de verre casse sous une bombe, l'explosion qui l'a cassée ne fait pas pencher le buste.
@@ -417,7 +418,7 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
 **M6. Finitions et sortie**
 - Effets, sons, menus, réglages (sensibilité, touches, réduction des effets de caméra), page Steam, build de sortie.
 - Marqueurs de l'enregistrement de jeu Steam (section 11.2).
-- Astuces courtes sur l'écran de chargement et pendant la préparation (par exemple « La pioche casse les murs 3 fois plus vite que le maillet »), pour apprendre le jeu sans tutoriel.
+- Astuces courtes sur l'écran de chargement et pendant la préparation (par exemple « La pioche casse les murs 2 fois plus vite que le maillet »), pour apprendre le jeu sans tutoriel.
 - Passe de finition générale (sons définitifs, effets, interface), passe de performance sur PC modeste (`docs/QUALITY.md`, section 3) et accessibilité (section 7).
 - Bustus complet : modèle final, expressions, réactions et sons (section 11.1). Jusque-là, un buste gris simple suffit.
 
@@ -445,11 +446,11 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
   "bust": { "fallAngleDeg": 35, "recoverDelaySec": 20, "recoverDegPerSec": 1, "pushBackDegPerSec": 3,
             "malletTopDeg": 7, "malletBaseDeg": 4, "bombDeg": 12, "bombRangeM": 2, "lightHitDeg": 2, "handHitDeg": 0,
             "reinforcedFactor": 0.7, "wedgeFactor": 0.5, "suddenDeathFactor": 2, "safetyNetResetDeg": 20 },
-  "economy": { "baseGenIntervalPerPlayerSec": 6, "baseGenUpgradeFactor": 1.5, "centerGenSpeedFactor": 1.5, "tensionGenFactor": 1.5,
+  "economy": { "baseGenIntervalPerPlayerSec": 6, "baseGenUpgradeFactor": 1.5, "centerGenSpeedFactor": 1.5, "tensionGenFactor": 1.5, "prepGenFactor": 1,
                "rareSpawnSec": 90, "rareSpawnTensionSec": 60 },
   "weapons": {
     "hand":   { "damage": 5,  "knockbackM": 2,  "cooldownSec": 0.4, "structureDamage": 1, "price": 0 },
-    "pickaxe":{ "damage": 10, "knockbackM": 2,  "cooldownSec": 0.8, "structureDamage": 15, "price": 12 },
+    "pickaxe":{ "damage": 10, "knockbackM": 2,  "cooldownSec": 0.8, "structureDamage": 9, "price": 12 },
     "bat":    { "damage": 20, "knockbackM": 6,  "cooldownSec": 0.6, "structureDamage": 3, "price": 10 },
     "mallet": { "damage": 40, "knockbackM": 12, "cooldownSec": 1.5, "structureDamage": 10, "price": 25 },
     "bow":    { "damageMin": 15, "damageMax": 35, "chargeSec": 1, "knockbackM": 2, "structureDamage": 2, "price": 15 },
@@ -503,6 +504,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.26 (17/12/2026)** : pioche moins rapide contre les constructions (9 au lieu de 15), or produit dans les bases dès la préparation (section 8), ramassage en marchant : E prend l'objet visé, sinon le plus proche de la visée ou des pieds, et E maintenu ramasse au passage ; demandés par l'utilisateur après un essai à deux.
 - **v1.25 (16/12/2026)** : emplacement réservé à l'or et quantités affichées (section 4), pose des pièces sans trous (section 9), pièces posées plus détaillées, demandés par l'utilisateur.
 - **v1.24 (16/12/2026)** : mains visibles en première personne et coups plus marqués (section 11), demandés par l'utilisateur.
 - **v1.23 (16/12/2026)** : décor vivant (section 11), liste entière validée par l'utilisateur.

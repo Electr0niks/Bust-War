@@ -27,7 +27,7 @@ namespace BustWars.Game.Network
         {
             base.OnStartClient();
             if (IsServerInitialized) return;
-            GetComponent<Rigidbody>().isKinematic = true; // the host moves it
+            Net.FollowHost(GetComponent<Rigidbody>());
             // A player joining after the fall still gets the "Victoire !" banner (announcements are not replayed).
             if (_fallen.Value) _bust.PlayFallFeedback();
             _fallen.OnChange += OnFallenChanged;

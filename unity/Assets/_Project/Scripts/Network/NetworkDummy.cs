@@ -11,7 +11,7 @@ namespace BustWars.Game.Network
         public override void OnStartClient()
         {
             base.OnStartClient();
-            if (!IsServerInitialized) GetComponent<Rigidbody>().isKinematic = true;
+            if (!IsServerInitialized) Net.FollowHost(GetComponent<Rigidbody>());
         }
 
         public void AnnounceKnockDown() => KnockDownRpc();

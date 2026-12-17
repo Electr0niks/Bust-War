@@ -68,9 +68,9 @@ namespace BustWars.Game.Economy
                 bool upgraded = teamEconomy != null && teamEconomy.Has(team, TeamUpgrade.BaseGenerator);
                 _generator.SetInterval(GoldGenerator.BaseInterval(_balance, TeamSize(), upgraded));
             }
-            // Phases: idle during the preparation, x1.5 from the tension on (GDD section 3).
+            // Phases: in the preparation only the bases give gold; x1.5 from the tension on (GDD sections 3 and 8).
             var director = Match.MatchDirector.Current;
-            if (director != null && (director.Clock.IsPreparation || director.Clock.IsOver)) return;
+            if (director != null && (director.InLobby || director.Clock.IsOver || (center && director.Clock.IsPreparation))) return;
             float speed = director != null ? director.Clock.GeneratorSpeedFactor : 1f;
             int coins = _generator.Tick(Time.deltaTime, speed);
             for (int i = 0; i < coins; i++)

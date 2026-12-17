@@ -33,6 +33,9 @@ namespace BustWars.Core.Config
     {
         public int maxPlayers;          // Steam lobby size: 3v3 at most (GDD formats 1v1, 2v2, 3v3)
         public int tickRate;            // network ticks per second; movement is simulated on ticks online
+        public int playerBufferTicks;   // player moves kept in reserve before playing them: hides an uneven connection
+        public int itemBufferTicks;     // same for objects moved by the host
+        public float playerSnapM;       // a longer move in one tick is a respawn: shown at once, not as a slide
         public float maxActionReachM;   // a throw or punch must start this close to the player's feet on the host
         public float cooldownToleranceSec; // network jitter allowed on the hand cooldown checked by the host
     }
@@ -42,6 +45,9 @@ namespace BustWars.Core.Config
     public class ItemsConfig
     {
         public float pickupRangeM;   // E picks up the object under the crosshair within this distance
+        public float pickupAimRadiusM; // an object this close to the line of sight counts as aimed at
+        public float pickupNearM;      // or this close to the feet (picking up on the move)
+        public float pickupRepeatSec;  // E held: picks up along the way this often
         public float dropForwardM;   // G drops one in front of the player at this distance
         public float dropSpeed;      // m/s: dropped objects slide gently forward
         public float crateMassKg;
@@ -129,6 +135,7 @@ namespace BustWars.Core.Config
         public float baseGenUpgradeFactor;
         public float centerGenSpeedFactor;
         public float tensionGenFactor;
+        public float prepGenFactor;      // speed of the base generators during the preparation (the center one waits)
         public float rareSpawnSec;
         public float rareSpawnTensionSec;
         public float coinPickupRadiusM;  // gold is picked up just by walking over it

@@ -23,6 +23,7 @@ public class MatchAndEconomyTests
     public void Tension_speeds_up_generators_and_rare_spawns()
     {
         var clock = new MatchClock(_cfg);
+        Assert.Equal(_cfg.economy.prepGenFactor, clock.GeneratorSpeedFactor);
         clock.Tick(600f);
         Assert.Equal(1f, clock.GeneratorSpeedFactor);
         Assert.Equal(90f, clock.RareSpawnIntervalSec);

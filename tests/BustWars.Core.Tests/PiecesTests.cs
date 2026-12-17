@@ -152,7 +152,7 @@ public class PieceDamageTests
         var wall = new StructureHealth(_cfg, StructureKind.StoneWall);
         Assert.Equal(1f, StructureRules.Fraction(_cfg, StructureKind.StoneWall, wall.Hp), 0.001f);
         wall.ApplyHit(DamageSource.Pickaxe);
-        Assert.Equal(0.75f, StructureRules.Fraction(_cfg, StructureKind.StoneWall, wall.Hp), 0.001f);
+        Assert.Equal(0.85f, StructureRules.Fraction(_cfg, StructureKind.StoneWall, wall.Hp), 0.001f);
         wall.ApplyHit(DamageSource.Bomb);
         Assert.Equal(0f, StructureRules.Fraction(_cfg, StructureKind.StoneWall, wall.Hp), 0.001f);
     }

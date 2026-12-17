@@ -30,6 +30,18 @@ namespace BustWars.Game.Network
             return instance;
         }
 
+        /// <summary>
+        /// Client: an object moved by the host. Its own physics must not touch it: with interpolation on, the local
+        /// physics and the network pulled it back and forth every frame.
+        /// </summary>
+        public static void FollowHost(Rigidbody body)
+        {
+            body.interpolation = RigidbodyInterpolation.None;
+            body.isKinematic = true;
+            if (body.TryGetComponent(out FishNet.Component.Transforming.NetworkTransform moved) && Config.BalanceLoader.Current != null)
+                moved.SetInterpolation((ushort)Config.BalanceLoader.Current.network.itemBufferTicks);
+        }
+
         /// <summary>Removes an object for everyone.</summary>
         public static void Despawn(GameObject go)
         {

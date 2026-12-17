@@ -56,7 +56,7 @@ namespace BustWars.Game.UI
             if (Time.unscaledTime >= _hintCheckAt)
             {
                 _hintCheckAt = Time.unscaledTime + 0.1f;
-                _pickupHint.enabled = charge <= 0f && holder.ItemUnderCrosshair() != null;
+                _pickupHint.enabled = charge <= 0f && holder.ItemInReach() != null;
             }
         }
     }

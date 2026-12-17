@@ -80,7 +80,8 @@ public class CombatAndBuildingTests
 
     [Theory]
     [InlineData(StructureKind.StoneWall, DamageSource.Mallet, 6)]
-    [InlineData(StructureKind.StoneWall, DamageSource.Pickaxe, 4)]
+    [InlineData(StructureKind.StoneWall, DamageSource.Pickaxe, 7)]
+    [InlineData(StructureKind.Plank, DamageSource.Pickaxe, 2)]
     [InlineData(StructureKind.StoneWall, DamageSource.Bomb, 1)]
     [InlineData(StructureKind.TeamDoor, DamageSource.Mallet, 3)]
     [InlineData(StructureKind.Plank, DamageSource.Hand, 10)]

@@ -94,16 +94,16 @@ namespace BustWars.Core.Match
             return MatchPhase.SuddenDeath;
         }
 
-        /// <summary>Gold generators speed up from the tension phase on.</summary>
-        public float GeneratorSpeedFactor =>
-            Phase >= MatchPhase.Tension ? _cfg.economy.tensionGenFactor : 1f;
+        /// <summary>Gold generators have their own speed in the preparation and speed up from the tension phase on.</summary>
+        public float GeneratorSpeedFactor => Phase >= MatchPhase.Tension ? _cfg.economy.tensionGenFactor
+            : IsPreparation ? _cfg.economy.prepGenFactor : 1f;
 
         public float RareSpawnIntervalSec =>
             Phase >= MatchPhase.Tension ? _cfg.economy.rareSpawnTensionSec : _cfg.economy.rareSpawnSec;
 
         /// <summary>
-        /// The center barrier is up, launch pads are off, building stays in one's own base, and generators and
-        /// rare items wait during preparation (GDD sections 3 and 10).
+        /// The center barrier is up, launch pads are off, building stays in one's own base, and the center
+        /// generator and rare items wait during preparation (GDD sections 3 and 10).
         /// </summary>
         public bool IsPreparation => Phase == MatchPhase.Preparation;
     }

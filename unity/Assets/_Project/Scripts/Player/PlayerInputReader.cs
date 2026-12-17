@@ -35,6 +35,7 @@ namespace BustWars.Game.Player
         public bool ChargeHeld => !Blocked && PlayerControls.Charge.IsPressed();
         public bool ChargeReleased => !Blocked && PlayerControls.Charge.WasReleasedThisFrame();
         public bool InteractPressed => !Blocked && PlayerControls.Interact.WasPressedThisFrame();
+        public bool InteractHeld => !Blocked && PlayerControls.Interact.IsPressed();
         /// <summary>The interact key even while a menu is open (it also closes the shop).</summary>
         public bool InteractPressedInMenu => !Frozen && PlayerControls.Interact.WasPressedThisFrame();
         public bool RotatePressed => !Blocked && PlayerControls.Rotate.WasPressedThisFrame();

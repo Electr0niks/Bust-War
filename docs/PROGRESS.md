@@ -3,7 +3,7 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.25), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.26), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
   `docs/TECH.md` (réseau, Steam, assets), `docs/QUALITY.md` (charte qualité), `docs/AUDIO_VFX.md` (sons et effets
   de chaque action), `docs/UI.md` + `docs/hud_mockup.svg` (interface).
@@ -753,3 +753,10 @@ Aucun connu.
   près d'un mètre. Corrigé (`PlayerLook.Yaw`, `PredictedMotor`, `PlayerMotor.MoveBody`) ; la vue se tourne aussi vers la bonne
   base après un changement d'équipe. Mesuré sur un client à 200 ms et 5 % de pertes, même trajet : 10 chutes et des recalages
   de 1,5 m avant, aucune chute après ; caméra à 100 ms : 0,98 m de secousse avant, 0,22 m après. À réessayer à deux PC.
+- Deuxième essai à deux PC : objets et joueurs qui se téléportent chez celui qui rejoint. Objets : la physique locale du client
+  (interpolation) se battait avec la position reçue, même sans latence ; coupée par `Net.FollowHost`. Réserve contre une connexion
+  irrégulière : `network.playerBufferTicks` 5, `itemBufferTicks` 6. Réapparition montrée d'un coup (`playerSnapM`) au lieu
+  d'une glissade à travers la carte. Mesuré par un relais UDP irrégulier dans les deux sens (le simulateur de FishNet côté client
+  n'agit que sur l'envoi), environ 110 ms et 2 % de pertes : objets, sauts 1865 → 2, reculs 4922 → 2.
+- Demandes de l'utilisateur (GDD v1.26) : pioche à 9, or dans les bases pendant la préparation, ramassage en marchant. Vérifié par
+  script avec un client à 150 ms. À réessayer à deux PC ; l'or en préparation change le début de partie, à surveiller.

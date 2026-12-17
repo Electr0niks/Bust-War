@@ -94,6 +94,9 @@ namespace BustWars.Editor
             return spawn;
         }
 
+        private static BustWars.Core.Config.BalanceConfig LoadBalance() => JsonUtility.FromJson<BustWars.Core.Config.BalanceConfig>(
+            AssetDatabase.LoadAssetAtPath<TextAsset>(GreyboxKit.BalancePath).text);
+
         /// <summary>Offline scene: the player stands on the spawn point and is the local player.</summary>
         public static void CreateOfflinePlayer(Transform spawn, ItemCatalog catalog)
         {
@@ -118,6 +121,8 @@ namespace BustWars.Editor
             so.FindProperty("_predictionType").enumValueIndex = 0; // Other: CharacterController, not a rigidbody
             so.FindProperty("_graphicalObject").objectReferenceValue = built.transform.Find("Graphics");
             so.FindProperty("_ownerSmoothedProperties").intValue = 1; // TransformPropertiesFlag.Position
+            so.FindProperty("_enableTeleport").boolValue = true;
+            so.FindProperty("_teleportThreshold").floatValue = LoadBalance().network.playerSnapM;
             so.ApplyModifiedPropertiesWithoutUndo();
             built.AddComponent<PredictedMotor>();
             built.AddComponent<NetworkPlayer>();
@@ -147,10 +152,13 @@ namespace BustWars.Editor
             // network.tickRate (60): movement runs on ticks online, 30 would feel coarse for a shooter.
             var time = netGo.AddComponent<FishNet.Managing.Timing.TimeManager>();
             var timeSo = new SerializedObject(time);
-            var balance = JsonUtility.FromJson<BustWars.Core.Config.BalanceConfig>(
-                AssetDatabase.LoadAssetAtPath<TextAsset>(GreyboxKit.BalancePath).text);
+            var balance = LoadBalance();
             timeSo.FindProperty("_tickRate").intValue = balance.network.tickRate;
             timeSo.ApplyModifiedPropertiesWithoutUndo();
+            var prediction = netGo.AddComponent<FishNet.Managing.Predicting.PredictionManager>();
+            var predictionSo = new SerializedObject(prediction);
+            predictionSo.FindProperty("_stateInterpolation").intValue = balance.network.playerBufferTicks;
+            predictionSo.ApplyModifiedPropertiesWithoutUndo();
             // FishNet keeps every NetworkObject prefab of the project in this generated list.
             var prefabs = AssetDatabase.LoadAssetAtPath<FishNet.Managing.Object.PrefabObjects>("Assets/DefaultPrefabObjects.asset");
             if (prefabs == null) Debug.LogError("Arena greybox: Assets/DefaultPrefabObjects.asset not found (FishNet generates it).");

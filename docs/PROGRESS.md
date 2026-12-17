@@ -766,6 +766,14 @@ Aucun connu.
   corps y était dans les 0,6 s (`MeleeAttack.AuthorityMeleeSeen`, `BodySweep`) ; impact montré tout de suite ; la caméra d'un
   joueur frappé glisse au lieu de sauter (`CameraFeel`, `correctionSmoothing`) ; lissage adaptatif des autres joueurs coupé.
   Mesuré par le relais (environ 140 ms, 2 % de pertes) : projections vues par l'attaquant 0 sur 26 avant la correction des rejeux, 35 sur 36 après ;
-  plus grand saut de caméra à la réception d'un coup 4,09 m → 0,38 m. Les flèches et objets lancés ne sont pas compensés.
+  plus grand saut de caméra à la réception d'un coup 4,09 m → 0,38 m.
 - Base orange sans planches (reste du décor de test) : même tas que la base bleue, en miroir. Murs : 4 étages posés depuis le sol
   sans bouger (par script). À réessayer à deux PC : combat, et début de partie avec plus d'or.
+- Flèches et objets lancés par celui qui rejoint : avant, ils partaient avec un aller-retour de retard et l'hôte les jugeait sur
+  les corps actuels, pas sur ceux que voyait le tireur. Maintenant : projectile visible tout de suite chez le tireur
+  (`FlightGhost`), l'hôte juge le vol sur les corps tels que le tireur les voyait (`SeenFlight`, `network.projectileRewindSec`
+  0,4 s) ; une flèche plantée dans un joueur ne gêne plus son recul. Mesuré par le relais (environ 140 ms, 2 % de pertes), tireur
+  à 8 m d'un hôte qui fait des allers-retours : flèches, tirs vus comme touchés mais refusés par l'hôte 16 sur 22 avant, 0 sur 13
+  après ; briques : touches vues et coups de l'hôte d'accord, à part les rebonds sur les colonnes du décor. Corps à corps
+  et fluidité des autres joueurs inchangés (35 sur 36, pointe 6,6 m/s). Boule de bowling et bombe non compensées.
+  Outil de test : `-bwautogive bow+arrow+crate` (builds de développement). À réessayer à deux PC.

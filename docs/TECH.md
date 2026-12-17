@@ -35,6 +35,13 @@ collisions) : vérifier au M2 qu'il est disponible dans la version gratuite et q
 corps à corps comme les flèches. Limiter le retour en arrière (par exemple 200 ms) pour qu'un joueur très
 lagué ne touche pas quelqu'un déjà à l'abri depuis longtemps.
 
+Ce qui est fait (sans le module payant de FishNet) : l'hôte garde 64 pas de position de chaque joueur
+(`PredictedMotor.TryPast`). Corps à corps : le client dit ce qu'il a touché, l'hôte vérifie que le corps y était
+dans les `network.rewindSec` (0,6 s). Flèches, briques, caisses et balle d'échange lancées par un client : l'hôte
+compare chaque pas du projectile avec les corps tels que ce client les voyait (`Combat/SeenFlight`, retard annoncé
+par le client et borné par `network.projectileRewindSec`, 0,4 s) ; le client voit son projectile partir tout de suite
+(`Combat/FlightGhost`), le vrai prend le relais. Non compensés : boule de bowling (elle roule) et bombe (zone d'effet).
+
 Points d'attention relevés dans la documentation :
 - Steam refuse qu'une même machine se connecte à elle-même entre deux builds : pour tester à deux, il faut
   deux PC et deux comptes Steam. Un seul exécutable peut en revanche être hôte et client à la fois.

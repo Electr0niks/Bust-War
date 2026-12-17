@@ -50,8 +50,14 @@ namespace BustWars.Game.Combat
         private void OnCollisionEnter(Collision collision)
         {
             if (!_flying || !Net.HasAuthority) return;
+            Meet(collision.collider.GetComponentInParent<PlayerVitals>());
+        }
+
+        /// <summary>Rules: it met a player (they swap places), or anything else (null: it is lost).</summary>
+        public void Meet(PlayerVitals target)
+        {
+            if (!_flying) return;
             PlayerVitals thrower = _item.Thrower;
-            var target = collision.collider.GetComponentInParent<PlayerVitals>();
             if (target == null || target == thrower || target.IsDead || thrower == null || thrower.IsDead)
             {
                 Lose();

@@ -110,7 +110,7 @@ namespace BustWars.Game.Inventory
         private void Throw(float charge)
         {
             Vector3 eye = view.position, dir = view.forward;
-            if (!TrySpawnPoint(eye, dir, out _))
+            if (!TrySpawnPoint(eye, dir, false, out Vector3 at))
             {
                 SfxPlayer.Play2D(Sfx.Denied, 0.5f); // pressed against a wall: keep the object
                 return;
@@ -121,64 +121,78 @@ namespace BustWars.Game.Inventory
             {
                 // Client: the object leaves the hand at once (a second click cannot throw it twice); the
                 // host's inventory snapshot puts it back if the throw is refused.
-                if (holder.TakeSelectedThrowable() == null) return;
+                string id = holder.TakeSelectedThrowable();
+                if (id == null) return;
                 holder.OnContentsChanged(-1);
-                _actions.RequestThrow(selected, eye, dir, motor.Velocity, charge);
+                float lag = GetComponent<PredictedMotor>().ViewLagSec;
+                _actions.RequestThrow(selected, eye, dir, motor.Velocity, charge, lag, Ghost(id, eye, at, dir, charge, lag));
             }
             ThrewFrame = Time.frameCount;
             if (held != null) held.PlaySwing();
             SfxPlayer.Play2D(Sfx.Whoosh, 0.35f + 0.65f * charge);
         }
 
+        // Seen leaving the hand at once: same start, speed and spin as the one the host will make.
+        private FlightGhost Ghost(string id, Vector3 eye, Vector3 at, Vector3 dir, float charge, float lagSec)
+        {
+            GameObject prefab = holder.PrefabOf(id);
+            if (prefab == null) return null;
+            float damage = id == ItemIds.Brick ? BalanceLoader.Current.weapons.brick.damage : id == ItemIds.Crate ? BalanceLoader.Current.weapons.crate.damage : 0f;
+            return FlightGhost.Launch(prefab, gameObject, eye, at, dir * ThrowRules.Speed(_cfg, Mathf.Clamp01(charge)) + motor.Velocity, lagSec, false,
+                Vector3.Cross(Vector3.up, dir).normalized * _cfg.spinDegPerSec, damage);
+        }
+
         /// <summary>
         /// Rules of a throw (offline or on the host): takes one of the selected object and launches it from
         /// the eyes along dir. The thrower's own speed carries over. Refused if it would spawn in a wall.
         /// </summary>
-        public bool AuthorityThrow(int selected, Vector3 eye, Vector3 dir, Vector3 throwerVelocity, float charge)
+        /// <returns>The thrown object, or null when refused.</returns>
+        public WorldItem AuthorityThrow(int selected, Vector3 eye, Vector3 dir, Vector3 throwerVelocity, float charge, float lagSec = 0f)
         {
             dir = dir.normalized;
-            if (_vitals != null && _vitals.IsDead) return false;
-            if (dir.sqrMagnitude < 0.5f || !TrySpawnPoint(eye, dir, out Vector3 at)) return false;
+            if (_vitals != null && _vitals.IsDead) return null;
+            if (dir.sqrMagnitude < 0.5f || !TrySpawnPoint(eye, dir, lagSec > 0f, out Vector3 at)) return null;
             holder.Inventory.Select(selected);
             string id = holder.TakeSelectedThrowable();
-            if (id == null) return false;
+            if (id == null) return null;
             WorldItem item = holder.Spawn(id, at, Quaternion.LookRotation(dir));
             if (item == null)
             {
                 holder.Inventory.Add(id, 1); // no prefab: give the object back
                 holder.OnContentsChanged(-1);
-                return false;
+                return null;
             }
 
             float speed = ThrowRules.Speed(_cfg, Mathf.Clamp01(charge));
             Vector3 right = Vector3.Cross(Vector3.up, dir).normalized;
             Vector3 spin = right * (_cfg.spinDegPerSec * Mathf.Deg2Rad);
-            item.Throw(_body, dir * speed + throwerVelocity, spin);
+            item.Throw(_body, dir * speed + throwerVelocity, spin, eye, lagSec);
             if (_vitals != null) _vitals.AuthorityNotifyAction(); // throwing ends the spawn invulnerability
             holder.OnContentsChanged(-1);
             if (Net.IsOnline && _actions != null) _actions.AnnounceGesture();
-            return true;
+            return item;
         }
 
         // Where the object appears: in front of the eyes, but never inside a wall right in front of the player.
-        private bool TrySpawnPoint(Vector3 eye, Vector3 dir, out Vector3 at)
+        // Thrown from another machine (pastBodies), the players in front are judged where the thrower saw them: not here.
+        private bool TrySpawnPoint(Vector3 eye, Vector3 dir, bool pastBodies, out Vector3 at)
         {
             at = eye + dir * spawnDistanceM;
             if (Physics.Linecast(eye, at + dir * itemRadiusM, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)
-                && hit.collider != _body)
+                && hit.collider != _body && !(pastBodies && hit.collider is CharacterController))
             {
                 if (hit.distance < itemRadiusM * 1.5f) return false;
                 at = eye + dir * (hit.distance - itemRadiusM);
             }
-            return OnlyOwnBody(at);
+            return OnlyOwnBody(at, pastBodies);
         }
 
         // True when the only collider at the spawn point is the thrower's own body.
-        private bool OnlyOwnBody(Vector3 at)
+        private bool OnlyOwnBody(Vector3 at, bool pastBodies)
         {
             int n = Physics.OverlapSphereNonAlloc(at, itemRadiusM * 0.9f, _overlaps, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
-                if (_overlaps[i] != _body) return false;
+                if (_overlaps[i] != _body && !(pastBodies && _overlaps[i] is CharacterController)) return false;
             return true;
         }
 

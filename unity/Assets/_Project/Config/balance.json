@@ -306,6 +306,7 @@
     "playerDrawTicks": 3,
     "rewindSec": 0.6,
     "rewindToleranceM": 0.4,
+    "projectileRewindSec": 0.4,
     "maxActionReachM": 3,
     "cooldownToleranceSec": 0.15
   }

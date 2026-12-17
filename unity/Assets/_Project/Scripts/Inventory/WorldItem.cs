@@ -86,7 +86,8 @@ namespace BustWars.Game.Inventory
         private void OnDisable() => ActiveItems.Remove(this);
 
         /// <summary>Launch from a hand: velocity and spin, ignoring the thrower's body for a moment.</summary>
-        public void Throw(Collider throwerCollider, Vector3 velocity, Vector3 angularVelocityRad)
+        /// <param name="lagSec">Thrown from another machine: how late that player saw the others (SeenFlight), checked from the eyes.</param>
+        public void Throw(Collider throwerCollider, Vector3 velocity, Vector3 angularVelocityRad, Vector3 eye = default, float lagSec = 0f)
         {
             _body.linearVelocity = velocity;
             _body.angularVelocity = angularVelocityRad;
@@ -99,6 +100,18 @@ namespace BustWars.Game.Inventory
                 _ignoreUntil = Time.time + 0.3f;
             }
             Thrown?.Invoke();
+            if (HitsPlayers) SeenFlight.Begin(gameObject, _thrower, eye, lagSec, OnSeenHit);
+        }
+
+        private bool IsMissile => itemId == ItemIds.Brick || itemId == ItemIds.Crate;
+        private bool HitsPlayers => IsMissile || itemId == ItemIds.SwapBall;
+
+        // Rules, for a thrower on another machine: it met that player where the thrower saw them.
+        private void OnSeenHit(PlayerVitals target, Vector3 point, Vector3 dir)
+        {
+            if (TryGetComponent(out SwapBall swap)) swap.Meet(target);
+            else if (_armed && IsMissile && _body.linearVelocity.magnitude >= _balance.combat.itemHitMinSpeed)
+                HurtPlayer(target, target.GetComponent<CharacterController>(), point, dir);
         }
 
         private void Update()
@@ -153,23 +166,32 @@ namespace BustWars.Game.Inventory
                 if (_balance != null && speed >= _balance.combat.itemHitMinSpeed
                     && Core.Building.StructureRules.ThrownSource(itemId, out Core.Building.DamageSource source))
                     Building.Structure.TryHit(collision.collider, source, collision.GetContact(0).point, _thrower);
-                if (collision.collider.attachedRigidbody == null) _armed = false; // hit the world: just an object now
+                if (collision.collider.attachedRigidbody == null) // hit the world: just an object now
+                {
+                    _armed = false;
+                    SeenFlight.End(gameObject);
+                }
                 return;
             }
             if (target == _thrower || _balance == null || speed < _balance.combat.itemHitMinSpeed) return;
-            if (itemId != ItemIds.Brick && itemId != ItemIds.Crate) return; // rare items have their own effect
+            if (!IsMissile) return; // rare items have their own effect
+            HurtPlayer(target, collision.collider, collision.GetContact(0).point, target.transform.position - collision.GetContact(0).point);
+        }
+
+        private void HurtPlayer(PlayerVitals target, Collider body, Vector3 point, Vector3 push)
+        {
             _armed = false;
+            SeenFlight.End(gameObject);
             float damage = itemId == ItemIds.Brick ? _balance.weapons.brick.damage : _balance.weapons.crate.damage;
-            Vector3 push = target.transform.position - collision.GetContact(0).point;
             push.y = 0f;
             if (push.sqrMagnitude < 1e-4f) push = _body.linearVelocity;
-            target.AuthorityHit(damage, push.normalized, _balance.combat.itemKnockbackM, _thrower, collision.GetContact(0).point);
+            target.AuthorityHit(damage, push.normalized, _balance.combat.itemKnockbackM, _thrower, point);
 
             // Bounce back off the body and let it fly free: an object stuck against the victim would stop the knockback.
             _body.linearVelocity = -push.normalized * 2f + Vector3.up * 2f;
             if (_ignoredVictim != null)
                 foreach (Collider c in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, _ignoredVictim, false);
-            _ignoredVictim = collision.collider;
+            _ignoredVictim = body;
             _victimIgnoreUntil = Time.time + 0.5f;
             foreach (Collider c in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, _ignoredVictim, true);
         }

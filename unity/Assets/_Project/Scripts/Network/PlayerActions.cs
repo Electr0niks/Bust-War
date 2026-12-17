@@ -109,8 +109,8 @@ namespace BustWars.Game.Network
 
         public void RequestDrop(int selected, Vector3 lookDirection) => DropRpc(selected, lookDirection);
 
-        public void RequestThrow(int selected, Vector3 eye, Vector3 dir, Vector3 velocity, float charge) =>
-            ThrowRpc(selected, eye, dir, velocity, charge);
+        public void RequestThrow(int selected, Vector3 eye, Vector3 dir, Vector3 velocity, float charge, float lagSec, FlightGhost ghost) =>
+            ThrowRpc(selected, eye, dir, velocity, charge, lagSec, Remember(ghost));
 
         public void RequestBuy(string articleId) => BuyRpc(articleId);
 
@@ -127,7 +127,32 @@ namespace BustWars.Game.Network
         public void RequestMelee(int slot, Vector3 eye, Vector3 dir, Vector3 velocity, PlayerVitals target = null, float heightOnBody = 0f) =>
             MeleeRpc(slot, eye, dir, velocity, target != null ? target.GetComponent<NetworkObject>() : null, heightOnBody);
 
-        public void RequestShoot(int slot, Vector3 eye, Vector3 dir, float charge) => ShootRpc(slot, eye, dir, charge);
+        public void RequestShoot(int slot, Vector3 eye, Vector3 dir, float charge, float lagSec, FlightGhost ghost) =>
+            ShootRpc(slot, eye, dir, charge, lagSec, Remember(ghost));
+
+        // Projectiles already shown here, waiting for the host's real one.
+        private readonly System.Collections.Generic.Dictionary<int, FlightGhost> _ghosts = new System.Collections.Generic.Dictionary<int, FlightGhost>();
+        private int _lastGhost;
+
+        private int Remember(FlightGhost ghost)
+        {
+            _ghosts[++_lastGhost] = ghost;
+            return _lastGhost;
+        }
+
+        [TargetRpc]
+        private void LaunchedRpc(NetworkConnection conn, int ghostId, NetworkObject real)
+        {
+            if (!_ghosts.TryGetValue(ghostId, out FlightGhost ghost)) return;
+            _ghosts.Remove(ghostId);
+            if (ghost != null) ghost.Follow(real != null ? real.gameObject : null);
+        }
+
+        private void AnswerLaunch(int ghostId, Component real) =>
+            LaunchedRpc(Owner, ghostId, real != null ? real.GetComponent<NetworkObject>() : null);
+
+        // How late the shooter saw the others, as it says, within the limit.
+        private float SeenLag(float lagSec) => IsOwner ? 0f : Mathf.Clamp(lagSec, 0.001f, Net_.projectileRewindSec);
 
         // ---- Run on the host ----
 
@@ -146,11 +171,12 @@ namespace BustWars.Game.Network
         }
 
         [ServerRpc]
-        private void ThrowRpc(int selected, Vector3 eye, Vector3 dir, Vector3 velocity, float charge)
+        private void ThrowRpc(int selected, Vector3 eye, Vector3 dir, Vector3 velocity, float charge, float lagSec, int ghostId)
         {
             // The eyes must be where the player is: a client cannot throw from across the map.
-            if (!InReach(eye, Net_.maxActionReachM)) return;
-            if (!_thrower.AuthorityThrow(selected, eye, dir, velocity, charge))
+            WorldItem thrown = InReach(eye, Net_.maxActionReachM) ? _thrower.AuthorityThrow(selected, eye, dir, velocity, charge, SeenLag(lagSec)) : null;
+            AnswerLaunch(ghostId, thrown);
+            if (thrown == null)
                 _holder.OnRefused("throw.blocked"); // sent to the owner by OnDeniedOnServer
             SendInventory(-1);
         }
@@ -202,13 +228,17 @@ namespace BustWars.Game.Network
         }
 
         [ServerRpc]
-        private void ShootRpc(int slot, Vector3 eye, Vector3 dir, float charge)
+        private void ShootRpc(int slot, Vector3 eye, Vector3 dir, float charge, float lagSec, int ghostId)
         {
-            if (!InReach(eye, Net_.maxActionReachM)) return;
             float now = Time.time;
-            if (now < _bowReadyAt - Net_.cooldownToleranceSec) return;
-            _bowReadyAt = now + _balance.weapons.bow.cooldownSec;
-            if (_bow.AuthorityShoot(slot, eye, dir, charge)) ShotObserversRpc(charge);
+            Arrow arrow = null;
+            if (InReach(eye, Net_.maxActionReachM) && now >= _bowReadyAt - Net_.cooldownToleranceSec)
+            {
+                _bowReadyAt = Mathf.Max(_bowReadyAt, now - Net_.cooldownToleranceSec) + _balance.weapons.bow.cooldownSec;
+                arrow = _bow.AuthorityShoot(slot, eye, dir, charge, SeenLag(lagSec));
+                if (arrow != null) ShotObserversRpc(charge);
+            }
+            AnswerLaunch(ghostId, arrow);
             SendInventory(-1);
         }
 

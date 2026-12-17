@@ -232,6 +232,9 @@ namespace BustWars.Game.Inventory
             return item;
         }
 
+        public GameObject PrefabOf(string itemId) =>
+            catalog.TryGet(itemId, out ItemCatalog.Entry entry) && entry.prefab != null ? entry.prefab.gameObject : null;
+
         public WorldItem Spawn(string itemId, Vector3 position, Quaternion rotation)
         {
             if (!catalog.TryGet(itemId, out ItemCatalog.Entry entry) || entry.prefab == null)

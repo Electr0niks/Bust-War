@@ -38,6 +38,7 @@ namespace BustWars.Core.Config
         public int playerDrawTicks;     // smoothing of the other players' bodies: low, they are seen where they are
         public float rewindSec;         // a hit counts on a body as the attacker saw it, at most this long ago
         public float rewindToleranceM;  // and at most this far from where it really was
+        public float projectileRewindSec; // arrows and throws: the same, for their whole flight
         public float playerSnapM;       // a longer move in one tick is a respawn: shown at once, not as a slide
         public float maxActionReachM;   // a throw or punch must start this close to the player's feet on the host
         public float cooldownToleranceSec; // network jitter allowed on the hand cooldown checked by the host

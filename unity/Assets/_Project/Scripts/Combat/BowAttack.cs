@@ -105,7 +105,11 @@ namespace BustWars.Game.Combat
             {
                 holder.Inventory.TryRemove(ItemIds.Arrow, 1); // the host's snapshot corrects it if refused
                 holder.OnContentsChanged(-1);
-                _actions.RequestShoot(slot, view.position, view.forward, charge);
+                float lag = GetComponent<PredictedMotor>().ViewLagSec;
+                Vector3 eye = view.position, dir = view.forward, at = eye + dir * spawnDistanceM;
+                float damage = HitResolver.Arrow(_balance, charge, HitZone.Body).Damage;
+                _actions.RequestShoot(slot, eye, dir, charge, lag, FlightGhost.Launch(arrowPrefab.gameObject, gameObject, eye, at,
+                    dir * WeaponRules.ArrowSpeed(_balance, charge), lag, true, Vector3.zero, damage));
             }
             PlayShotFeedback(charge, true);
         }
@@ -114,20 +118,21 @@ namespace BustWars.Game.Combat
         /// Rules of a shot (offline or on the host): the bow must be in that slot and an arrow in the
         /// inventory; the arrow leaves from the eyes along dir at a speed set by the charge.
         /// </summary>
-        public bool AuthorityShoot(int slot, Vector3 eye, Vector3 dir, float charge)
+        /// <returns>The arrow, or null when refused.</returns>
+        public Arrow AuthorityShoot(int slot, Vector3 eye, Vector3 dir, float charge, float lagSec = 0f)
         {
             var inv = holder.Inventory;
-            if (slot < 0 || slot >= inv.SlotCount || inv[slot].ItemId != ItemIds.Bow) return false;
-            if (_vitals != null && _vitals.IsDead) return false;
+            if (slot < 0 || slot >= inv.SlotCount || inv[slot].ItemId != ItemIds.Bow) return null;
+            if (_vitals != null && _vitals.IsDead) return null;
             dir = dir.normalized;
-            if (dir.sqrMagnitude < 0.5f || !inv.TryRemove(ItemIds.Arrow, 1)) return false;
+            if (dir.sqrMagnitude < 0.5f || !inv.TryRemove(ItemIds.Arrow, 1)) return null;
             if (_vitals != null) _vitals.AuthorityNotifyAction(); // shooting ends the spawn invulnerability
 
             charge = Mathf.Clamp01(charge);
             Arrow arrow = Net.Spawn(arrowPrefab, eye + dir * spawnDistanceM, Quaternion.LookRotation(dir));
-            if (arrow != null) arrow.Launch(_body, _vitals, dir * WeaponRules.ArrowSpeed(_balance, charge), charge);
+            if (arrow != null) arrow.Launch(_body, _vitals, dir * WeaponRules.ArrowSpeed(_balance, charge), charge, eye, lagSec);
             holder.OnContentsChanged(-1);
-            return true;
+            return arrow;
         }
 
         /// <summary>The twang: louder with a full draw. The shooter hears it in 2D.</summary>

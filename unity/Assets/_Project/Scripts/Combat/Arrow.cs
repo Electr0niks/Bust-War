@@ -39,10 +39,12 @@ namespace BustWars.Game.Combat
         {
             _flying = false;
             _despawnAt = float.MaxValue;
+            SetSolid(true); // pooled
         }
 
         /// <summary>Rules side: sends the arrow off. The shooter's body is ignored for the whole flight.</summary>
-        public void Launch(Collider shooterCollider, PlayerVitals shooter, Vector3 velocity, float charge)
+        /// <param name="lagSec">Shot from another machine: how late that player saw the others (SeenFlight).</param>
+        public void Launch(Collider shooterCollider, PlayerVitals shooter, Vector3 velocity, float charge, Vector3 eye, float lagSec)
         {
             _shooter = shooter;
             _charge = charge;
@@ -53,6 +55,12 @@ namespace BustWars.Game.Combat
             if (_shooterCollider != null) SetIgnored(_shooterCollider, false);
             _shooterCollider = shooterCollider;
             if (_shooterCollider != null) SetIgnored(_shooterCollider, true);
+            SeenFlight.Begin(gameObject, shooter, eye, lagSec, (target, point, dir) => Land(target, null, point, dir));
+        }
+
+        private void SetSolid(bool solid)
+        {
+            foreach (Collider c in _colliders) c.enabled = solid;
         }
 
         private void SetIgnored(Collider other, bool ignore)
@@ -75,11 +83,18 @@ namespace BustWars.Game.Combat
         private void OnCollisionEnter(Collision collision)
         {
             if (!_flying || !Net.HasAuthority) return;
-            _flying = false;
             Vector3 point = collision.GetContact(0).point;
             Vector3 dir = _body.linearVelocity.sqrMagnitude > 0.01f ? _body.linearVelocity.normalized : transform.forward;
 
-            var target = collision.collider.GetComponentInParent<PlayerVitals>();
+            Land(collision.collider.GetComponentInParent<PlayerVitals>(), collision.collider, point, dir);
+        }
+
+        // The end of the flight: in a player, in a piece, or in the scenery.
+        private void Land(PlayerVitals target, Collider struck, Vector3 point, Vector3 dir)
+        {
+            if (!_flying) return;
+            _flying = false;
+            SeenFlight.End(gameObject);
             if (target != null && target != _shooter && _balance != null)
             {
                 var cc = target.GetComponent<CharacterController>();
@@ -89,8 +104,9 @@ namespace BustWars.Game.Combat
                 Vector3 push = Vector3.ProjectOnPlane(dir, Vector3.up).normalized;
                 target.AuthorityHit(hit.Damage, push, hit.KnockbackM, _shooter, point);
                 _despawnAt = Time.time + 0.05f; // never left stuck in a moving body
+                SetSolid(false);                // nor in the way of the knockback
             }
-            else if (target == null && Building.Structure.TryHit(collision.collider, Core.Building.DamageSource.Arrow, point, _shooter))
+            else if (target == null && Building.Structure.TryHit(struck, Core.Building.DamageSource.Arrow, point, _shooter))
                 _despawnAt = Mathf.Min(_despawnAt, Time.time + 3f); // the piece may break: do not float for long
             // Stick where it landed.
             _body.isKinematic = true;

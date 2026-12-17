@@ -116,6 +116,27 @@ namespace BustWars.Game.Network
             return false;
         }
 
+        /// <summary>Host: where this body was that long ago (the oldest place known at most).</summary>
+        public bool TryPast(float agoSec, out Vector3 feet, out float height)
+        {
+            float at = Time.time - agoSec, best = float.MaxValue;
+            feet = default;
+            height = 0f;
+            foreach (Past p in _past)
+            {
+                float off = Mathf.Abs(p.Time - at);
+                if (p.Height <= 0f || off >= best) continue;
+                best = off;
+                feet = p.Feet;
+                height = p.Height;
+            }
+            return height > 0f;
+        }
+
+        /// <summary>Owner, not the host: how long ago the other players were where this machine draws them, once a request reaches the host.</summary>
+        public float ViewLagSec => IsServerStarted ? 0f : TimeManager.RoundTripTime / 1000f
+            + (float)TimeManager.TickDelta * (Config.BalanceLoader.Current.network.playerBufferTicks + Config.BalanceLoader.Current.network.playerDrawTicks);
+
         public override void OnStartClient()
         {
             base.OnStartClient();
@@ -146,6 +167,12 @@ namespace BustWars.Game.Network
             // Test only: "-bwautowalk 3" walks forward for 3 s after spawning (automated network tests).
             if (_autoWalkUntil > 0f && Time.time < _autoWalkUntil) cmd.Move = Vector2.up;
             if (_autoPaceSec > 0f) cmd.Move = Mathf.Repeat(Time.time, 2f * _autoPaceSec) < _autoPaceSec ? Vector2.left : Vector2.right;
+            if (_autoPaceSec > 0f && _motor.Home != null) // comes back when pushed away
+            {
+                Vector3 back = transform.InverseTransformDirection(_motor.Home.position - transform.position);
+                if (Mathf.Abs(back.z) > 0.5f) cmd.Move.y = Mathf.Sign(back.z);
+                if (Mathf.Abs(back.x) > 2f) cmd.Move.x = Mathf.Sign(back.x);
+            }
 #endif
             var data = new ReplicateData
             {

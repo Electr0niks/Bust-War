@@ -747,3 +747,9 @@ Aucun connu.
   Vérifié : pont dans le vide, coins, trous d'un mètre, colonnes, rampes en étage (par script), client à 100 ms sans erreur,
   builds sans erreur. 6 joueurs, 300 pièces : 160 images/s contre 155 avec l'ancien code mesuré juste avant (PC plus chargé que
   lors des mesures précédentes). Réponse aux dialogues « scène modifiée » de l'éditeur : ouvrir une scène vide avant de changer de version.
+- Premier essai à deux PC par Steam (retours de l'utilisateur) : chez le joueur qui rejoint, touches de travers, vibrations et
+  impression de traverser le sol. Deux causes : les touches partaient avec l'ancienne direction du corps (remise en arrière par
+  chaque correction de l'hôte) au lieu de celle de la vue ; les marches étaient recomptées à chaque rejeu, la caméra bougeait de
+  près d'un mètre. Corrigé (`PlayerLook.Yaw`, `PredictedMotor`, `PlayerMotor.MoveBody`) ; la vue se tourne aussi vers la bonne
+  base après un changement d'équipe. Mesuré sur un client à 200 ms et 5 % de pertes, même trajet : 10 chutes et des recalages
+  de 1,5 m avant, aucune chute après ; caméra à 100 ms : 0,98 m de secousse avant, 0,22 m après. À réessayer à deux PC.

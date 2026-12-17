@@ -45,6 +45,7 @@ namespace BustWars.Game.Network
 
         private PlayerMotor _motor;
         private PlayerInputReader _input;
+        private PlayerLook _look;
         // One-shot keys pressed during the frames between two ticks.
         private bool _pendingJump;
         private bool _pendingCrouchPress;
@@ -55,6 +56,7 @@ namespace BustWars.Game.Network
         {
             _motor = GetComponent<PlayerMotor>();
             _input = GetComponent<PlayerInputReader>();
+            _look = GetComponent<PlayerLook>();
             SetTickCallbacks(TickCallback.Tick | TickCallback.PostTick);
         }
 
@@ -101,7 +103,7 @@ namespace BustWars.Game.Network
             var data = new ReplicateData
             {
                 Move = cmd.Move,
-                Yaw = transform.eulerAngles.y,
+                Yaw = _look.Yaw, // the body still faces the last replayed move here
                 Sprint = cmd.Sprint,
                 CrouchHeld = cmd.CrouchHeld,
                 Jump = _pendingJump,
@@ -135,8 +137,8 @@ namespace BustWars.Game.Network
                 }
             }
 
-            // The owner turns with the mouse; everyone else (and replays) take the yaw from the keys sent.
-            if (state.ContainsCreated() && (!IsOwner || state.ContainsReplayed()))
+            // The body faces the yaw sent with the keys, on every machine and in every replay.
+            if (state.ContainsCreated())
                 transform.rotation = Quaternion.Euler(0f, data.Yaw, 0f);
 
             var cmd = new MoveCommand

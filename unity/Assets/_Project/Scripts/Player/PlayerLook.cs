@@ -19,11 +19,17 @@ namespace BustWars.Game.Player
         [Tooltip("Everything drawn of the player, moved by the network smoothing.")]
         [SerializeField] private Transform graphics;
 
+        private bool _started;
         private float _yaw;
         private float _pitch;
 
+        /// <summary>Where the player looks. Not the body's own rotation: the network turns it back for a moment while it
+        /// replays older moves.</summary>
+        public float Yaw => _started ? _yaw : transform.eulerAngles.y;
+
         private void Start()
         {
+            _started = true;
             _yaw = transform.eulerAngles.y;
             LockCursor(true);
         }
@@ -53,6 +59,7 @@ namespace BustWars.Game.Player
         /// <summary>Points the view along a yaw, level with the horizon (respawn).</summary>
         public void Face(float yawDeg)
         {
+            _started = true;
             _yaw = yawDeg;
             _pitch = 0f;
             transform.rotation = Quaternion.Euler(0f, _yaw, 0f);

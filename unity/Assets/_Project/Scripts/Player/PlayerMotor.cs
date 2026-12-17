@@ -241,7 +241,7 @@ namespace BustWars.Game.Player
                 if (!replay && Model.SlideStartedThisTick) SlideStarted?.Invoke();
 
                 SetHeight(Model.Crouched ? standHeight * _cfg.crouchHeightFactor : standHeight);
-                MoveBody(h, fx.Carry);
+                MoveBody(h, fx.Carry, replay);
                 if (!replay && Model.LandedThisTick) Landed?.Invoke(Model.LandingSpeed);
             }
 
@@ -287,7 +287,7 @@ namespace BustWars.Game.Player
             return Model.Launched;
         }
 
-        private void MoveBody(float h, Vector3 carry)
+        private void MoveBody(float h, Vector3 carry, bool replay)
         {
             Vector3 start = transform.position;
             Vector3 delta = Velocity * h;
@@ -307,7 +307,8 @@ namespace BustWars.Game.Player
 
             Vector3 moved = transform.position - start;
             float snap = moved.y - delta.y;
-            if (wasGrounded && grounded && Mathf.Abs(snap) > stepSnapThreshold) _stepDelta += snap;
+            // Replays climb the same step again: counting it each time shook the camera of the player who joined.
+            if (!replay && wasGrounded && grounded && Mathf.Abs(snap) > stepSnapThreshold) _stepDelta += snap;
 
             Model.ReportCollisions(grounded, (flags & CollisionFlags.Above) != 0, new FlatVector(moved.x / h, moved.z / h));
 

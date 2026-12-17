@@ -114,7 +114,13 @@ namespace BustWars.Game.Network
 
         // ---- Every machine ----
 
-        private void OnHomeChanged(int previous, int next, bool asServer) => ApplyHome();
+        private void OnHomeChanged(int previous, int next, bool asServer)
+        {
+            ApplyHome();
+            // The host moved the body to the other base; only the owner can turn its own view.
+            Transform home = GetComponent<PlayerMotor>().Home;
+            if (IsOwner && home != null && TryGetComponent(out PlayerLook look)) look.Face(home.eulerAngles.y);
+        }
 
         private void ApplyHome()
         {

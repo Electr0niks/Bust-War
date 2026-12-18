@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.27 du 17/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.28 du 18/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -244,7 +244,7 @@ Règles :
 - Pose : sélectionner la pièce dans la barre (pas de mode construction séparé), aperçu transparent, clic gauche pour poser ; la pose est instantanée. Pour que construire ne soit jamais pénible :
   - **orientation automatique** : la pièce se tourne d'elle-même face au joueur, une rampe se tourne vers le haut de la surface visée ; R ne sert qu'à corriger ;
   - **accroche intelligente** : l'aperçu s'aligne sur la grille et sur les bords et à la hauteur des pièces voisines, **sans trou** : deux pièces peuvent se rentrer un peu l'une dans l'autre là où elles se touchent (coin, mur au bord d'un sol), deux pièces de même type peuvent se recouvrir en partie pour boucher un passage d'un mètre, et le décor ne gêne que s'il atteint le cœur de la pièce. Un mur visé sur le bas d'un mur le prolonge du côté visé ; visé sur le haut d'un mur, ou dans le vide juste au-dessus, il se pose **par-dessus** (`stackAimFraction`), de plus loin que les autres pièces (`stackReachM`) : on monte jusqu'à la hauteur maximale sans quitter le sol. Une plateforme ou une rampe visée vers le vide prolonge le sol sous les pieds, une plateforme visée en haut d'un mur se pose dessus. Les joueurs, les bustes et les générateurs d'or bloquent toujours la pose. Une planche posée contre le socle d'un buste se place d'elle-même en cale ;
-  - **aperçu clair** : vert si la pose est possible, rouge sinon, avec la raison sous le viseur (`docs/UI.md`) ;
+  - **aperçu clair** : vert si la pose est possible, rouge sinon, avec la raison sous le viseur (`docs/UI.md`). Le ventilateur, le sol glissant et le trampoline montrent en plus une **flèche de direction** qui tourne avec R (souffle sur toute sa portée, sens de glisse, sens du saut) ; elle disparaît une fois la pièce posée ;
   - **pas d'aller-retour** : les pièces s'empilent dans l'inventaire (jusqu'à 99) ; on achète une fois à la boutique de sa base, puis on construit n'importe où.
 - Une pièce posée est définitive : pas d'annulation ni de remboursement (pour la reprendre, il faut la casser).
 - **Défenses à effet** (v1.21) : le sol glissant, le trampoline et le ventilateur agissent **dans le sens où regardait celui qui les a posés** (R pour corriger). Porte d'équipe, sol glissant et trampoline n'agissent que sur l'équipe adverse ; le ventilateur souffle sur tout le monde. Valeurs de départ : sol glissant 4 m/s, l'adversaire n'y garde que 30 % de son contrôle ; trampoline : projection de 10 m à 55° ; ventilateur : 4 m/s sur les joueurs jusqu'à 6 m, coupé par toute pièce posée devant lui (section 15, `defenses`).
@@ -504,6 +504,7 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 ## 18. Historique des versions
 
+- **v1.28 (18/12/2026)** : flèche de direction sur l'aperçu de pose du ventilateur, du sol glissant et du trampoline (section 9) ; demandée par l'utilisateur.
 - **v1.27 (17/12/2026)** : 20 or de départ au lieu de 10 et or deux fois plus rapide en préparation, murs qui s'empilent depuis le sol (section 9), les deux bases reçoivent les mêmes objets en miroir (12 caisses, 6 planches, 6 briques) ; demandés par l'utilisateur après un essai à deux.
 - **v1.26 (17/12/2026)** : pioche moins rapide contre les constructions (9 au lieu de 15), or produit dans les bases dès la préparation (section 8), ramassage en marchant : E prend l'objet visé, sinon le plus proche de la visée ou des pieds, et E maintenu ramasse au passage ; demandés par l'utilisateur après un essai à deux.
 - **v1.25 (16/12/2026)** : emplacement réservé à l'or et quantités affichées (section 4), pose des pièces sans trous (section 9), pièces posées plus détaillées, demandés par l'utilisateur.

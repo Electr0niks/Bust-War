@@ -31,6 +31,10 @@ namespace BustWars.Game.Building
         [SerializeField] private Material ghostMaterial;
         [SerializeField] private Color okColor = new Color(0.3f, 1f, 0.4f, 0.4f);
         [SerializeField] private Color refusedColor = new Color(1f, 0.25f, 0.2f, 0.4f);
+        [Tooltip("Direction arrow on the preview of a fan, slippery floor or trampoline: length and width (m), opacity.")]
+        [SerializeField] private float arrowLengthM = 1.5f;
+        [SerializeField] private float arrowWidthM = 0.2f;
+        [SerializeField, Range(0f, 1f)] private float arrowAlpha = 0.85f;
 
         private readonly Dictionary<StructureKind, GameObject> _ghosts = new Dictionary<StructureKind, GameObject>();
         private readonly List<FlatVector> _protected = new List<FlatVector>();
@@ -39,6 +43,7 @@ namespace BustWars.Game.Building
         private PlayerVitals _vitals;
         private PlayerActions _actions;
         private MaterialPropertyBlock _block;
+        private MaterialPropertyBlock _arrowBlock;
         private GameObject _shown;
         private int _extraSteps;
 
@@ -54,6 +59,7 @@ namespace BustWars.Game.Building
             _vitals = GetComponent<PlayerVitals>();
             _actions = GetComponent<PlayerActions>();
             _block = new MaterialPropertyBlock();
+            _arrowBlock = new MaterialPropertyBlock();
         }
 
         private void OnDisable() => Show(null, false);
@@ -240,6 +246,8 @@ namespace BustWars.Game.Building
         {
             if (_ghosts.TryGetValue(kind, out GameObject ghost)) return ghost;
             ghost = new GameObject($"Preview_{kind}");
+            var bounds = new Bounds();
+            bool first = true;
             foreach (PieceBox box in PieceShapes.Boxes(_balance, kind))
             {
                 var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -251,6 +259,17 @@ namespace BustWars.Game.Building
                 var r = part.GetComponent<Renderer>();
                 if (ghostMaterial != null) r.sharedMaterial = ghostMaterial;
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var extent = new Bounds(box.Center, box.Rotation * box.Size);
+                extent.extents = new Vector3(Mathf.Abs(extent.extents.x), Mathf.Abs(extent.extents.y), Mathf.Abs(extent.extents.z));
+                if (first) bounds = extent; else bounds.Encapsulate(extent);
+                first = false;
+            }
+            if (PreviewArrow.Needed(kind))
+            {
+                PreviewArrow.Build(ghost.transform, kind, bounds, _balance.defenses, arrowLengthM, arrowWidthM);
+                if (ghostMaterial != null)
+                    foreach (Renderer r in ghost.GetComponentsInChildren<Renderer>())
+                        if (r.name == PreviewArrow.PartName) r.sharedMaterial = ghostMaterial;
             }
             ghost.SetActive(false);
             _ghosts[kind] = ghost;
@@ -266,8 +285,12 @@ namespace BustWars.Game.Building
                 if (_shown != null) _shown.SetActive(true);
             }
             if (_shown == null) return;
-            _block.SetColor("_BaseColor", ok ? okColor : refusedColor);
-            foreach (Renderer r in _shown.GetComponentsInChildren<Renderer>()) r.SetPropertyBlock(_block);
+            Color color = ok ? okColor : refusedColor;
+            _block.SetColor("_BaseColor", color);
+            color.a = arrowAlpha; // the arrow stands out from the see-through piece
+            _arrowBlock.SetColor("_BaseColor", color);
+            foreach (Renderer r in _shown.GetComponentsInChildren<Renderer>())
+                r.SetPropertyBlock(r.name == PreviewArrow.PartName ? _arrowBlock : _block);
         }
 
         private void OnDestroy()

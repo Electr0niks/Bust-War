@@ -3,7 +3,7 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.27), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.28), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
   `docs/TECH.md` (réseau, Steam, assets), `docs/QUALITY.md` (charte qualité), `docs/AUDIO_VFX.md` (sons et effets
   de chaque action), `docs/UI.md` + `docs/hud_mockup.svg` (interface).
@@ -777,3 +777,6 @@ Aucun connu.
   après ; briques : touches vues et coups de l'hôte d'accord, à part les rebonds sur les colonnes du décor. Corps à corps
   et fluidité des autres joueurs inchangés (35 sur 36, pointe 6,6 m/s). Boule de bowling et bombe non compensées.
   Outil de test : `-bwautogive bow+arrow+crate` (builds de développement). À réessayer à deux PC.
+- Flèche de direction sur l'aperçu du ventilateur, du sol glissant et du trampoline (GDD v1.28, `Building/PreviewArrow`) ; largeur,
+  longueur et opacité réglables dans l'inspecteur (`PlayerBuilder`). Vérifié par captures en entraînement : les 4 sens du ventilateur,
+  les deux autres pièces, pose permise et pose refusée. Pas encore essayé à la main.

@@ -98,6 +98,7 @@ Retenus pour le lancement : voir « Idées validées » (GDD v1.3).
 - Quantité visible sur chaque pile, emplacement en plus réservé à l'or.
 - Construction sans trous, et pièces posées plus belles.
 - Invitation des amis Steam depuis le jeu.
+- Flèche de direction sur l'aperçu des pièces orientées : ventilateur, sol glissant, trampoline (18/12/2026, GDD v1.28).
 
 ### Décor vivant (toute la liste validée par l'utilisateur le 16/12/2026, GDD v1.23)
 

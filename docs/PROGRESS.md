@@ -3,7 +3,7 @@
 ## État actuel
 
 - Base du projet posée : dépôt Git, `.gitignore` (Unity et fichiers système), `CLAUDE.md`,
-  `docs/GDD.md` (v1.28), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
+  `docs/GDD.md` (v1.29), `docs/PROGRESS.md`, `docs/BRAINSTORM.md`.
 - Documents de préparation : `docs/M1_PLAN.md` (plan du M1), `docs/MAP.md` + `docs/map_topdown.svg` (carte),
   `docs/TECH.md` (réseau, Steam, assets), `docs/QUALITY.md` (charte qualité), `docs/AUDIO_VFX.md` (sons et effets
   de chaque action), `docs/UI.md` + `docs/hud_mockup.svg` (interface).
@@ -780,3 +780,9 @@ Aucun connu.
 - Flèche de direction sur l'aperçu du ventilateur, du sol glissant et du trampoline (GDD v1.28, `Building/PreviewArrow`) ; largeur,
   longueur et opacité réglables dans l'inspecteur (`PlayerBuilder`). Vérifié par captures en entraînement : les 4 sens du ventilateur,
   les deux autres pièces, pose permise et pose refusée. Pas encore essayé à la main.
+- Quatrième essai à deux PC (GDD v1.29) : combat à fluidifier et restes de téléportations chez celui qui rejoint. Cause trouvée :
+  deux joueurs au contact se bloquaient, mais chaque machine voit l'autre corps à un endroit un peu différent. Mesuré par le relais
+  (environ 110 ms, 2 % de pertes), celui qui rejoint poursuit l'hôte 25 s : 888 recalages (83 m cumulés) avant, 4 (1 m) après.
+  Les joueurs, l'or et les armes au sol ne bloquent plus les joueurs (`Player/PhysicsLayers`). Vue d'un joueur frappé adoucie
+  (`correctionSmoothing` 12 → 8) : plus grand pas de caméra 0,43 m → 0,29 m. Le corps frappé se déplace encore d'un coup chez
+  celui qui rejoint (la caméra glisse) : le coup n'est connu qu'après un aller-retour. Équilibrage à confirmer à deux PC.

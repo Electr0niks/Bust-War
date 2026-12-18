@@ -42,6 +42,10 @@ compare chaque pas du projectile avec les corps tels que ce client les voyait (`
 par le client et borné par `network.projectileRewindSec`, 0,4 s) ; le client voit son projectile partir tout de suite
 (`Combat/FlightGhost`), le vrai prend le relais. Non compensés : boule de bowling (elle roule) et bombe (zone d'effet).
 
+**Contacts entre joueurs** : deux joueurs ne se bloquent pas, et l'or et les armes au sol ne bloquent pas les joueurs (`Player/PhysicsLayers`,
+calques `Player` et `LooseItem`). Un client voit les autres un peu en retard : un corps solide l'arrêtait ailleurs que chez l'hôte, d'où
+des recalages à chaque pas. Ne pas rendre solide pour un joueur un objet qui bouge sans raison de jeu forte.
+
 Points d'attention relevés dans la documentation :
 - Steam refuse qu'une même machine se connecte à elle-même entre deux builds : pour tester à deux, il faut
   deux PC et deux comptes Steam. Un seul exécutable peut en revanche être hôte et client à la fois.

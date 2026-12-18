@@ -1,6 +1,6 @@
 # Bust Wars : document de conception pour l'agent de développement
 
-Version 1.28 du 18/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
+Version 1.29 du 18/12/2026 (historique en section 18). Ce document est la source de vérité du projet. En cas de doute, suivre ce document ; si une information manque, poser la question au lieu d'inventer.
 
 ## 0. Règles de travail pour l'agent
 
@@ -79,7 +79,7 @@ Les autres joueurs voient le choix de l'hôte et peuvent quitter à tout moment.
 | Clic droit (maintenu) | Charger un lancer ou un tir plus fort |
 | G | Lâcher l'objet en main devant soi (un seul exemplaire de la pile) |
 | R | Pivoter une pièce en mode construction |
-| Clic gauche, main vide | Pousser / frapper (5 dégâts, faible projection) |
+| Clic gauche, main vide | Pousser / frapper (8 dégâts, faible projection) |
 
 ### Principe : un jeu de skill, fluide et lisible
 
@@ -89,8 +89,11 @@ Comme dans Counter-Strike ou le PvP de Minecraft, c'est le joueur qui fait la di
 - **Coups lisibles** : chaque coup a une préparation visible et courte (le maillet est levé au-dessus de l'épaule avant de frapper). On peut lire l'attaque adverse et l'esquiver ; aucune animation ne bloque le déplacement ou la visée.
 - **Quatre mécaniques de skill** (valeurs dans `balance.json`, sections `combat` et `movement`) :
   - **S'accroupir** : marche lente (2,5 m/s), zone de touche abaissée (70 % de la hauteur), et **on ne tombe pas du bord** en marchant accroupi. On peut ainsi construire au bord du vide et poser une planche sous ses pieds pour avancer au-dessus du vide. Sauter reste possible (et peut faire tomber).
-  - **Coup à la tête** : ×1,5 dégâts sur la sphère de la tête, pour les coups au corps à corps et les flèches. La projection ne change pas. Exemples : batte 30 au lieu de 20, flèche chargée 52,5 au lieu de 35 (jamais mortelle d'un seul coup).
-  - **Élan** : la projection d'un coup au corps à corps augmente avec la vitesse du frappeur : rien en marchant, jusqu'à +50 % en sprintant (9 m/s). La vitesse de chute compte aussi (pas la montée) : frapper en retombant d'un saut pousse plus fort. Exemple : maillet en sprint, 18 m au lieu de 12.
+  - **Coup à la tête** : ×1,5 dégâts sur la sphère de la tête, pour les coups au corps à corps et les flèches. La projection ne change pas. Exemples : batte 22,5 au lieu de 15, flèche chargée 52,5 au lieu de 35 (jamais mortelle d'un seul coup).
+  - **Élan** : la projection d'un coup au corps à corps augmente avec la vitesse du frappeur : rien en marchant, jusqu'à +30 % en sprintant (9 m/s). La vitesse de chute compte aussi (pas la montée) : frapper en retombant d'un saut pousse plus fort. Exemple : maillet en sprint, 10,4 m au lieu de 8.
+  - **Se battre en étant touché** (v1.29) : un joueur projeté par un coup garde une partie de son contrôle en l'air (`knockbackControl` 0,5) : aller contre le coup le raccourcit sans l'annuler. Il peut riposter pendant le vol et atterrit en courant, sans arrêt net. Tremplins et trampolines, eux, n'en laissent aucun.
+  - **Clic anticipé** (v1.29) : un clic jusqu'à 0,2 s avant que l'arme soit prête est gardé (`attackBufferSec`) ; maintenir le bouton ne frappe pas en continu.
+  - **Les joueurs ne se bloquent pas entre eux** (v1.29) : on peut se traverser, comme l'or et les armes au sol. Les coups, les caisses, les murs et les portes ne changent pas. Sans cela, chaque contact provoquait des recalages chez celui qui rejoint (`docs/TECH.md`).
   - **Pas d'avantage à sauter pour viser** : aucune dispersion, ni au sol ni en l'air, et l'arc ne se charge pas plus vite en l'air.
 - **Ressenti réseau honnête** : les déplacements sont prédits côté client (section 12) et l'hôte valide les coups en tenant compte de la latence (compensation de latence) : un coup qui touchait sur l'écran du tireur compte. Détails : `docs/TECH.md`.
 
@@ -140,15 +143,16 @@ Priorité : des déplacements **très fluides et légers**, jamais lourds. Le ch
 
 | Action sur le buste | Inclinaison ajoutée |
 | --- | --- |
-| Coup de maillet en haut du buste | +7° |
-| Coup de maillet à la base | +4° |
+| Coup de maillet en haut du buste | +6° |
+| Coup de maillet à la base | +3,5° |
 | Bombe à moins de 2 m | +12°, dans le sens opposé à la bombe |
 | Boule de bowling qui percute le buste | +6° |
-| Caisse lancée, brique lancée ou coup de batte | +2° |
+| Caisse ou brique lancée | +2° |
+| Coup de batte | +1,5° |
 | Coup à main nue ou de pioche, flèche | 0° |
 | Joueur qui pousse (n'importe quelle équipe) | −3° par seconde (réduction uniquement) |
 
-Modificateurs, multipliés entre eux : socle renforcé ×0,7 ; cale de planches ×0,5 dans sa direction ; mort subite ×2 (et le socle renforcé ne compte plus). Exactement 5 coups de maillet en haut suffisent pour un buste non défendu.
+Modificateurs, multipliés entre eux : socle renforcé ×0,7 ; cale de planches ×0,5 dans sa direction ; mort subite ×2 (et le socle renforcé ne compte plus). Exactement 6 coups de maillet en haut suffisent pour un buste non défendu.
 
 ## 6. Armes
 
@@ -156,10 +160,10 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 
 | Arme | Type | Dégâts | Projection | Cadence | Prix (or) |
 | --- | --- | --- | --- | --- | --- |
-| Main nue | Corps à corps | 5 | Faible (2 m) | Rapide | Gratuit |
-| Pioche | Corps à corps (outil) | 10 | Faible (2 m) | 1 coup / 0,8 s | 12 |
-| Batte | Corps à corps | 20 | Forte (6 m) | 1 coup / 0,6 s | 10 |
-| Maillet géant | Corps à corps | 40 | Très forte (12 m) | 1 coup / 1,5 s | 25 |
+| Main nue | Corps à corps | 8 | Faible (1,5 m) | 1 coup / 0,4 s | Gratuit |
+| Pioche | Corps à corps (outil) | 15 | Faible (2 m) | 1 coup / 0,8 s | 12 |
+| Batte | Corps à corps | 15 | Moyenne (4 m) | 1 coup / 0,45 s | 10 |
+| Maillet géant | Corps à corps | 30 | Forte (8 m) | 1 coup / 1,2 s | 25 |
 | Arc | Distance | 15 à 35 selon la charge | Faible (2 m) | Charge complète en 1 s | 15 (flèches à part) |
 | Brique (lancée) | Distance | 10 | Moyenne | Selon l'objet | 3 les 3 |
 | Caisse (lancée) | Distance | 15 | Moyenne | Selon l'objet | 2 |
@@ -185,10 +189,10 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 
 ## 8. Économie
 
-- **Générateur de base** : 1 pièce d'or physique toutes les 3 s en 2v2, à ramasser dans sa base. Le rythme suit la taille de l'équipe pour que chaque joueur gagne autant quel que soit le format : 1 pièce toutes les 6 s en 1v1, toutes les 2 s en 3v3 (intervalle = 6 s ÷ nombre de joueurs de l'équipe). Les pièces appartiennent à celui qui les ramasse (premier arrivé, premier servi), y compris un adversaire.
-- **Pendant la préparation**, les générateurs de base produisent déjà (deux fois plus vite, `prepGenFactor`) : environ 40 or par joueur en 2 minutes ; le générateur central attend la fin de la préparation.
-- **Générateur de base amélioré** (achat d'équipe) : rythme ×1,5 (1 pièce toutes les 2 s en 2v2).
-- **Générateur central** : 1,5 fois plus rapide qu'un générateur de base de 2v2 (30 or/min), accessible aux deux équipes, au même rythme dans tous les formats.
+- **Générateur de base** : 1 pièce d'or physique toutes les 2 s en 2v2, à ramasser dans sa base. Le rythme suit la taille de l'équipe pour que chaque joueur gagne autant quel que soit le format : 1 pièce toutes les 4 s en 1v1, toutes les 1,3 s en 3v3 (intervalle = 4 s ÷ nombre de joueurs de l'équipe). Les pièces appartiennent à celui qui les ramasse (premier arrivé, premier servi), y compris un adversaire.
+- **Pendant la préparation**, les générateurs de base produisent déjà (deux fois plus vite, `prepGenFactor`) : environ 60 or par joueur en 2 minutes ; le générateur central attend la fin de la préparation.
+- **Générateur de base amélioré** (achat d'équipe) : rythme ×1,5 (1 pièce toutes les 1,3 s en 2v2).
+- **Générateur central** : 1,5 fois plus rapide qu'un générateur de base de 2v2 (45 or/min), accessible aux deux équipes, au même rythme dans tous les formats.
 - L'or est **personnel**, empilé dans un emplacement de la barre. On peut le lâcher (G) pour le donner à un coéquipier.
 - **Boutique** : un comptoir dans chaque base, onglets Armes, Objets, Défenses, Équipe. Un clic achète ; l'objet va sur la pile du même type ou dans le premier emplacement libre. Article trop cher ou inventaire plein : bouton grisé.
 
@@ -196,7 +200,7 @@ Aucune arme ne tire en automatique. Les projectiles suivent une trajectoire cour
 | --- | --- |
 | Caisse | 2 |
 | 3 briques | 3 |
-| 4 planches | 4 |
+| 4 planches | 3 |
 | 5 flèches | 5 |
 | Ventilateur | 15 |
 | Générateur de base amélioré (équipe) | 30 |
@@ -208,16 +212,16 @@ Chaque défense a sa contre-mesure : il n'existe pas de base parfaite. Aucun sty
 
 | Défense | Rôle | Se contourne | Résistance | Prix (or) |
 | --- | --- | --- | --- | --- |
-| Planche (vendue par 4) | Barrière basse (1 m), cale le buste | Sauter par-dessus | 10 | 4 les 4 |
-| Mur en pierre | Barrière haute (2,5 m) | Rampe ou plateforme par-dessus | 60 | 12 |
-| Porte d'équipe | Laisse passer seulement son équipe | Passer par ailleurs | 30 | 10 |
+| Planche (vendue par 4) | Barrière basse (1 m), cale le buste | Sauter par-dessus | 10 | 3 les 4 |
+| Mur en pierre | Barrière haute (2,5 m) | Rampe ou plateforme par-dessus | 60 | 6 |
+| Porte d'équipe | Laisse passer seulement son équipe | Passer par ailleurs | 30 | 8 |
 | Sol glissant | Fait glisser les assaillants vers le bord | Sauter par-dessus, poser une plateforme dessus | 10 | 8 |
 | Trampoline éjecteur | Renvoie l'assaillant, souvent dans le vide | Contourner, poser une planche dessus | 6 | 15 |
 | Cloche de verre | Enferme le buste : tant qu'elle tient, il ne peut pas pencher | Aucun : il faut la casser | 40 | 20 |
 | Filet de sécurité | Rattrape le buste une fois (section 5) | Aucun : il faut le couper | 20 | 25 |
 | Ventilateur | Pousse objets et joueurs | Passer derrière, le bloquer avec une planche | 15 | 15 |
-| Plateforme | Pièce de structure (sols, ponts, tours) | Sauter, passer dessous | 10 | 3 |
-| Rampe | Pièce de structure (accès en hauteur) | Sauter, passer dessous | 15 | 4 |
+| Plateforme | Pièce de structure (sols, ponts, tours) | Sauter, passer dessous | 10 | 2 |
+| Rampe | Pièce de structure (accès en hauteur) | Sauter, passer dessous | 15 | 2 |
 
 **Dégâts aux constructions** (points de résistance retirés par coup) :
 
@@ -226,8 +230,8 @@ Chaque défense a sa contre-mesure : il n'existe pas de base parfaite. Aucun sty
 | Main nue | 1 | Une planche en 10 coups |
 | Flèche | 2 | Un trampoline en 3 flèches |
 | Brique ou caisse lancée | 2 | |
-| Batte | 3 | |
-| Maillet | 10 | Porte en 3 coups, mur en pierre en 6 coups |
+| Batte | 2 | |
+| Maillet | 8 | Porte en 4 coups, mur en pierre en 8 coups |
 | Pioche | 9 | Mur en pierre en 7 coups, planche en 2 coups ; presque 2 fois plus vite que le maillet |
 | Bombe | 60 dans un rayon de 4 m | Casse un mur en pierre ou une cloche d'un coup |
 
@@ -444,15 +448,15 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
   "match": { "prepSec": 120, "tensionAtSec": 900, "suddenDeathAtSec": 1500, "startPlanksPerPlayer": 4, "startGoldPerPlayer": 20, "voidCreditSec": 6,
              "defaultTeamSize": 2, "maxTeamSize": 3, "trainingBustResetSec": 3, "endTitlesCount": 4, "tipEverySec": 8 },
   "bust": { "fallAngleDeg": 35, "recoverDelaySec": 20, "recoverDegPerSec": 1, "pushBackDegPerSec": 3,
-            "malletTopDeg": 7, "malletBaseDeg": 4, "bombDeg": 12, "bombRangeM": 2, "lightHitDeg": 2, "handHitDeg": 0,
+            "malletTopDeg": 6, "malletBaseDeg": 3.5, "bombDeg": 12, "bombRangeM": 2, "lightHitDeg": 2, "batHitDeg": 1.5, "handHitDeg": 0,
             "reinforcedFactor": 0.7, "wedgeFactor": 0.5, "suddenDeathFactor": 2, "safetyNetResetDeg": 20 },
-  "economy": { "baseGenIntervalPerPlayerSec": 6, "baseGenUpgradeFactor": 1.5, "centerGenSpeedFactor": 1.5, "tensionGenFactor": 1.5, "prepGenFactor": 2,
+  "economy": { "baseGenIntervalPerPlayerSec": 4, "baseGenUpgradeFactor": 1.5, "centerGenSpeedFactor": 1.5, "tensionGenFactor": 1.5, "prepGenFactor": 2,
                "rareSpawnSec": 90, "rareSpawnTensionSec": 60 },
   "weapons": {
-    "hand":   { "damage": 5,  "knockbackM": 2,  "cooldownSec": 0.4, "structureDamage": 1, "price": 0 },
-    "pickaxe":{ "damage": 10, "knockbackM": 2,  "cooldownSec": 0.8, "structureDamage": 9, "price": 12 },
-    "bat":    { "damage": 20, "knockbackM": 6,  "cooldownSec": 0.6, "structureDamage": 3, "price": 10 },
-    "mallet": { "damage": 40, "knockbackM": 12, "cooldownSec": 1.5, "structureDamage": 10, "price": 25 },
+    "hand":   { "damage": 8,  "knockbackM": 1.5, "cooldownSec": 0.4, "structureDamage": 1, "price": 0 },
+    "pickaxe":{ "damage": 15, "knockbackM": 2,  "cooldownSec": 0.8, "structureDamage": 9, "price": 12 },
+    "bat":    { "damage": 15, "knockbackM": 4,  "cooldownSec": 0.45, "structureDamage": 2, "price": 10 },
+    "mallet": { "damage": 30, "knockbackM": 8, "cooldownSec": 1.2, "structureDamage": 8, "price": 25 },
     "bow":    { "damageMin": 15, "damageMax": 35, "chargeSec": 1, "knockbackM": 2, "structureDamage": 2, "price": 15 },
     "brick":  { "damage": 10, "structureDamage": 2, "pricePer3": 3 },
     "crate":  { "damage": 15, "structureDamage": 2, "price": 2 },
@@ -464,8 +468,8 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
     "magnet":      { "durationSec": 5, "radiusM": 10 },
     "swapBall":    { "maxRangeM": 30 }
   },
-  "shop": { "planks4": 4, "arrows5": 5, "fan": 15, "stoneWall": 12, "teamDoor": 10, "slipperyFloor": 8, "trampoline": 15,
-            "glassBell": 20, "safetyNet": 25, "platform": 3, "ramp": 4, "baseGenUpgrade": 30, "reinforcedPedestal": 20 },
+  "shop": { "planks4": 3, "arrows5": 5, "fan": 15, "stoneWall": 6, "teamDoor": 8, "slipperyFloor": 8, "trampoline": 15,
+            "glassBell": 20, "safetyNet": 25, "platform": 2, "ramp": 2, "baseGenUpgrade": 30, "reinforcedPedestal": 20 },
   "building": { "maxPiecesPerTeam": 150, "maxHeightM": 12, "noBuildRadiusM": 3, "plankHeightM": 1, "stoneWallHeightM": 2.5,
     "reachM": 6, "stackReachM": 9, "stackAimFraction": 0.6, "gridM": 1, "rotateStepDeg": 90, "pieceWidthM": 2, "plankThicknessM": 0.2, "stoneWallThicknessM": 0.5,
     "platformThicknessM": 0.2, "rampRunM": 2, "rampRiseM": 1,
@@ -478,6 +482,7 @@ Principe : on ne code pas notre propre système de replay (coûteux en réseau).
     "fanRangeM": 6, "fanPlayerSpeed": 4, "fanObjectAccel": 25, "doorOpenDistanceM": 2 },
   "structureHp": { "plank": 10, "stoneWall": 60, "teamDoor": 30, "slipperyFloor": 10, "trampoline": 6,
                    "glassBell": 40, "safetyNet": 20, "fan": 15, "platform": 10, "ramp": 15 },
+  "combat": { "momentumMaxBonus": 0.3, "knockbackControl": 0.5, "attackBufferSec": 0.2 },
   "feel": { "hitStopHeavySec": 0.06, "screenShakeHeavy": 0.25, "soundPitchVariation": 0.08 },
   "movement": { "walkSpeed": 6, "sprintSpeed": 9, "jumpHeightM": 1.2, "stepHeightM": 0.5, "accelTimeSec": 0.08, "stopTimeSec": 0.06,
                 "airControl": 0.7, "coyoteTimeSec": 0.12, "jumpBufferSec": 0.1 }
@@ -498,12 +503,13 @@ Mécaniques : objets qui se combinent grâce à la physique commune (bombe + bal
 
 - Idées proposées, pas encore validées : progression par expérience débloquant les skins (retirée du jalon M5 en v1.1).
 - Points d'équilibrage corrigés en v1.6, à confirmer en test (`tools/balance_check.py`) :
-  - socle renforcé à 20 or : un joueur seul peut l'acheter dès la préparation depuis la v1.27 (20 or de départ), et il faut alors 8 coups de maillet au lieu de 5 ;
-  - générateur central à 30 or/min, moins que les 40 or/min des quatre joueurs de 2v2 sur leurs bases : le centre reste intéressant sans décider seul de la partie ;
+  - socle renforcé à 20 or : un joueur seul peut l'acheter dès la préparation depuis la v1.27 (20 or de départ), et il faut alors 9 coups de maillet au lieu de 6 ;
+  - générateur central à 45 or/min, moins que les 60 or/min des quatre joueurs de 2v2 sur leurs bases : le centre reste intéressant sans décider seul de la partie ;
   - objets rares toutes les 90 s (60 s en montée en tension) : environ 19 avant la mort subite au lieu de 41.
 
 ## 18. Historique des versions
 
+- **v1.29 (18/12/2026)** : après un essai à deux (retours d'un ami de l'utilisateur) : générateurs 1,5 fois plus rapides, murs, planches, plateformes, rampes et portes moins chers ; corps à corps plus nerveux : moins de recul (maillet 12 → 8 m, batte 6 → 4 m, élan +30 %), coups plus rapprochés et moins forts, poing à 8 dégâts, contrôle partiel et riposte pendant un recul, clic anticipé, joueurs qui ne se bloquent plus ; buste et constructions réglés pour tomber aussi vite qu'avant.
 - **v1.28 (18/12/2026)** : flèche de direction sur l'aperçu de pose du ventilateur, du sol glissant et du trampoline (section 9) ; demandée par l'utilisateur.
 - **v1.27 (17/12/2026)** : 20 or de départ au lieu de 10 et or deux fois plus rapide en préparation, murs qui s'empilent depuis le sol (section 9), les deux bases reçoivent les mêmes objets en miroir (12 caisses, 6 planches, 6 briques) ; demandés par l'utilisateur après un essai à deux.
 - **v1.26 (17/12/2026)** : pioche moins rapide contre les constructions (9 au lieu de 15), or produit dans les bases dès la préparation (section 8), ramassage en marchant : E prend l'objet visé, sinon le plus proche de la visée ou des pieds, et E maintenu ramasse au passage ; demandés par l'utilisateur après un essai à deux.

@@ -35,7 +35,7 @@ namespace BustWars.Game.Feel
 
         private void Update()
         {
-            bool flying = motor.Model != null && motor.Model.Launched;
+            bool flying = motor.Model != null && motor.Model.Helpless;
             trail.emitting = flying;
 
             float target = flying ? windVolume : 0f;

@@ -15,10 +15,10 @@ public class BustTiltTests
     private BustTilt NewBust() => new(_cfg);
 
     [Fact]
-    public void Five_mallet_top_hits_topple_an_undefended_bust()
+    public void Six_mallet_top_hits_topple_an_undefended_bust()
     {
         BustTilt bust = NewBust();
-        for (int i = 0; i < 4; i++) Assert.Equal(BustHitResult.Tilted, bust.ApplyHit(BustHitKind.MalletTop, East));
+        for (int i = 0; i < 5; i++) Assert.Equal(BustHitResult.Tilted, bust.ApplyHit(BustHitKind.MalletTop, East));
         Assert.Equal(BustHitResult.Fallen, bust.ApplyHit(BustHitKind.MalletTop, East));
         Assert.True(bust.HasFallen);
     }
@@ -29,7 +29,7 @@ public class BustTiltTests
         BustTilt bust = NewBust();
         bust.ApplyHit(BustHitKind.MalletTop, North);
         Assert.Equal(0f, bust.Tilt.X, 0.001f);
-        Assert.Equal(7f, bust.Tilt.Z, 0.001f);
+        Assert.Equal(6f, bust.Tilt.Z, 0.001f);
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class BustTiltTests
         BustTilt bust = NewBust();
         bust.ApplyHit(BustHitKind.MalletTop, East);
         bust.ApplyHit(BustHitKind.MalletBase, West);
-        Assert.Equal(3f, bust.Angle, 0.001f);
+        Assert.Equal(2.5f, bust.Angle, 0.001f);
     }
 
     [Fact]
@@ -59,13 +59,13 @@ public class BustTiltTests
     }
 
     [Fact]
-    public void Reinforced_pedestal_needs_eight_mallet_hits()
+    public void Reinforced_pedestal_needs_nine_mallet_hits()
     {
         BustTilt bust = NewBust();
         bust.Reinforced = true;
         int hits = 0;
         while (!bust.HasFallen) { bust.ApplyHit(BustHitKind.MalletTop, East); hits++; }
-        Assert.Equal(8, hits);
+        Assert.Equal(9, hits);
     }
 
     [Fact]
@@ -74,12 +74,12 @@ public class BustTiltTests
         BustTilt bust = NewBust();
         bust.SetWedges(new[] { East });
         bust.ApplyHit(BustHitKind.MalletTop, East);
-        Assert.Equal(3.5f, bust.Angle, 0.001f);
+        Assert.Equal(3f, bust.Angle, 0.001f);
 
         BustTilt other = NewBust();
         other.SetWedges(new[] { East });
         other.ApplyHit(BustHitKind.MalletTop, North);
-        Assert.Equal(7f, other.Angle, 0.001f);
+        Assert.Equal(6f, other.Angle, 0.001f);
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public class BustTiltTests
         BustTilt bust = NewBust();
         bust.SetWedges(new[] { East, new FlatVector(1f, 0.1f) });
         bust.ApplyHit(BustHitKind.MalletTop, East);
-        Assert.Equal(3.5f, bust.Angle, 0.001f);
+        Assert.Equal(3f, bust.Angle, 0.001f);
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public class BustTiltTests
         bust.Reinforced = true;
         bust.SuddenDeath = true;
         bust.ApplyHit(BustHitKind.MalletTop, East);
-        Assert.Equal(14f, bust.Angle, 0.001f);
+        Assert.Equal(12f, bust.Angle, 0.001f);
     }
 
     [Fact]
@@ -106,14 +106,14 @@ public class BustTiltTests
     {
         BustTilt bust = NewBust();
         bust.HasSafetyNet = true;
-        for (int i = 0; i < 4; i++) bust.ApplyHit(BustHitKind.MalletTop, East);
+        for (int i = 0; i < 5; i++) bust.ApplyHit(BustHitKind.MalletTop, East);
         Assert.Equal(BustHitResult.SafetyNetTriggered, bust.ApplyHit(BustHitKind.MalletTop, East));
         Assert.False(bust.HasFallen);
         Assert.False(bust.HasSafetyNet);
         Assert.Equal(20f, bust.Tilt.X, 0.001f);
 
-        bust.ApplyHit(BustHitKind.MalletTop, East); // 27
-        bust.ApplyHit(BustHitKind.MalletTop, East); // 34
+        bust.ApplyHit(BustHitKind.MalletTop, East); // 26
+        bust.ApplyHit(BustHitKind.MalletTop, East); // 32
         Assert.Equal(BustHitResult.Fallen, bust.ApplyHit(BustHitKind.MalletTop, East));
     }
 
@@ -145,7 +145,7 @@ public class BustTiltTests
 
         bust.ApplyHit(BustHitKind.MalletTop, East);
         bust.ApplyPush(1f);
-        Assert.Equal(4f, bust.Angle, 0.001f);
+        Assert.Equal(3f, bust.Angle, 0.001f);
         bust.ApplyPush(10f);
         Assert.Equal(0f, bust.Angle);
     }
@@ -156,10 +156,10 @@ public class BustTiltTests
         BustTilt bust = NewBust();
         bust.ApplyHit(BustHitKind.MalletTop, East);
         bust.Tick(19f);
-        Assert.Equal(7f, bust.Angle, 0.001f);
+        Assert.Equal(6f, bust.Angle, 0.001f);
         bust.Tick(1f);  // reaches 20 s: recovery starts with this tick
         bust.Tick(2f);
-        Assert.InRange(bust.Angle, 3.9f, 5.1f);
+        Assert.InRange(bust.Angle, 2.9f, 4.1f);
     }
 
     [Fact]
@@ -169,7 +169,7 @@ public class BustTiltTests
         bust.SuddenDeath = true;
         bust.ApplyHit(BustHitKind.MalletBase, East);
         bust.Tick(60f);
-        Assert.Equal(8f, bust.Angle, 0.001f);
+        Assert.Equal(7f, bust.Angle, 0.001f);
     }
 
     [Theory]

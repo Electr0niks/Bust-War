@@ -11,11 +11,11 @@ public class WeaponRulesTests
     private readonly BalanceConfig _cfg = TestConfig.Load();
 
     [Theory]
-    [InlineData(ItemIds.Pickaxe, 10f, 2f)]
-    [InlineData(ItemIds.Bat, 20f, 6f)]
-    [InlineData(ItemIds.Mallet, 40f, 12f)]
-    [InlineData(ItemIds.Crate, 5f, 2f)]   // anything else is a bare hand
-    [InlineData(null, 5f, 2f)]
+    [InlineData(ItemIds.Pickaxe, 15f, 2f)]
+    [InlineData(ItemIds.Bat, 15f, 4f)]
+    [InlineData(ItemIds.Mallet, 30f, 8f)]
+    [InlineData(ItemIds.Crate, 8f, 1.5f)]   // anything else is a bare hand
+    [InlineData(null, 8f, 1.5f)]
     public void Melee_stats_match_the_gdd(string? itemId, float damage, float knockback)
     {
         MeleeWeaponConfig w = WeaponRules.Melee(_cfg, itemId!);
@@ -41,7 +41,7 @@ public class WeaponRulesTests
         Assert.True(WeaponRules.BustHit(ItemIds.Mallet, false, out var low));
         Assert.Equal(BustHitKind.MalletBase, low);
         Assert.True(WeaponRules.BustHit(ItemIds.Bat, true, out var bat));
-        Assert.Equal(BustHitKind.Light, bat);
+        Assert.Equal(BustHitKind.Bat, bat);
         Assert.False(WeaponRules.BustHit(ItemIds.Pickaxe, true, out _));
     }
 

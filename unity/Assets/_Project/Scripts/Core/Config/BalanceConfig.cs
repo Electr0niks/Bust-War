@@ -122,7 +122,8 @@ namespace BustWars.Core.Config
         public float malletBaseDeg;
         public float bombDeg;
         public float bombRangeM;
-        public float lightHitDeg;
+        public float lightHitDeg;      // thrown crate or brick
+        public float batHitDeg;
         public float handHitDeg;
         public float reinforcedFactor;
         public float wedgeFactor;
@@ -346,6 +347,8 @@ namespace BustWars.Core.Config
         public float handRadiusM;         // thickness of the punch (forgiving, never random)
         public float handObjectSpeedPerM; // speed given to a loose object per meter of knockback
         public float knockbackAngleDeg;   // take-off angle of a knocked player (the distance is the weapon's knockbackM)
+        public float knockbackControl;   // 0..1: how much a knocked player steers, compared with a normal jump
+        public float attackBufferSec;    // a click that early before the weapon is ready still counts
         public float headHeightM;         // top part of the body that counts as the head (x headshotMultiplier)
         public float itemHitMinSpeed;     // a thrown object at least this fast (m/s) hurts a player
         public float itemKnockbackM;      // knockback of a thrown crate or brick (GDD: medium)

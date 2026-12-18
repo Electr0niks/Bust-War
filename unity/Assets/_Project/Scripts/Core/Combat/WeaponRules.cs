@@ -38,7 +38,7 @@ namespace BustWars.Core.Combat
                     kind = upperHalf ? BustHitKind.MalletTop : BustHitKind.MalletBase;
                     return true;
                 case ItemIds.Bat:
-                    kind = BustHitKind.Light;
+                    kind = BustHitKind.Bat;
                     return true;
                 case ItemIds.Pickaxe:
                     kind = BustHitKind.Hand;

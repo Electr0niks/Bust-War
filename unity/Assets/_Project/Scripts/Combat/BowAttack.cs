@@ -50,7 +50,7 @@ namespace BustWars.Game.Combat
 
         private void Update()
         {
-            bool canShoot = HasBowSelected && !motor.Model.Launched && (_vitals == null || !_vitals.IsDead);
+            bool canShoot = HasBowSelected && !motor.Model.Helpless && (_vitals == null || !_vitals.IsDead);
             if (!canShoot)
             {
                 if (_drawing) StopDraw();

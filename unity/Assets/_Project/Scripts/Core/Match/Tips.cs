@@ -36,7 +36,7 @@ namespace BustWars.Core.Match
                 new Tip("tip.pickaxe", Round(pickaxeVsMallet)),
                 new Tip("tip.push", Round(bust.pushBackDegPerSec)),
                 new Tip("tip.recover", Round(bust.recoverDelaySec)),
-                new Tip("tip.malletTop", Round(bust.malletTopDeg), Round(bust.malletBaseDeg)),
+                new Tip("tip.malletTop", Round(bust.malletTopDeg), bust.malletBaseDeg),
                 new Tip("tip.wedge"),
                 new Tip("tip.safetyNet", Round(bust.safetyNetResetDeg)),
                 new Tip("tip.glassBell"),

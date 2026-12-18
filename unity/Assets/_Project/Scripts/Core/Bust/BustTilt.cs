@@ -9,7 +9,8 @@ namespace BustWars.Core.Bust
     {
         MalletTop,
         MalletBase,
-        Light,        // thrown crate or brick, bat hit
+        Light,        // thrown crate or brick
+        Bat,
         BowlingBall,
         Hand,
         Bomb          // explosion within bust.bombRangeM
@@ -70,6 +71,7 @@ namespace BustWars.Core.Bust
                 case BustHitKind.MalletTop: return b.malletTopDeg;
                 case BustHitKind.MalletBase: return b.malletBaseDeg;
                 case BustHitKind.Light: return b.lightHitDeg;
+                case BustHitKind.Bat: return b.batHitDeg;
                 case BustHitKind.BowlingBall: return _cfg.rareItems.bowlingBall.bustDeg;
                 case BustHitKind.Bomb: return b.bombDeg;
                 default: return b.handHitDeg;

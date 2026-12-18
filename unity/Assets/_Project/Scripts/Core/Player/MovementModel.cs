@@ -30,6 +30,7 @@ namespace BustWars.Core.Player
         public bool Sprinting;
         public bool SprintingLastTick;
         public bool Launched;
+        public bool Steerable;
         public float SlideRemaining;
         public float TimeSinceGrounded;
         public float JumpBuffer;
@@ -43,6 +44,7 @@ namespace BustWars.Core.Player
     public sealed class MovementModel
     {
         private readonly MovementConfig _m;
+        private readonly float _knockbackControl;
         private float _timeSinceGrounded = float.MaxValue;
         private float _jumpBuffer;
         private bool _sprintingLastTick;
@@ -50,6 +52,7 @@ namespace BustWars.Core.Player
         public MovementModel(BalanceConfig cfg)
         {
             _m = cfg.movement;
+            _knockbackControl = cfg.combat.knockbackControl;
         }
 
         public FlatVector HorizontalVelocity { get; private set; }
@@ -63,6 +66,12 @@ namespace BustWars.Core.Player
         /// <summary>Flying from a launch pad: no control until landing (GDD section 10).</summary>
         public bool Launched { get; private set; }
 
+        /// <summary>Launched by a hit: the player still steers a little, hits back, and keeps moving on landing.</summary>
+        public bool Steerable { get; private set; }
+
+        /// <summary>Thrown by a launch pad or a trampoline: nothing to do until landing.</summary>
+        public bool Helpless => Launched && !Steerable;
+
         /// <summary>Snapshot of the whole state (prediction: what the host sends back).</summary>
         public MovementState GetState() => new MovementState
         {
@@ -74,6 +83,7 @@ namespace BustWars.Core.Player
             Sprinting = Sprinting,
             SprintingLastTick = _sprintingLastTick,
             Launched = Launched,
+            Steerable = Steerable,
             SlideRemaining = SlideRemaining,
             TimeSinceGrounded = _timeSinceGrounded,
             JumpBuffer = _jumpBuffer,
@@ -89,6 +99,7 @@ namespace BustWars.Core.Player
             Sprinting = s.Sprinting;
             _sprintingLastTick = s.SprintingLastTick;
             Launched = s.Launched;
+            Steerable = s.Steerable;
             SlideRemaining = s.SlideRemaining;
             _timeSinceGrounded = s.TimeSinceGrounded;
             _jumpBuffer = s.JumpBuffer;
@@ -114,7 +125,13 @@ namespace BustWars.Core.Player
 
             if (Launched)
             {
-                // Pure ballistic flight: inputs ignored, constant gravity so the arc lands where it was aimed.
+                // Constant gravity so the arc lands where it was aimed. Keys only count after a hit, and only partly.
+                if (Steerable)
+                {
+                    _jumpBuffer = input.JumpPressed ? _m.jumpBufferSec : _jumpBuffer - dt; // a jump ready for the landing
+                    FlatVector steer = input.WishDirection;
+                    if (steer.Magnitude > 1e-4f) UpdateAir(steer, _m.walkSpeed, dt * _knockbackControl);
+                }
                 VerticalVelocity -= _m.gravity * dt;
                 return;
             }
@@ -152,6 +169,7 @@ namespace BustWars.Core.Player
         public void Stop()
         {
             Launched = false;
+            Steerable = false;
             HorizontalVelocity = FlatVector.Zero;
             VerticalVelocity = 0f;
             SlideRemaining = 0f;
@@ -174,6 +192,7 @@ namespace BustWars.Core.Player
         {
             if (Launched) return false;
             Launched = true;
+            Steerable = false;
             HorizontalVelocity = velocity.Horizontal;
             VerticalVelocity = velocity.Vertical;
             Grounded = false;
@@ -187,14 +206,16 @@ namespace BustWars.Core.Player
         }
 
         /// <summary>
-        /// A hit sends the player flying (see Combat.Knockback): no control until landing, like a launch pad,
-        /// but a new hit always replaces the current flight. A zero velocity does nothing.
+        /// A hit sends the player flying (see Combat.Knockback): a flight like a launch pad's,
+        /// but a new hit always replaces the current one. A zero velocity does nothing.
         /// </summary>
-        public void StartKnockback(LaunchVelocity velocity)
+        /// <param name="steerable">A hit from a player: partial control in flight. A trampoline gives none.</param>
+        public void StartKnockback(LaunchVelocity velocity, bool steerable = false)
         {
             if (velocity.Vertical <= 0f && velocity.Horizontal.Magnitude <= 0f) return;
             Launched = false;
             StartLaunch(velocity);
+            Steerable = steerable;
         }
 
         /// <summary>Called after the body moved: ground contact, ceiling hit and the real horizontal speed.</summary>
@@ -212,9 +233,13 @@ namespace BustWars.Core.Player
                 VerticalVelocity = 0f;
                 if (Launched)
                 {
-                    // Control comes back on landing; the remaining flight speed is dropped (no skid).
+                    // Full control comes back on landing. After a hit the player lands running, at walking speed at
+                    // most; a launch pad or a trampoline drops the speed (no skid).
                     Launched = false;
-                    HorizontalVelocity = FlatVector.Zero;
+                    float speed = HorizontalVelocity.Magnitude;
+                    if (!Steerable) HorizontalVelocity = FlatVector.Zero;
+                    else if (speed > _m.walkSpeed) HorizontalVelocity = HorizontalVelocity * (_m.walkSpeed / speed);
+                    Steerable = false;
                 }
             }
             Grounded = grounded;

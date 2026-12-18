@@ -6,6 +6,7 @@ using BustWars.Game.Combat;
 using BustWars.Game.Config;
 using BustWars.Game.Feel;
 using BustWars.Game.Network;
+using BustWars.Game.Player;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -67,6 +68,8 @@ namespace BustWars.Game.Inventory
             _body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             BalanceConfig balance = BalanceLoader.Current;
             _balance = balance;
+            if (PhysicsLayers.IsLoose(itemId))
+                foreach (Collider c in GetComponentsInChildren<Collider>(true)) c.gameObject.layer = PhysicsLayers.LooseItem;
             if (balance != null)
             {
                 _body.mass = MassOf(balance.items, itemId);

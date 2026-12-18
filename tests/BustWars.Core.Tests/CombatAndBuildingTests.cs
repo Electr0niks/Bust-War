@@ -79,14 +79,14 @@ public class CombatAndBuildingTests
     // ---- Structures ----
 
     [Theory]
-    [InlineData(StructureKind.StoneWall, DamageSource.Mallet, 6)]
+    [InlineData(StructureKind.StoneWall, DamageSource.Mallet, 8)]
     [InlineData(StructureKind.StoneWall, DamageSource.Pickaxe, 7)]
     [InlineData(StructureKind.Plank, DamageSource.Pickaxe, 2)]
     [InlineData(StructureKind.StoneWall, DamageSource.Bomb, 1)]
-    [InlineData(StructureKind.TeamDoor, DamageSource.Mallet, 3)]
+    [InlineData(StructureKind.TeamDoor, DamageSource.Mallet, 4)]
     [InlineData(StructureKind.Plank, DamageSource.Hand, 10)]
     [InlineData(StructureKind.Trampoline, DamageSource.Arrow, 3)]
-    [InlineData(StructureKind.GlassBell, DamageSource.Mallet, 4)]
+    [InlineData(StructureKind.GlassBell, DamageSource.Mallet, 5)]
     [InlineData(StructureKind.Plank, DamageSource.BowlingBall, 1)]
     public void Hits_to_destroy_match_the_gdd(StructureKind kind, DamageSource source, int expectedHits)
     {
@@ -100,8 +100,8 @@ public class CombatAndBuildingTests
     public void Destroyed_is_reported_once()
     {
         var piece = new StructureHealth(_cfg, StructureKind.Plank);
-        Assert.True(piece.ApplyHit(DamageSource.Mallet));
-        Assert.False(piece.ApplyHit(DamageSource.Mallet));
+        Assert.True(piece.ApplyHit(DamageSource.Bomb));
+        Assert.False(piece.ApplyHit(DamageSource.Bomb));
     }
 
     // ---- Placement ----

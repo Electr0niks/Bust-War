@@ -35,6 +35,7 @@ namespace BustWars.Game.Combat
         private PlayerActions _actions; // online only: the requests sent to the host
         private PlayerVitals _vitals;
         private float _readyAt;
+        private float _clickUntil = -1f; // a click a little too early is kept until then
         private float _windupLeft = -1f; // >= 0 while the weapon is raised
         private int _windupSlot;
 
@@ -47,7 +48,7 @@ namespace BustWars.Game.Combat
             _vitals = GetComponent<PlayerVitals>();
         }
 
-        private void OnDisable() => _windupLeft = -1f;
+        private void OnDisable() => _windupLeft = _clickUntil = -1f;
 
         private bool Dead => _vitals != null && _vitals.IsDead;
 
@@ -63,10 +64,16 @@ namespace BustWars.Game.Combat
 
             // One click, one action: a click that just threw the last object never hits too.
             string item = holder.Inventory.Selected.ItemId;
-            if (!input.AttackPressed || thrower.HasThrowableSelected || item == ItemIds.Bow || ItemIds.IsUsedOnClick(item)
+            if (thrower.HasThrowableSelected || item == ItemIds.Bow || ItemIds.IsUsedOnClick(item)
                 || ItemIds.IsPlaceable(item) // a piece in hand is placed (PlayerBuilder), never a punch
-                || thrower.ThrewFrame == Time.frameCount || motor.Model.Launched || Dead) return;
-            if (Time.time < _readyAt) return;
+                || thrower.ThrewFrame == Time.frameCount || motor.Model.Helpless || Dead)
+            {
+                _clickUntil = -1f;
+                return;
+            }
+            if (input.AttackPressed) _clickUntil = Time.time + _balance.combat.attackBufferSec;
+            if (Time.time < _readyAt || Time.time > _clickUntil) return;
+            _clickUntil = -1f;
 
             MeleeWeaponConfig weapon = WeaponRules.Melee(_balance, item);
             _readyAt = Time.time + weapon.cooldownSec;
@@ -107,23 +114,10 @@ namespace BustWars.Game.Combat
             string item = WeaponIn(_windupSlot);
             MeleeWeaponConfig weapon = WeaponRules.Melee(_balance, item);
             Vector3 eye = view.position, dir = view.forward;
-            bool hit = Nearest(eye, dir, weapon.rangeM, false, out RaycastHit world);
-            float worldAt = hit ? world.distance : float.MaxValue;
+            bool hit = Nearest(eye, dir, weapon.rangeM, out RaycastHit world);
             Vector3 point = hit ? world.point : eye + dir * weapon.rangeM;
-
-            PlayerVitals target = null;
-            float height = 0f;
-            foreach (PlayerMotor other in PlayerMotor.All)
-            {
-                if (other == motor || !other.TryGetComponent(out PlayerVitals vitals) || vitals.IsDead) continue;
-                Vector3 feet = other.TryGetComponent(out PlayerLook look) ? look.Drawn.position : other.transform.position;
-                if (!BodySweep.Touches(eye, dir, weapon.rangeM, _balance.combat.handRadiusM, feet, other.Controller.height, other.Controller.radius,
-                        out float at, out float h) || at >= worldAt) continue;
-                worldAt = at;
-                target = vitals;
-                height = h;
-                point = eye + dir * at;
-            }
+            PlayerVitals target = NearestBody(eye, dir, weapon.rangeM, hit ? world.distance : float.MaxValue, true, out float at, out float height);
+            if (target != null) point = eye + dir * at;
             _actions.RequestMelee(_windupSlot, eye, dir, motor.Velocity, target, height);
             PlayFeedback(item, hit || target != null, point, true);
             if (target != null && target.Team != _vitals.Team && !target.IsInvulnerable) target.PlayHurtAhead(weapon.damage, point);
@@ -136,15 +130,35 @@ namespace BustWars.Game.Combat
             return WeaponRules.IsMelee(id) ? id : null; // anything else in hand punches
         }
 
-        // The closest thing a swing meets, with or without the other players' bodies.
-        private bool Nearest(Vector3 eye, Vector3 dir, float rangeM, bool players, out RaycastHit hit)
+        // The closest player a swing meets before that distance, where they are drawn on this machine or where they really are.
+        // Players can stand inside each other, so this is geometry and not a physics cast (a cast misses what it starts in).
+        private PlayerVitals NearestBody(Vector3 eye, Vector3 dir, float rangeM, float before, bool asDrawn, out float at, out float height)
+        {
+            PlayerVitals target = null;
+            at = before;
+            height = 0f;
+            foreach (PlayerMotor other in PlayerMotor.All)
+            {
+                if (other == motor || !other.TryGetComponent(out PlayerVitals vitals) || vitals.IsDead) continue;
+                Vector3 feet = asDrawn && other.TryGetComponent(out PlayerLook look) ? look.Drawn.position : other.transform.position;
+                if (!BodySweep.Touches(eye, dir, rangeM, _balance.combat.handRadiusM, feet, other.Controller.height, other.Controller.radius,
+                        out float a, out float h) || a >= at) continue;
+                at = a;
+                height = h;
+                target = vitals;
+            }
+            return target;
+        }
+
+        // The closest thing a swing meets, players aside.
+        private bool Nearest(Vector3 eye, Vector3 dir, float rangeM, out RaycastHit hit)
         {
             hit = default;
             int n = Physics.SphereCastNonAlloc(eye, _balance.combat.handRadiusM, dir, _hits, rangeM, ~0, QueryTriggerInteraction.Ignore);
             int best = -1;
             for (int i = 0; i < n; i++)
             {
-                if (_hits[i].collider == _body || _hits[i].distance <= 0f || (!players && _hits[i].collider is CharacterController)) continue;
+                if (_hits[i].collider == _body || _hits[i].distance <= 0f || _hits[i].collider is CharacterController) continue;
                 if (best < 0 || _hits[i].distance < _hits[best].distance) best = i;
             }
             if (best >= 0) hit = _hits[best];
@@ -193,17 +207,23 @@ namespace BustWars.Game.Combat
             if (_vitals != null) _vitals.AuthorityNotifyAction(); // hitting ends the spawn invulnerability
 
             dir = dir.normalized;
-            if (!Nearest(eye, dir, weapon.rangeM, players, out RaycastHit hit)) return false;
+            bool scenery = Nearest(eye, dir, weapon.rangeM, out RaycastHit hit);
+            Vector3 v = attackerVelocity;
+            float at = scenery ? hit.distance : float.MaxValue;
+            PlayerVitals target = players ? NearestBody(eye, dir, weapon.rangeM, at, false, out at, out _) : null;
+            if (target != null)
+            {
+                point = eye + dir * at;
+                HitPlayer(target, weapon, point, dir, v);
+                return true;
+            }
+            if (!scenery) return false;
 
             point = hit.point;
-            Vector3 v = attackerVelocity;
-            var target = hit.collider.GetComponentInParent<PlayerVitals>();
             HitOutcome outcome = HitResolver.Melee(_balance, weapon, HitZone.Body, new Vector2(v.x, v.z).magnitude, v.y);
             Vector3 push = Vector3.ProjectOnPlane(dir, Vector3.up).normalized;
 
-            if (target != null)
-                HitPlayer(target, weapon, hit.point, dir, v);
-            else if (hit.collider.GetComponentInParent<TrainingDummy>() is TrainingDummy dummy)
+            if (hit.collider.GetComponentInParent<TrainingDummy>() is TrainingDummy dummy)
                 dummy.Push(push, outcome.KnockbackM);
             else if (hit.collider.GetComponentInParent<BustController>() is BustController bust)
             {

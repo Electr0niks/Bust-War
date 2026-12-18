@@ -70,7 +70,7 @@ namespace BustWars.Game.Inventory
 
         private void Update()
         {
-            bool canThrow = HasThrowableSelected && !motor.Model.Launched && (_vitals == null || !_vitals.IsDead);
+            bool canThrow = HasThrowableSelected && !motor.Model.Helpless && (_vitals == null || !_vitals.IsDead);
 
             if (_charging)
             {

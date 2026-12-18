@@ -29,11 +29,12 @@
     "recoverDelaySec": 20,
     "recoverDegPerSec": 1,
     "pushBackDegPerSec": 3,
-    "malletTopDeg": 7,
-    "malletBaseDeg": 4,
+    "malletTopDeg": 6,
+    "malletBaseDeg": 3.5,
     "bombDeg": 12,
     "bombRangeM": 2,
     "lightHitDeg": 2,
+    "batHitDeg": 1.5,
     "handHitDeg": 0,
     "reinforcedFactor": 0.7,
     "wedgeFactor": 0.5,
@@ -47,7 +48,7 @@
     "minHitSpeed": 4
   },
   "economy": {
-    "baseGenIntervalPerPlayerSec": 6,
+    "baseGenIntervalPerPlayerSec": 4,
     "baseGenUpgradeFactor": 1.5,
     "centerGenSpeedFactor": 1.5,
     "tensionGenFactor": 1.5,
@@ -60,8 +61,8 @@
   },
   "weapons": {
     "hand": {
-      "damage": 5,
-      "knockbackM": 2,
+      "damage": 8,
+      "knockbackM": 1.5,
       "cooldownSec": 0.4,
       "structureDamage": 1,
       "price": 0,
@@ -69,7 +70,7 @@
       "rangeM": 2.2
     },
     "pickaxe": {
-      "damage": 10,
+      "damage": 15,
       "knockbackM": 2,
       "cooldownSec": 0.8,
       "structureDamage": 9,
@@ -78,21 +79,21 @@
       "rangeM": 2.4
     },
     "bat": {
-      "damage": 20,
-      "knockbackM": 6,
-      "cooldownSec": 0.6,
-      "structureDamage": 3,
+      "damage": 15,
+      "knockbackM": 4,
+      "cooldownSec": 0.45,
+      "structureDamage": 2,
       "price": 10,
-      "windupSec": 0.15,
+      "windupSec": 0.1,
       "rangeM": 2.6
     },
     "mallet": {
-      "damage": 40,
-      "knockbackM": 12,
-      "cooldownSec": 1.5,
-      "structureDamage": 10,
+      "damage": 30,
+      "knockbackM": 8,
+      "cooldownSec": 1.2,
+      "structureDamage": 8,
       "price": 25,
-      "windupSec": 0.35,
+      "windupSec": 0.28,
       "rangeM": 2.8
     },
     "bow": {
@@ -150,17 +151,17 @@
     }
   },
   "shop": {
-    "planks4": 4,
+    "planks4": 3,
     "arrows5": 5,
     "fan": 15,
-    "stoneWall": 12,
-    "teamDoor": 10,
+    "stoneWall": 6,
+    "teamDoor": 8,
     "slipperyFloor": 8,
     "trampoline": 15,
     "glassBell": 20,
     "safetyNet": 25,
-    "platform": 3,
-    "ramp": 4,
+    "platform": 2,
+    "ramp": 2,
     "baseGenUpgrade": 30,
     "reinforcedPedestal": 20
   },
@@ -226,12 +227,14 @@
   },
   "combat": {
     "headshotMultiplier": 1.5,
-    "momentumMaxBonus": 0.5,
+    "momentumMaxBonus": 0.3,
     "momentumFullSpeed": 9,
     "ragdollMinHitSpeed": 14,
     "handRadiusM": 0.3,
     "handObjectSpeedPerM": 2.5,
     "knockbackAngleDeg": 30,
+    "knockbackControl": 0.5,
+    "attackBufferSec": 0.2,
     "headHeightM": 0.4,
     "itemHitMinSpeed": 6,
     "itemKnockbackM": 4
@@ -246,7 +249,7 @@
     "sprintFovKickDeg": 6,
     "landingDipMaxM": 0.12,
     "stepSmoothing": 16,
-    "correctionSmoothing": 12,
+    "correctionSmoothing": 8,
     "correctionMaxM": 8,
     "launchFovKickDeg": 12
   },

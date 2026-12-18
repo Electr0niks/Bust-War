@@ -100,6 +100,8 @@ namespace BustWars.Game.Player
             _home = home != null ? home.transform : null;
             _team = home != null ? home.Team : Team.Blue;
 
+            gameObject.layer = PhysicsLayers.Player;
+            groundMask &= ~PhysicsLayers.NotGround;
             _cc = GetComponent<CharacterController>();
             _cc.radius = radius;
             _cc.stepOffset = _cfg.stepHeightM;
@@ -140,14 +142,14 @@ namespace BustWars.Game.Player
         }
 
         /// <summary>
-        /// A hit sends the player flying horizontally that far (on flat ground), without control until landing.
+        /// A hit sends the player flying horizontally that far (on flat ground), with little control until landing.
         /// Run where the rules run (offline or on the host); online the owner gets it with the next correction.
         /// </summary>
         public void Knockback(Vector3 direction, float distanceM)
         {
             LaunchVelocity v = BustWars.Core.Combat.Knockback.Velocity(new FlatVector(direction.x, direction.z), distanceM,
                 _knockbackAngleDeg, _cfg.gravity);
-            Model.StartKnockback(v);
+            Model.StartKnockback(v, steerable: true);
         }
 
         /// <summary>

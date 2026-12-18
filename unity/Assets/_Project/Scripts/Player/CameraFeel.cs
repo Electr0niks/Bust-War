@@ -125,7 +125,7 @@ namespace BustWars.Game.Player
 
             // Wider view while sprinting fast, and more during a launch pad flight.
             bool sprintingFast = m.Sprinting && hs > _move.walkSpeed + 0.5f;
-            float kick = m.Launched ? _feel.launchFovKickDeg : sprintingFast ? _feel.sprintFovKickDeg : 0f;
+            float kick = m.Helpless ? _feel.launchFovKickDeg : sprintingFast ? _feel.sprintFovKickDeg : 0f;
             float fovTarget = SettingsStore.Current.fov + kick * fovKickSetting * comfort;
             _fov = Mathf.Lerp(_fov, fovTarget, 1f - Mathf.Exp(-dt * 8f));
             view.fieldOfView = _fov;
